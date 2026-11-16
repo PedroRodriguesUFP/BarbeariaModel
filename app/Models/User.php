@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\UserRole;
 use Carbon\Carbon;
+use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -78,6 +79,19 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->active;
     }
 
+    /**
+     * Determina se o utilizador tem o email verificado.
+     * Administradores e Barbeiros são contas internas de staff e estão sempre verificados.
+     */
+    public function hasVerifiedEmail(): bool
+    {
+        if ($this->isAdmin() || $this->isBarber()) {
+            return true;
+        }
+
+        return ! is_null($this->email_verified_at);
+    }
+
     // Nome da rota para onde o utilizador vai depois de entrar.
     public function homeRoute(): string
     {
@@ -86,6 +100,57 @@ class User extends Authenticatable implements MustVerifyEmail
             UserRole::Barber => 'calendar.mine',
             default => 'appointments.index',
         };
+    }
+
+    // ------------------------------------------------------------------
+    // Verificação de Email por Código (OTP)
+    // ------------------------------------------------------------------
+
+    /**
+     * Envia a notificação de verificação de email com código OTP de 6 dígitos.
+     */
+    public function sendEmailVerificationNotification(): void
+    {
+        $this->generateEmailVerificationCode();
+
+        $this->notify(new VerifyEmail);
+    }
+
+    /**
+     * Gera e armazena em cache um código de 6 dígitos válido por 15 minutos.
+     */
+    public function generateEmailVerificationCode(): string
+    {
+        $code = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+
+        cache()->put($this->verificationCodeCacheKey(), $code, now()->addMinutes(15));
+
+        return $code;
+    }
+
+    /**
+     * Valida o código introduzido pelo utilizador e marca o email como verificado se correto.
+     */
+    public function verifyEmailCode(string $code): bool
+    {
+        $cachedCode = cache()->get($this->verificationCodeCacheKey());
+
+        if ($cachedCode && hash_equals((string) $cachedCode, trim($code))) {
+            cache()->forget($this->verificationCodeCacheKey());
+            $this->markEmailAsVerified();
+
+            return true;
+        }
+
+        return false;
+    }
+
+    /**
+     * Chave única de cache para o código de verificação do utilizador.
+     */
+    public function verificationCodeCacheKey(): string
+    {
+        return 'email_verify_code_'.$this->id;
     }
 
     // ------------------------------------------------------------------
@@ -166,7 +231,6 @@ class User extends Authenticatable implements MustVerifyEmail
         $this->save();
     }
 
-    // ------------------------------------------------------------------
     // Disponibilidade do barbeiro
     //
     // isAvailableFor() junta as quatro verificações abaixo.
@@ -175,7 +239,7 @@ class User extends Authenticatable implements MustVerifyEmail
     //   2. Está dentro do horário de trabalho?   -> worksDuring
     //   3. Tem um bloqueio nessa altura?         -> hasScheduleBlock
     //   4. Já tem outra marcação nessa altura?   -> hasAppointmentConflict
-    // ------------------------------------------------------------------
+    
 
     // Este utilizador é barbeiro e realiza o serviço indicado?
     public function canPerformService(Service $service): bool

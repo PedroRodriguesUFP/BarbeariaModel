@@ -5,7 +5,9 @@ namespace App\Providers;
 use App\Enums\UserRole;
 use App\Listeners\RegistarEventosDeAutenticacao;
 use App\Models\User;
+use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
@@ -30,7 +32,9 @@ class AppServiceProvider extends ServiceProvider
         // O admin passa em todas as verificações, de todas as policies.
         // Por isso as policies não repetem esta regra.
         Gate::before(function (User $user, string $ability) {
-            return $user->role === UserRole::Admin ? true : null;
+if ($user->role === UserRole::Admin) {
+                return true;
+            }
         });
 
         Gate::define('viewBarberCalendar', function (User $user, User $barber) {
@@ -39,5 +43,20 @@ class AppServiceProvider extends ServiceProvider
 
         // Regista logins, falhas, bloqueios e logouts (ver o ficheiro do listener).
         Event::subscribe(RegistarEventosDeAutenticacao::class);
+
+        // Personaliza o email de verificação para incluir o código OTP de 6 dígitos
+        VerifyEmail::toMailUsing(function (User $notifiable, string $url) {
+            $code = cache()->get($notifiable->verificationCodeCacheKey())
+                ?? $notifiable->generateEmailVerificationCode();
+
+            return (new MailMessage)
+                ->subject("Código de Verificação: {$code} - Barbearia")
+                ->greeting("Olá, {$notifiable->name}!")
+                ->line('Usa o seguinte código de 6 dígitos para confirmar a tua conta na Barbearia:')
+                ->line("# {$code}")
+                ->line('Este código expira em 15 minutos.')
+                ->action('Ou confirma diretamente com este link', $url)
+                ->line('Se não foste tu a criar conta na Barbearia, podes ignorar esta mensagem com segurança.');
+        });
     }
 }
