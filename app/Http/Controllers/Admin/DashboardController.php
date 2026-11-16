@@ -31,7 +31,7 @@ class DashboardController extends Controller
         
         // Faturação
         $paidPayments = Payment::where('status', 'paid');
-        $revenueTotal = (clone $paidPayments)->sum('amount');
+        $revenueTotal = (clone $paidPayments)->sum('amount');// clone serve para nao contaminar a query original, pois vamos usar ela de novo para o mes
         $revenueMonth = (clone $paidPayments)->where('paid_at', '>=', $monthStart)->sum('amount');
 
         // Volume de Marcações (Últimos 30 dias para a taxa de cancelamento)
@@ -81,7 +81,7 @@ class DashboardController extends Controller
             ->where('paid_at', '>=', $sixMonthsAgo)
             ->get(['amount', 'paid_at'])
             ->groupBy(fn ($payment) => $payment->paid_at->format('Y-m'))
-            ->map(fn ($group) => (float) $group->sum('amount'));
+            ->map(fn ($group) => (float) $group->sum('amount')); // map  é para para guardar a soma de cada grupo, ou seja, a receita total de cada mês
 
         $months = [];
         $revenue = [];

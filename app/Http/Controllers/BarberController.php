@@ -22,10 +22,10 @@ class BarberController extends Controller
             ->where('barber_id', $barber->id)
             ->whereDate('date', $today)
             ->orderBy('time')
-            ->get();
+            ->get(); 
 
         // Marcações ativas de hoje em diante
-        $activeAppointments = Appointment::with(['customer', 'service'])
+        $activeAppointments = Appointment::with(['customer', 'service'])// with serve para evitar N+1 queries, ou seja, para não ir buscar o cliente e o serviço de cada marcação separadamente
             ->where('barber_id', $barber->id)
             ->whereDate('date', '>=', $today)
             ->whereIn('status', [Status::Pending, Status::Confirmed])
@@ -35,7 +35,7 @@ class BarberController extends Controller
 
         // Só ficam as que ainda não passaram
         $upcomingAppointments = [];
-
+            // se a data ja apssou , ent a marcacao nao e mais proxima, se a data for hoje, ent a hora tem de ser maior que a hora atual
         foreach ($activeAppointments as $appointment) {
             $isToday = $appointment->date->isSameDay($today);
             $alreadyPassed = $isToday
@@ -46,7 +46,7 @@ class BarberController extends Controller
                 $upcomingAppointments[] = $appointment;
             }
         }
-
+         // 
         $nextAppointment = $upcomingAppointments[0] ?? null;
 
         $stats = [
@@ -175,6 +175,7 @@ class BarberController extends Controller
         return redirect()->route('barber.availability')
             ->with('success', 'Bloqueio registado na agenda.');
     }
+    // funcao ser
 
     public function destroyBlock(Request $request, ScheduleBlock $block)
     {
