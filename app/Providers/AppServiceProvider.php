@@ -4,7 +4,9 @@ namespace App\Providers;
 
 use App\Enums\UserRole;
 use App\Listeners\RegistarEventosDeAutenticacao;
+use App\Models\Appointment;
 use App\Models\User;
+use App\Observers\AppointmentObserver;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -22,6 +24,8 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        Appointment::observe(AppointmentObserver::class);
+
         // Fora de produção, aceder a uma relação que não foi carregada com with()
         // lança uma exceção. É assim que se descobrem os N+1.
         Model::preventLazyLoading(! $this->app->isProduction());

@@ -90,6 +90,11 @@ class BarberController extends Controller
             ->orderBy('start_time')
             ->get();
 
+        $googleCalendarSyncFailures = Appointment::query()
+            ->where('barber_id', $barber->id)
+            ->whereNotNull('google_calendar_sync_error')
+            ->count();
+
         $daysOfWeek = [
             1 => 'Segunda-feira',
             2 => 'Terça-feira',
@@ -100,7 +105,13 @@ class BarberController extends Controller
             0 => 'Domingo',
         ];
 
-        return view('barber.availability', compact('barber', 'workingHours', 'blocks', 'daysOfWeek'));
+        return view('barber.availability', compact(
+            'barber',
+            'workingHours',
+            'blocks',
+            'daysOfWeek',
+            'googleCalendarSyncFailures'
+        ));
     }
 
     public function updateWorkingHours(Request $request)
