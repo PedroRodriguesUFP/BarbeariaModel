@@ -29,13 +29,18 @@
 
     <link
         rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"
+    >
+
+    <link
+        rel="stylesheet"
         href="{{ asset('css/barbearia.css') }}"
     >
 
     @stack('head')
 </head>
 
-<body>
+<body class="{{ request()->routeIs('admin.*', 'barber.*', 'calendar.*') ? 'is-admin-area' : '' }}">
 
     {{-- =====================================================
         TOPBAR
@@ -107,9 +112,15 @@
                     @endphp
 
                     @if ($u->isBarber() && Route::has('calendar.appointments.create'))
-                        <a class="btn small topbar-cta" href="{{ route('calendar.appointments.create') }}">Nova marcação</a>
+                        <a class="btn small topbar-cta btn-inline-icon" href="{{ route('calendar.appointments.create') }}">
+                            <i data-lucide="calendar-plus" class="icon icon--sm" aria-hidden="true"></i>
+                            Nova marcação
+                        </a>
                     @else
-                        <a class="btn small topbar-cta" href="{{ route('appointments.create') }}">Marcar horário</a>
+                        <a class="btn small topbar-cta btn-inline-icon" href="{{ route('appointments.create') }}">
+                            <i data-lucide="calendar-check" class="icon icon--sm" aria-hidden="true"></i>
+                            Marcar horário
+                        </a>
                     @endif
 
                     <span class="who">
@@ -145,7 +156,10 @@
                         Entrar
                     </a>
 
-                    <a class="btn small topbar-cta" href="{{ route('login') }}">Marcar horário</a>
+                    <a class="btn small topbar-cta btn-inline-icon" href="{{ route('login') }}">
+                        <i data-lucide="calendar-check" class="icon icon--sm" aria-hidden="true"></i>
+                        Marcar horário
+                    </a>
 
                 @endauth
 
@@ -171,6 +185,7 @@
                 <div class="wrap barber-subnav__inner">
 
                     <span class="barber-subnav__tag">
+                        <i data-lucide="scissors" class="icon icon--sm" aria-hidden="true"></i>
                         BANCADA
                     </span>
 
@@ -363,6 +378,13 @@
     @endauth
 
 
+    {{-- Bibliotecas leves carregadas em defer (sem bloquear renderização) --}}
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js" defer></script>
+
     <script
         src="{{ asset('js/barbearia.js') }}"
         defer
@@ -372,6 +394,8 @@
         src="{{ asset('js/carousel3d.js') }}"
         defer
     ></script>
+
+    @stack('scripts')
 
 </body>
 </html>

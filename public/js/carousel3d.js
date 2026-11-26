@@ -21,7 +21,11 @@
         var visible = true;
 
         if (total < 2) {
-            slides[0] && slides[0].style.setProperty('--o', 0) && slides[0].style.setProperty('--abs', 0);
+            if (slides[0]) {
+                slides[0].style.setProperty('--o', 0);
+                slides[0].style.setProperty('--abs', 0);
+                slides[0].classList.add('is-active');
+            }
             return;
         }
 
@@ -64,15 +68,15 @@
         function next() { go(active + 1, true); }
         function prev() { go(active - 1, true); }
 
-        // ---- botões e pontos
-        root.querySelector('[data-c3d-next]').addEventListener('click', function () { next(); restart(); });
-        root.querySelector('[data-c3d-prev]').addEventListener('click', function () { prev(); restart(); });
+        var nextBtn = root.querySelector('[data-c3d-next]');
+        var prevBtn = root.querySelector('[data-c3d-prev]');
+        if (nextBtn) nextBtn.addEventListener('click', function () { next(); restart(); });
+        if (prevBtn) prevBtn.addEventListener('click', function () { prev(); restart(); });
 
         dots.forEach(function (dot, i) {
             dot.addEventListener('click', function () { go(i, true); restart(); });
         });
 
-        // ---- clicar numa foto ao lado traz-a para o centro
         slides.forEach(function (slide, i) {
             slide.addEventListener('click', function () {
                 if (moved) { return; }
@@ -80,7 +84,6 @@
             });
         });
 
-        // ---- teclado
         stage.addEventListener('keydown', function (event) {
             if (event.key === 'ArrowRight') { next(); restart(); event.preventDefault(); }
             else if (event.key === 'ArrowLeft') { prev(); restart(); event.preventDefault(); }
@@ -88,7 +91,6 @@
             else if (event.key === 'End') { go(originals - 1, true); restart(); event.preventDefault(); }
         });
 
-        // ---- arrastar
         var startX = null;
         var moved = false;
 
@@ -110,16 +112,14 @@
             startX = null;
             stage.classList.remove('is-dragging');
 
-            if (Math.abs(delta) > 40) {
+            if (Math.abs(delta) > 36) {
                 delta < 0 ? next() : prev();
                 restart();
             }
 
-            // o "click" que se segue ao arrastar não deve contar
             setTimeout(function () { moved = false; }, 0);
         });
 
-        // ---- rotação automática (só no carrossel grande e sem "movimento reduzido")
         function tick() {
             if (!userPaused && !hovering && visible && !document.hidden) { next(); }
         }

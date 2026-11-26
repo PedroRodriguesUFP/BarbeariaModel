@@ -21,8 +21,22 @@
             <p class="sub">{{ $categorias[$categoria] ?? $categoria }}</p>
         </div>
         <div class="actions">
+            @auth
+                @if (auth()->user()->can('create', \App\Models\Appointment::class))
+                    <a class="btn btn-inline-icon" href="{{ route('appointments.create') }}">
+                        <i data-lucide="calendar-check" class="icon" aria-hidden="true"></i>
+                        Marcar este serviço
+                    </a>
+                @endif
+            @else
+                <a class="btn btn-inline-icon" href="{{ route('login') }}">
+                    <i data-lucide="calendar-check" class="icon" aria-hidden="true"></i>
+                    Entrar para marcar
+                </a>
+            @endauth
+
             @can('update', $service)
-                <a class="btn" href="{{ route('services.edit', $service) }}">Editar</a>
+                <a class="btn ghost" href="{{ route('services.edit', $service) }}">Editar</a>
             @endcan
             <a class="btn ghost" href="{{ route('services.index') }}">Voltar</a>
         </div>
@@ -39,7 +53,10 @@
                 </div>
                 <div class="row">
                     <dt>Duração</dt>
-                    <dd class="lift">{{ $service->duration_minutes }} min</dd>
+                    <dd class="lift">
+                        <i data-lucide="clock" class="icon icon--sm" aria-hidden="true"></i>
+                        {{ $service->duration_minutes }} min
+                    </dd>
                 </div>
                 <div class="row">
                     <dt>Categoria</dt>
