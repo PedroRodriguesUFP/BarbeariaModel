@@ -20,7 +20,10 @@
             <p class="sub">Preço e duração de cada serviço.</p>
         </div>
         @can('create', \App\Models\Service::class)
-            <a class="btn" href="{{ route('services.create') }}">Novo serviço</a>
+            <a class="btn btn-inline-icon" href="{{ route('services.create') }}">
+                <i data-lucide="plus" class="icon" aria-hidden="true"></i>
+                Novo serviço
+            </a>
         @endcan
     </header>
 
@@ -35,33 +38,48 @@
                 @endcan
             </p>
         @else
-            <div class="cards">
+            <div class="cards" data-stagger-group>
                 @foreach ($services as $service)
                     @php($categoria = $service->category->value)
-                    <article class="card" data-no-tilt>
+                    <article class="card service-card" data-no-tilt data-stagger-item>
                         <x-service-carousel :service="$service" compact />
 
-                        <span class="tag lift">{{ $categorias[$categoria] ?? $categoria }}</span>
-                        <h2 class="lift">{{ $service->name }}</h2>
-                        <span class="price lift-far">{{ number_format($service->price, 2, ',', ' ') }} €</span>
-                        <span class="meta lift">{{ $service->duration_minutes }} min</span>
+                        <div class="service-card__top">
+                            <span class="service-card__category">
+                                <i data-lucide="scissors" class="icon icon--sm" aria-hidden="true"></i>
+                                {{ $categorias[$categoria] ?? $categoria }}
+                            </span>
+                            <span class="service-card__duration">
+                                <i data-lucide="clock" class="icon icon--sm" aria-hidden="true"></i>
+                                {{ $service->duration_minutes }} min
+                            </span>
+                        </div>
 
-                        <div class="row-actions lift">
-                            <a class="link" href="{{ route('services.show', $service) }}">Ver</a>
-                            @can('update', $service)
-                                <a class="link" href="{{ route('services.edit', $service) }}">Editar</a>
-                            @endcan
-                            @can('delete', $service)
-                                <form
-                                    action="{{ route('services.destroy', $service) }}"
-                                    method="POST"
-                                    onsubmit="return confirm('Eliminar este serviço?')"
-                                >
-                                    @csrf
-                                    @method('DELETE')
-                                    <button class="link danger" type="submit">Eliminar</button>
-                                </form>
-                            @endcan
+                        <h2>{{ $service->name }}</h2>
+
+                        @if ($service->description)
+                            <p class="service-card__desc">{{ \Illuminate\Support\Str::limit($service->description, 100) }}</p>
+                        @endif
+
+                        <div class="service-card__price-row">
+                            <span class="price">{{ number_format($service->price, 2, ',', ' ') }} €</span>
+                            <div class="row-actions" style="padding-top: 0; margin-top: 0;">
+                                <a class="link" href="{{ route('services.show', $service) }}">Ver</a>
+                                @can('update', $service)
+                                    <a class="link" href="{{ route('services.edit', $service) }}">Editar</a>
+                                @endcan
+                                @can('delete', $service)
+                                    <form
+                                        action="{{ route('services.destroy', $service) }}"
+                                        method="POST"
+                                        onsubmit="return confirm('Eliminar este serviço?')"
+                                    >
+                                        @csrf
+                                        @method('DELETE')
+                                        <button class="link danger" type="submit">Eliminar</button>
+                                    </form>
+                                @endcan
+                            </div>
                         </div>
                     </article>
                 @endforeach
