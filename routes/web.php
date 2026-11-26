@@ -7,6 +7,7 @@ use App\Http\Controllers\AppointmentController;
 use App\Http\Controllers\Auth\GoogleLoginController;
 use App\Http\Controllers\BarberController;
 use App\Http\Controllers\CalendarController;
+use App\Http\Controllers\GoogleCalendarController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\ServiceController;
@@ -70,6 +71,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
         Route::prefix('barber')->name('barber.')->group(function () {
             Route::get('/', [BarberController::class, 'dashboard'])->name('dashboard');
+            Route::prefix('google-calendar')->name('google-calendar.')->group(function () {
+                Route::get('/connect', [GoogleCalendarController::class, 'connect'])->name('connect');
+                Route::get('/callback', [GoogleCalendarController::class, 'callback'])->name('callback');
+                Route::delete('/disconnect', [GoogleCalendarController::class, 'disconnect'])->name('disconnect');
+                Route::post('/retry', [GoogleCalendarController::class, 'retryFailed'])->name('retry');
+            });
             Route::get('/availability', [BarberController::class, 'availability'])->name('availability');
             Route::put('/availability/hours', [BarberController::class, 'updateWorkingHours'])->name('availability.hours');
             Route::post('/availability/blocks', [BarberController::class, 'storeBlock'])->name('availability.blocks.store');

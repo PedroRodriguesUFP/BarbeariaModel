@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use App\Enums\UserRole;
+use App\Services\GoogleCalendarService;
+use App\Services\HolidayService;
 use Carbon\Carbon;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
@@ -38,6 +40,9 @@ class User extends Authenticatable implements MustVerifyEmail
     protected $hidden = [
         'password',
         'remember_token',
+        'google_calendar_google_id',
+        'google_calendar_refresh_token',
+        'google_calendar_access_token',
     ];
 
     protected function casts(): array
@@ -47,7 +52,15 @@ class User extends Authenticatable implements MustVerifyEmail
             'password' => 'hashed', // a password é encriptada ao guardar
             'role' => UserRole::class,
             'active' => 'boolean',
+            'google_calendar_refresh_token' => 'encrypted',
+            'google_calendar_access_token' => 'encrypted',
+            'google_calendar_token_expires_at' => 'datetime',
         ];
+    }
+
+    public function hasGoogleCalendarConnection(): bool
+    {
+        return filled($this->google_calendar_refresh_token);
     }
 
     // ------------------------------------------------------------------
@@ -370,6 +383,10 @@ class User extends Authenticatable implements MustVerifyEmail
         }
 
         // Hora de fim = início + duração do serviço.
+        if (app(HolidayService::class)->isPublicHoliday($date)) {
+            return false;
+        }
+
         $start = Carbon::parse($date.' '.$time);
         $end = $start->copy()->addMinutes($service->duration_minutes);
 
@@ -385,6 +402,13 @@ class User extends Authenticatable implements MustVerifyEmail
         }
 
         if ($this->hasAppointmentConflict($date, $startTime, $endTime, $ignoreAppointmentId)) {
+            return false;
+        }
+
+        $calendarStart = Carbon::parse($date.' '.$time, 'Europe/Lisbon');
+        $calendarEnd = $calendarStart->copy()->addMinutes($service->duration_minutes);
+
+        if (app(GoogleCalendarService::class)->hasBusyConflict($this, $calendarStart, $calendarEnd)) {
             return false;
         }
 

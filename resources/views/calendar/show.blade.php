@@ -37,6 +37,9 @@
         <span class="calendar-legend__item"><i class="status-dot status-dot--confirmed"></i> Confirmada</span>
         <span class="calendar-legend__item"><i class="status-dot status-dot--completed"></i> Concluída</span>
         <span class="calendar-legend__item"><i class="status-dot status-dot--cancelled"></i> Cancelada</span>
+        @if($barber->hasGoogleCalendarConnection())
+            <span class="calendar-legend__item"><i class="status-dot status-dot--google"></i> Ocupado no Google Calendar</span>
+        @endif
     </div>
 
     <div class="calendar-board card animate-enter" style="--stagger: 2">
@@ -60,7 +63,7 @@
                             $cellClass .= ' is-today';
                         }
 
-                        if ($day['appointments']->isEmpty()) {
+                        if ($day['appointments']->isEmpty() && empty($day['googleEvents'])) {
                             $cellClass .= ' is-empty';
                         }
                     @endphp
@@ -77,9 +80,17 @@
                         </div>
 
                         <div class="calendar-cell__events">
-                            @if($day['appointments']->isEmpty())
-                                <span class="calendar-cell__none">Sem marcações</span>
-                            @else
+                            @if($day['appointments']->isEmpty() && empty($day['googleEvents']))
+                                <span class="calendar-cell__none">Sem marcacoes</span>
+                            @endif
+                            @foreach($day['googleEvents'] as $googleEvent)
+                                <div class="calendar-event calendar-event--google">
+                                    <div class="calendar-event__top">
+                                        <span class="calendar-event__time">{{ $googleEvent['time'] }}@if(! $googleEvent['all_day']) - {{ $googleEvent['end_time'] }}@endif</span>
+                                    </div>
+                                    <div class="calendar-event__client">Ocupado (Google Calendar)</div>
+                                </div>
+                            @endforeach
                                 @foreach($day['appointments'] as $appointment)
                                     <a href="{{ route('appointments.show', $appointment) }}"
                                        class="calendar-event calendar-event--{{ $appointment->status->value }}">
@@ -97,7 +108,6 @@
                                         <div class="calendar-event__service">{{ $appointment->service->name }}</div>
                                     </a>
                                 @endforeach
-                            @endif
                         </div>
                     </div>
                 @endforeach
