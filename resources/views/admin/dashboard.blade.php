@@ -14,75 +14,120 @@
             <p class="sub">Visão geral da barbearia.</p>
         </div>
         <div class="actions">
-            <a class="btn" href="{{ route('admin.barbers.create') }}">Novo barbeiro</a>
-            <a class="btn ghost" href="{{ route('admin.users.index') }}">Gerir contas</a>
+            <a class="btn btn-inline-icon" href="{{ route('admin.barbers.create') }}">
+                <i data-lucide="user-plus" class="icon" aria-hidden="true"></i>
+                Novo barbeiro
+            </a>
+            <a class="btn ghost btn-inline-icon" href="{{ route('admin.users.index') }}">
+                <i data-lucide="users" class="icon" aria-hidden="true"></i>
+                Gerir contas
+            </a>
         </div>
     </header>
 
     <div class="page-body">
         @include('partials.messages')
 
-        <div class="kpis">
-            <div class="kpi accent">
-                <div class="label">Receita este mês</div>
+        <div class="kpis" data-stagger-group>
+            <div class="kpi accent" data-stagger-item>
+                <div class="kpi-head">
+                    <div class="label">Receita este mês</div>
+                    <span class="kpi-icon" aria-hidden="true"><i data-lucide="euro" class="icon icon--sm"></i></span>
+                </div>
                 <div class="value">{{ number_format($kpis['revenueMonth'], 2, ',', ' ') }} €</div>
             </div>
-            <div class="kpi">
-                <div class="label">Receita total</div>
+            <div class="kpi" data-stagger-item>
+                <div class="kpi-head">
+                    <div class="label">Receita total</div>
+                    <span class="kpi-icon" aria-hidden="true"><i data-lucide="wallet" class="icon icon--sm"></i></span>
+                </div>
                 <div class="value">{{ number_format($kpis['revenueTotal'], 2, ',', ' ') }} €</div>
             </div>
-            <div class="kpi">
-                <div class="label">Marcações hoje</div>
+            <div class="kpi" data-stagger-item>
+                <div class="kpi-head">
+                    <div class="label">Marcações hoje</div>
+                    <span class="kpi-icon" aria-hidden="true"><i data-lucide="calendar-check" class="icon icon--sm"></i></span>
+                </div>
                 <div class="value">{{ $kpis['appointmentsToday'] }}</div>
             </div>
-            <div class="kpi">
-                <div class="label">Marcações este mês</div>
+            <div class="kpi" data-stagger-item>
+                <div class="kpi-head">
+                    <div class="label">Marcações este mês</div>
+                    <span class="kpi-icon" aria-hidden="true"><i data-lucide="calendar-days" class="icon icon--sm"></i></span>
+                </div>
                 <div class="value">{{ $kpis['appointmentsMonth'] }}</div>
             </div>
-            <div class="kpi">
-                <div class="label">Clientes ativos</div>
+            <div class="kpi" data-stagger-item>
+                <div class="kpi-head">
+                    <div class="label">Clientes ativos</div>
+                    <span class="kpi-icon" aria-hidden="true"><i data-lucide="users" class="icon icon--sm"></i></span>
+                </div>
                 <div class="value">{{ $kpis['clients'] }}</div>
             </div>
-            <div class="kpi">
-                <div class="label">Barbeiros ativos</div>
+            <div class="kpi" data-stagger-item>
+                <div class="kpi-head">
+                    <div class="label">Barbeiros ativos</div>
+                    <span class="kpi-icon" aria-hidden="true"><i data-lucide="scissors" class="icon icon--sm"></i></span>
+                </div>
                 <div class="value">{{ $kpis['barbers'] }}</div>
             </div>
-            <div class="kpi">
-                <div class="label">Cancelamentos (30 dias)</div>
+            <div class="kpi" data-stagger-item>
+                <div class="kpi-head">
+                    <div class="label">Cancelamentos (30 dias)</div>
+                    <span class="kpi-icon" aria-hidden="true"><i data-lucide="percent" class="icon icon--sm"></i></span>
+                </div>
                 <div class="value">{{ $kpis['cancelRate'] }}%</div>
             </div>
         </div>
 
-        <div class="charts">
+        <div class="charts" data-reveal>
             <div class="chart-card wide">
-                <h2>Marcações por dia · últimos 30 dias</h2>
+                <h2>
+                    <i data-lucide="trending-up" class="icon" aria-hidden="true"></i>
+                    Marcações por dia · últimos 30 dias
+                </h2>
                 <div class="chart-box"><canvas id="chart-per-day" aria-label="Marcações por dia" role="img"></canvas></div>
             </div>
 
             <div class="chart-card">
-                <h2>Receita por mês</h2>
+                <h2>
+                    <i data-lucide="bar-chart-3" class="icon" aria-hidden="true"></i>
+                    Receita por mês
+                </h2>
                 <div class="chart-box"><canvas id="chart-revenue" aria-label="Receita por mês" role="img"></canvas></div>
             </div>
 
             <div class="chart-card">
-                <h2>Marcações por barbeiro</h2>
+                <h2>
+                    <i data-lucide="scissors" class="icon" aria-hidden="true"></i>
+                    Marcações por barbeiro
+                </h2>
                 <div class="chart-box"><canvas id="chart-barbers" aria-label="Marcações por barbeiro" role="img"></canvas></div>
             </div>
 
             <div class="chart-card">
-                <h2>Serviços mais pedidos</h2>
+                <h2>
+                    <i data-lucide="pie-chart" class="icon" aria-hidden="true"></i>
+                    Serviços mais pedidos
+                </h2>
                 <div class="chart-box"><canvas id="chart-services" aria-label="Serviços mais pedidos" role="img"></canvas></div>
             </div>
 
             <div class="chart-card">
-                <h2>Estado das marcações</h2>
+                <h2>
+                    <i data-lucide="activity" class="icon" aria-hidden="true"></i>
+                    Estado das marcações
+                </h2>
                 <div class="chart-box"><canvas id="chart-status" aria-label="Estado das marcações" role="img"></canvas></div>
             </div>
         </div>
 
-        <h2 class="section-title">Próximas marcações</h2>
+        <h2 class="section-title">
+            <i data-lucide="clock" class="icon" aria-hidden="true"></i>
+            Próximas marcações
+        </h2>
 
-        <div class="table-wrap">
+        <div class="table-wrap" data-reveal>
             <table class="table">
                 <thead>
                     <tr><th>Data e hora</th><th>Cliente</th><th>Barbeiro</th><th>Serviço</th><th>Estado</th></tr>
@@ -118,11 +163,15 @@
 
         const RED = '#c23b2e', SKY = '#8fb3d1', STEEL = '#566678', INK = '#12243a', GOLD = '#d9a441';
         const text = getComputedStyle(document.body).color;
+        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
         Chart.defaults.color = text;
         Chart.defaults.font.family = 'Archivo, system-ui, sans-serif';
         Chart.defaults.borderColor = 'rgba(128,128,128,.25)';
         Chart.defaults.maintainAspectRatio = false;
+        if (reduceMotion) {
+            Chart.defaults.animation = false;
+        }
 
         const axisInt = { beginAtZero: true, ticks: { precision: 0 } };
 
@@ -152,7 +201,7 @@
             type: 'bar',
             data: {
                 labels: data.revenue.labels,
-                datasets: [{ label: 'Receita (€)', data: data.revenue.data, backgroundColor: RED }]
+                datasets: [{ label: 'Receita (€)', data: data.revenue.data, backgroundColor: RED, borderRadius: 4 }]
             },
             options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
         });
@@ -161,7 +210,7 @@
             type: 'bar',
             data: {
                 labels: data.barbers.labels,
-                datasets: [{ label: 'Marcações', data: data.barbers.data, backgroundColor: SKY }]
+                datasets: [{ label: 'Marcações', data: data.barbers.data, backgroundColor: SKY, borderRadius: 4 }]
             },
             options: { indexAxis: 'y', plugins: { legend: { display: false } }, scales: { x: axisInt } }
         });

@@ -6,6 +6,7 @@ use App\Enums\UserRole;
 use App\Models\Appointment;
 use App\Models\Service;
 use App\Models\User;
+use App\Services\GoogleCalendarService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -19,7 +20,8 @@ class CalendarController extends Controller
             'calendar.show',
             $this->buildCalendarData(
                 $request->user(),
-                $request->query('month')
+                $request->query('month'),
+                app(GoogleCalendarService::class)
             )
         );
     }
@@ -41,6 +43,7 @@ class CalendarController extends Controller
             $this->buildCalendarData(
                 $barber,
                 $request->query('month'),
+                app(GoogleCalendarService::class),
                 readOnly: true
             )
         );
@@ -221,6 +224,7 @@ class CalendarController extends Controller
     private function buildCalendarData(
         User $barber,
         ?string $monthParam,
+        GoogleCalendarService $calendar,
         bool $readOnly = false
     ): array {
         $month = (
@@ -273,6 +277,12 @@ class CalendarController extends Controller
                         ->format('Y-m-d')
             );
 
+        $googleEvents = $calendar->busyEventsForCalendar(
+            $barber,
+            $gridStart->copy()->startOfDay(),
+            $gridEnd->copy()->endOfDay()
+        );
+
         $weeks = [];
         $cursor = $gridStart->copy();
 
@@ -297,6 +307,12 @@ class CalendarController extends Controller
                                 'Y-m-d'
                             ),
                             collect()
+                        ),
+
+                    'googleEvents' =>
+                        collect($googleEvents)->get(
+                            $cursor->format('Y-m-d'),
+                            []
                         ),
                 ];
 
