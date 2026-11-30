@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\ConfirmablePasswordController;
+use App\Http\Controllers\Auth\EmailVerificationCodeController;
 use App\Http\Controllers\Auth\NewPasswordController;
 use App\Http\Controllers\Auth\PasswordController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
@@ -17,7 +18,7 @@ Route::middleware('guest')->group(function () {
         ->name('register');
 
     Route::post('/registar', [RegisteredUserController::class, 'store'])
-        ->middleware('throttle:6,1');
+        ->middleware('throttle:6,1'); // limite de 6 tentativas por minuto para evitar spam de registos
 
     Route::get('/login', [AuthenticatedSessionController::class, 'create'])
         ->name('login');
@@ -39,11 +40,19 @@ Route::middleware('guest')->group(function () {
 
 Route::middleware('auth')->group(function () {
     Route::get('/email/verify', function () {
+        if (request()->user()->hasVerifiedEmail()) {
+            return redirect()->intended(route(request()->user()->homeRoute()));
+        }
+
         return view('auth.verify-email');
     })->name('verification.notice');
 
+    Route::post('/email/verify-code', [EmailVerificationCodeController::class, 'verify'])
+        ->middleware('throttle:10,1')
+        ->name('verification.code');
+
     Route::get('/email/verify/{id}/{hash}', function (EmailVerificationRequest $request) {
-        $request->fulfill();
+        $request->fulfill(); // marca o email do user como verificado
 
         return redirect()
             ->route('appointments.index')

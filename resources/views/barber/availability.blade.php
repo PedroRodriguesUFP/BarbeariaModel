@@ -40,7 +40,7 @@
         <div class="avail-stat avail-stat--sky">
             <span class="avail-stat__icon" aria-hidden="true">⏱</span>
             <div>
-                <strong>{{ $weeklyHours }}h@if($weeklyRest > 0){{ str_pad($weeklyRest, 2, '0', STR_PAD_LEFT) }}@endif</strong>
+                <strong>{{ $weeklyHours }}h{{ $weeklyRest > 0 ? str_pad($weeklyRest, 2, '0', STR_PAD_LEFT) : '' }}</strong>
                 <span>por semana</span>
             </div>
         </div>
@@ -51,6 +51,50 @@
                 <span>{{ $blocks->count() === 1 ? 'bloqueio agendado' : 'bloqueios agendados' }}</span>
             </div>
         </div>
+    </section>
+
+    <section class="avail-card animate-enter" style="margin-bottom: 24px" aria-labelledby="google-calendar-title">
+        <div class="avail-card__head">
+            <span class="avail-card__badge avail-card__badge--sky" aria-hidden="true">📅</span>
+            <div>
+                <h2 id="google-calendar-title">Google Calendar</h2>
+                @if($barber->hasGoogleCalendarConnection())
+                    <p class="muted">Ligado a {{ $barber->google_calendar_email }}. Marcações confirmadas são sincronizadas; outros eventos Google bloqueiam horários.</p>
+                @else
+                    <p class="muted">Liga o teu calendário Google para sincronizar marcações confirmadas e evitar conflitos com outros compromissos.</p>
+                @endif
+            </div>
+        </div>
+
+        @if(session('success'))
+            <p role="status">{{ session('success') }}</p>
+        @endif
+        @if(session('warning'))
+            <p role="alert">{{ session('warning') }}</p>
+        @endif
+        @error('google_calendar')
+            <p class="field-error" role="alert">{{ $message }}</p>
+        @enderror
+
+        @if($barber->hasGoogleCalendarConnection())
+            @if($googleCalendarSyncFailures > 0)
+                <p class="field-error" role="alert">{{ $googleCalendarSyncFailures }} sincronização(ões) falharam.</p>
+                <form method="POST" action="{{ route('barber.google-calendar.retry') }}" class="avail-actions">
+                    @csrf
+                    <button type="submit" class="btn small">Tentar novamente</button>
+                </form>
+            @endif
+            <p class="muted">Ao desligar, os eventos já sincronizados permanecem no Google Calendar.</p>
+            <form method="POST" action="{{ route('barber.google-calendar.disconnect') }}" class="avail-actions">
+                @csrf
+                @method('DELETE')
+                <button type="submit" class="btn small ghost">Desligar Google Calendar</button>
+            </form>
+        @else
+            <div class="avail-actions">
+                <a href="{{ route('barber.google-calendar.connect') }}" class="btn">Ligar Google Calendar</a>
+            </div>
+        @endif
     </section>
 
     <div class="avail-layout">

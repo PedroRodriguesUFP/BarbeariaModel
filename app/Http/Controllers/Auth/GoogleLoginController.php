@@ -18,7 +18,7 @@ class GoogleLoginController extends Controller
     public function callback()
     {
         $googleUser = Socialite::driver('google')
-            ->stateless()
+            ->stateless() // serve para evitar problemas com cookies e sessões em testes
             ->user();
 
         // Procura primeiro pelo Google ID.
