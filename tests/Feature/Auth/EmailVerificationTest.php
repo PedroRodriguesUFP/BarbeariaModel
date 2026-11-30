@@ -138,3 +138,37 @@ test('existing accounts are grandfathered by the verification migration', functi
 
     expect($legacyUser->fresh()->hasVerifiedEmail())->toBeTrue();
 });
+
+test('user can verify email using valid 6-digit code', function () {
+    $user = User::factory()->client()->create(['email_verified_at' => null]);
+    $code = $user->generateEmailVerificationCode();
+
+    $this->actingAs($user)
+        ->post(route('verification.code'), ['code' => $code])
+        ->assertRedirect(route('appointments.index'))
+        ->assertSessionHas('success');
+
+    expect($user->fresh()->hasVerifiedEmail())->toBeTrue();
+});
+
+test('user cannot verify email using invalid 6-digit code', function () {
+    $user = User::factory()->client()->create(['email_verified_at' => null]);
+    $user->generateEmailVerificationCode();
+
+    $this->actingAs($user)
+        ->post(route('verification.code'), ['code' => '000000'])
+        ->assertSessionHasErrors('code');
+
+    expect($user->fresh()->hasVerifiedEmail())->toBeFalse();
+});
+
+test('user cannot verify email with code of invalid length', function () {
+    $user = User::factory()->client()->create(['email_verified_at' => null]);
+
+    $this->actingAs($user)
+        ->post(route('verification.code'), ['code' => '123'])
+        ->assertSessionHasErrors('code');
+
+    expect($user->fresh()->hasVerifiedEmail())->toBeFalse();
+});
+

@@ -2,26 +2,71 @@
 
 .kpis {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
     gap: 1rem;
     margin-bottom: 2rem;
 }
 
 .kpi {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.55rem;
     background: var(--card);
     border: 2px solid var(--ink);
-    padding: 1rem 1.1rem;
-    box-shadow: 0 4px 0 var(--ink);
+    border-radius: 0.3rem;
+    padding: 1.1rem 1.2rem;
+    box-shadow: 0.35rem 0.35rem 0 var(--ink);
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
 }
 
-.kpi .label { color: var(--steel); font-size: 0.9rem; font-weight: 500; }
+.kpi:hover {
+    transform: translateY(-3px);
+    box-shadow: 0.45rem 0.45rem 0 var(--ink);
+}
+
+.kpi-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.kpi .label {
+    color: var(--steel);
+    font-size: 0.88rem;
+    font-weight: 700;
+}
+
+.kpi-icon {
+    display: inline-grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 0.35rem;
+    border: 1.5px solid var(--ink);
+    background: color-mix(in srgb, var(--sky) 25%, var(--paper));
+    color: var(--ink);
+    flex-shrink: 0;
+}
+
+.kpi.accent .kpi-icon {
+    background: var(--red);
+    color: #fff;
+}
 
 .kpi .value {
-    font-size: clamp(1.6rem, 4vw, 2.2rem);
+    font-size: clamp(1.6rem, 3.6vw, 2.2rem);
     font-weight: 800;
     letter-spacing: -0.03em;
     line-height: 1.1;
     font-variant-numeric: tabular-nums;
+}
+
+.kpi.accent {
+    border-color: var(--red);
+    box-shadow: 0.35rem 0.35rem 0 var(--red);
 }
 
 .kpi.accent .value { color: var(--red); }
@@ -36,27 +81,52 @@
 .chart-card {
     background: var(--card);
     border: 2px solid var(--ink);
-    padding: 1.1rem 1.25rem 1.25rem;
+    border-radius: 0.3rem;
+    padding: 1.2rem 1.3rem 1.35rem;
+    box-shadow: 0.35rem 0.35rem 0 var(--line);
     min-width: 0;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.chart-card:hover {
+    box-shadow: 0.45rem 0.45rem 0 var(--ink);
 }
 
 .chart-card.wide { grid-column: 1 / -1; }
-.chart-card h2 { margin: 0 0 0.75rem; font-size: 1.1rem; }
+.chart-card h2 {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0 0 0.85rem;
+    font-size: 1.08rem;
+}
+
 .chart-box { position: relative; height: 16rem; }
 .chart-card.wide .chart-box { height: 18rem; }
 .chart-empty { color: var(--steel); margin: 2rem 0; text-align: center; }
 
-.section-title { font-size: 1.3rem; margin: 2rem 0 1rem; }
+.section-title {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 1.35rem;
+    margin: 2rem 0 1rem;
+}
 
 .filters {
     display: flex;
     flex-wrap: wrap;
     gap: 0.75rem;
     align-items: end;
+    padding: 1rem 1.15rem;
     margin-bottom: 1.25rem;
+    background: var(--card);
+    border: 2px solid var(--ink);
+    border-radius: 0.3rem;
+    box-shadow: 0.35rem 0.35rem 0 var(--line);
 }
 
-.filters .field { min-width: 11rem; }
+.filters .field { min-width: 11rem; flex: 1 1 11rem; }
 
 .checks {
     display: grid;
@@ -76,11 +146,22 @@
 /* select de role dentro da tabela */
 .inline-select {
     font: inherit;
-    padding: 0.3rem 0.5rem;
-    background: var(--card);
+    font-weight: 600;
+    padding: 0.32rem 0.55rem;
+    background: var(--paper);
     color: var(--ink);
     border: 2px solid var(--ink);
+    border-radius: 0.25rem;
+    cursor: pointer;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
-.badge-active { }
-.badge-inactive { }
+.inline-select:focus {
+    outline: none;
+    border-color: var(--red);
+    box-shadow: 0 3px 0 var(--red);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .kpi, .chart-card { transition: none; transform: none; }
+}
