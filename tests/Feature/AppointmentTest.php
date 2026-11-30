@@ -4,6 +4,15 @@ use App\Enums\Status;
 use App\Models\Appointment;
 use App\Models\Service;
 use App\Models\User;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Http;
+
+// A disponibilidade consulta o serviço externo de feriados: nos testes nunca vai à rede.
+beforeEach(function () {
+    Cache::flush();
+    Http::preventStrayRequests();
+    Http::fake(['nagerholidays.com/api/v4/Holidays/*' => Http::response([], 200)]);
+});
 
 function makeAvailableBarber(Service $service): User
 {
