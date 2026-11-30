@@ -10,8 +10,13 @@ use Illuminate\Support\Facades\Http;
 // A disponibilidade consulta o serviço externo de feriados: nos testes nunca vai à rede.
 beforeEach(function () {
     Cache::flush();
-    Http::fake(['date.nager.at/*' => Http::response([], 200)]);
+    Http::preventStrayRequests();
 });
+
+function fakeNoPublicHolidays(): void
+{
+    Http::fake(['nagerholidays.com/api/v4/Holidays/PT/*' => Http::response([], 200)]);
+}
 
 function apiBarberFor(Service $service): User
 {
@@ -32,6 +37,8 @@ function apiNextMonday(): string
 }
 
 test('cliente cria marcação via API (201)', function () {
+    fakeNoPublicHolidays();
+
     $client = User::factory()->client()->create();
     $service = Service::factory()->create(['duration_minutes' => 30]);
     $barber = apiBarberFor($service);
@@ -51,6 +58,8 @@ test('cliente cria marcação via API (201)', function () {
 });
 
 test('marcação em horário ocupado devolve 422', function () {
+    fakeNoPublicHolidays();
+
     $client = User::factory()->client()->create();
     $other = User::factory()->client()->create();
     $service = Service::factory()->create(['duration_minutes' => 30]);
@@ -110,6 +119,8 @@ test('cliente não vê marcação de outro (403)', function () {
 });
 
 test('cliente altera e cancela (apaga) a sua marcação', function () {
+    fakeNoPublicHolidays();
+
     $client = User::factory()->client()->create();
     $service = Service::factory()->create(['duration_minutes' => 30]);
     $barber = apiBarberFor($service);
@@ -128,7 +139,7 @@ test('cliente altera e cancela (apaga) a sua marcação', function () {
 
 // Só passa depois de aplicar o zip dos feriados (HolidayService + User::isAvailableFor).
 test('marcação num feriado devolve 422', function () {
-    Http::fake(['date.nager.at/*' => Http::response([
+    Http::fake(['nagerholidays.com/api/v4/Holidays/PT/*' => Http::response([
         ['date' => apiNextMonday(), 'name' => 'Feriado de teste'],
     ], 200)]);
 
@@ -141,4 +152,6 @@ test('marcação num feriado devolve 422', function () {
             'date' => apiNextMonday(), 'time' => '10:00',
             'barber_id' => $barber->id, 'service_id' => $service->id,
         ])->assertUnprocessable()->assertJsonValidationErrors('time');
+
+    Http::assertSentCount(1);
 });

@@ -5,18 +5,20 @@ use App\Models\Payment;
 use App\Models\Service;
 use App\Models\User;
 
-function makeAppointmentFor(User $customer): Appointment
-{
-    $service = Service::factory()->create();
-    $barber = User::factory()->barber()->create();
+if (! function_exists('makeAppointmentFor')) {
+    function makeAppointmentFor(User $customer): Appointment
+    {
+        $service = Service::factory()->create();
+        $barber = User::factory()->barber()->create();
 
-    return Appointment::create([
-        'date' => now()->addDay()->toDateString(),
-        'time' => '10:00',
-        'customer_id' => $customer->id,
-        'service_id' => $service->id,
-        'barber_id' => $barber->id,
-    ]);
+        return Appointment::create([
+            'date' => now()->addDay()->toDateString(),
+            'time' => '10:00',
+            'customer_id' => $customer->id,
+            'service_id' => $service->id,
+            'barber_id' => $barber->id,
+        ]);
+    }
 }
 
 test('guest is redirected to login when listing payments', function () {
