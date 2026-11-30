@@ -5,8 +5,8 @@ use App\Models\Payment;
 use App\Models\Service;
 use App\Models\User;
 
-if (! function_exists('makeAppointmentFor')) {
-    function makeAppointmentFor(User $customer): Appointment
+if (! function_exists('makePaymentTestAppointmentFor')) {
+    function makePaymentTestAppointmentFor(User $customer): Appointment
     {
         $service = Service::factory()->create();
         $barber = User::factory()->barber()->create();
@@ -29,7 +29,7 @@ test('guest is redirected to login when listing payments', function () {
 test('client can pay their own appointment and payer_id is forced server side', function () {
     $client = User::factory()->client()->create();
     $impersonated = User::factory()->client()->create();
-    $appointment = makeAppointmentFor($client);
+    $appointment = makePaymentTestAppointmentFor($client);
 
     $response = $this->actingAs($client)->post(route('payments.store'), [
         'appointment_id' => $appointment->id,
@@ -62,7 +62,7 @@ test('client can pay their own appointment and payer_id is forced server side', 
 test('client cannot pay an appointment that is not theirs', function () {
     $client = User::factory()->client()->create();
     $otherClient = User::factory()->client()->create();
-    $appointment = makeAppointmentFor($otherClient);
+    $appointment = makePaymentTestAppointmentFor($otherClient);
 
     $this->actingAs($client)->post(route('payments.store'), [
         'appointment_id' => $appointment->id,
@@ -79,7 +79,7 @@ test('client cannot pay an appointment that is not theirs', function () {
 test('barber cannot create a payment', function () {
     $barber = User::factory()->barber()->create();
     $client = User::factory()->client()->create();
-    $appointment = makeAppointmentFor($client);
+    $appointment = makePaymentTestAppointmentFor($client);
 
     $this->actingAs($barber)->post(route('payments.store'), [
         'appointment_id' => $appointment->id,
@@ -94,7 +94,7 @@ test('client only sees their own payments in the index', function () {
     $otherClient = User::factory()->client()->create();
 
     $mine = Payment::create([
-        'appointment_id' => makeAppointmentFor($client)->id,
+        'appointment_id' => makePaymentTestAppointmentFor($client)->id,
         'payer_id' => $client->id,
         'amount' => 20,
         'method' => 'cash',
@@ -102,7 +102,7 @@ test('client only sees their own payments in the index', function () {
     ]);
 
     $notMine = Payment::create([
-        'appointment_id' => makeAppointmentFor($otherClient)->id,
+        'appointment_id' => makePaymentTestAppointmentFor($otherClient)->id,
         'payer_id' => $otherClient->id,
         'amount' => 30,
         'method' => 'cash',
@@ -121,7 +121,7 @@ test('client cannot view another client payment', function () {
     $otherClient = User::factory()->client()->create();
 
     $payment = Payment::create([
-        'appointment_id' => makeAppointmentFor($otherClient)->id,
+        'appointment_id' => makePaymentTestAppointmentFor($otherClient)->id,
         'payer_id' => $otherClient->id,
         'amount' => 30,
         'method' => 'cash',
@@ -138,7 +138,7 @@ test('client cannot delete another client payment', function () {
     $otherClient = User::factory()->client()->create();
 
     $payment = Payment::create([
-        'appointment_id' => makeAppointmentFor($otherClient)->id,
+        'appointment_id' => makePaymentTestAppointmentFor($otherClient)->id,
         'payer_id' => $otherClient->id,
         'amount' => 30,
         'method' => 'cash',
@@ -157,7 +157,7 @@ test('admin can view and manage any payment', function () {
     $client = User::factory()->client()->create();
 
     $payment = Payment::create([
-        'appointment_id' => makeAppointmentFor($client)->id,
+        'appointment_id' => makePaymentTestAppointmentFor($client)->id,
         'payer_id' => $client->id,
         'amount' => 30,
         'method' => 'cash',
@@ -179,7 +179,7 @@ test('client cannot edit or delete their own payment', function () {
     $client = User::factory()->client()->create();
 
     $payment = Payment::create([
-        'appointment_id' => makeAppointmentFor($client)->id,
+        'appointment_id' => makePaymentTestAppointmentFor($client)->id,
         'payer_id' => $client->id,
         'amount' => 30,
         'method' => 'cash',

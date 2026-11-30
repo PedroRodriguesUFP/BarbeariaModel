@@ -36,17 +36,20 @@ cd BasedeDados
 ```
 Ver `BasedeDados/README.md` para correr cada script isoladamente.
 
-### Aplicação Laravel
+### Aplicação Laravel (PostgreSQL)
+A aplicação usa **apenas PostgreSQL** (requisito PHP 8.4 ou superior).
 ```bash
+createdb barbearia            # e, para os testes: createdb barbearia_test
 composer install
-cp .env.example .env
+cp .env.example .env          # ajustar DB_USERNAME / DB_PASSWORD se necessário
 php artisan key:generate
-php artisan migrate --seed   # por omissão usa SQLite; ver docs/fase2/04-alteracoes-laravel.md
+php artisan migrate --seed
 npm install && npm run build
 php artisan serve
 ```
 
 ### Testes automatizados da aplicação
+Correm na base `barbearia_test` (definida em `phpunit.xml`), nunca na base de desenvolvimento.
 ```bash
 composer test
 ```
