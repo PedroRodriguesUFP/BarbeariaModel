@@ -55,6 +55,7 @@ class AppointmentController extends Controller
         $appointment = Appointment::create([
             'date' => $data['date'],
             'time' => $data['time'],
+            'status' => Status::Pending,
             'customer_id' => $request->user()->isAdmin() ? $data['customer_id'] : $request->user()->id,
             'service_id' => $service->id,
             'barber_id' => $barber->id,

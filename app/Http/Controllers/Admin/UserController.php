@@ -29,8 +29,8 @@ class UserController extends Controller
             )
             // Filtro de pesquisa livre em nome ou email
             ->when($searchQuery->isNotEmpty(), fn ($query) => $query->where(
-                fn ($q) => $q->where('name', 'like', "%{$searchQuery}%")
-                    ->orWhere('email', 'like', "%{$searchQuery}%")
+                fn ($q) => $q->whereLike('name', "%{$searchQuery}%")
+                    ->orWhereLike('email', "%{$searchQuery}%")
             ))
             ->orderBy('name')
             ->get();
