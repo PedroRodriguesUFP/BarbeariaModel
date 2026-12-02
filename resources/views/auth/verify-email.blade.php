@@ -48,7 +48,6 @@
                         placeholder="Ex: 482910"
                         value="{{ old('code') }}"
                         required
-                        autofocus
                         style="font-size: 1.5rem; letter-spacing: 0.25rem; text-align: center; font-weight: 700;"
                     >
                 </div>
