@@ -21,7 +21,7 @@
                 <div class="fields">
                     <div class="field">
                         <label for="email">Email</label>
-                        <input id="email" name="email" type="email" value="{{ old('email') }}" required autofocus class="@error('email') border-red-500 @enderror">
+                       <input id="email" name="email" type="email" value="{{ old('email') }}" required autocomplete="username" class="@error('email') border-red-500 @enderror">
                         @error('email')
                             <span class="text-red-500 text-sm">{{ $message }}</span>
                         @enderror
