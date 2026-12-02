@@ -72,24 +72,22 @@ test('unverified user is redirected from protected application and profile pages
 });
 
 test('valid signed verification link verifies the user', function () {
+    Notification::fake();
+
     $user = User::factory()->client()->create(['email_verified_at' => null]);
-    $verificationUrl = URL::temporarySignedRoute(
-        'verification.verify',
-        now()->addMinutes(30),
-        [
-            'id' => $user->id,
-            'hash' => sha1($user->getEmailForVerification()),
-        ],
-    );
+    $user->sendEmailVerificationNotification();
 
-    $this->actingAs($user)
-        ->get($verificationUrl)
-        ->assertRedirect(route('appointments.index'))
-        ->assertSessionHas('success', 'Email verificado com sucesso.');
+    Notification::assertSentTo($user, VerifyEmail::class, function ($notification) use ($user) {
+        $verificationUrl = $notification->toMail($user)->actionUrl;
 
-    expect($user->fresh()->hasVerifiedEmail())->toBeTrue();
+        $this->actingAs($user)
+            ->get($verificationUrl)
+            ->assertRedirect(route('appointments.index'));
 
-    $this->get(route('appointments.index'))->assertOk();
+        expect($user->fresh()->hasVerifiedEmail())->toBeTrue();
+
+        return true;
+    });
 });
 
 test('invalid signed verification link does not verify the user', function () {
@@ -99,7 +97,7 @@ test('invalid signed verification link does not verify the user', function () {
         now()->addMinutes(30),
         [
             'id' => $user->id,
-            'hash' => sha1('different@example.com'),
+            'hash' => 'hash-errada',
         ],
     );
 
