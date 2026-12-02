@@ -86,7 +86,7 @@
                     <i data-lucide="trending-up" class="icon" aria-hidden="true"></i>
                     Marcações por dia · últimos 30 dias
                 </h2>
-                <div class="chart-box"><canvas id="chart-per-day" aria-label="Marcações por dia" role="img"></canvas></div>
+                <canvas id="chart-per-day" aria-label="Marcações por dia">Gráfico com as marcações por dia nos últimos 30 dias.</canvas>
             </div>
 
             <div class="chart-card">
@@ -94,7 +94,8 @@
                     <i data-lucide="bar-chart-3" class="icon" aria-hidden="true"></i>
                     Receita por mês
                 </h2>
-                <div class="chart-box"><canvas id="chart-revenue" aria-label="Receita por mês" role="img"></canvas></div>
+                <canvas id="chart-revenue" aria-label="Receita por mês">Gráfico com a receita por mês.</canvas>
+
             </div>
 
             <div class="chart-card">
@@ -102,7 +103,8 @@
                     <i data-lucide="scissors" class="icon" aria-hidden="true"></i>
                     Marcações por barbeiro
                 </h2>
-                <div class="chart-box"><canvas id="chart-barbers" aria-label="Marcações por barbeiro" role="img"></canvas></div>
+                <canvas id="chart-barbers" aria-label="Marcações por barbeiro">Gráfico com as marcações por barbeiro.</canvas>
+
             </div>
 
             <div class="chart-card">
@@ -118,7 +120,7 @@
                     <i data-lucide="activity" class="icon" aria-hidden="true"></i>
                     Estado das marcações
                 </h2>
-                <div class="chart-box"><canvas id="chart-status" aria-label="Estado das marcações" role="img"></canvas></div>
+               <canvas id="chart-status" aria-label="Estado das marcações">Gráfico com o estado das marcações.</canvas>
             </div>
         </div>
 
