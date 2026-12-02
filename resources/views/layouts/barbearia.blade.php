@@ -61,8 +61,6 @@
                 $u = auth()->user();
                 $links = [];
 
-                // Visitante
-                $links[] = ['Serviços', route('services.index'), 'services.*'];
 
                 if ($u?->isClient()) {
                     $links[] = ['Marcações', route('appointments.index'), 'appointments.*'];
@@ -83,19 +81,20 @@
                     ];
                 }
             @endphp
-
-            <nav aria-label="Principal">
-                @foreach ($links as [$label, $url, $pattern])
-                    <a
-                        href="{{ $url }}"
-                        @if (request()->routeIs($pattern))
-                            aria-current="page"
-                        @endif
-                    >
-                        {{ $label }}
-                    </a>
-                @endforeach
-            </nav>
+            @if (count($links))
+                <nav aria-label="Principal">
+                    @foreach ($links as [$label, $url, $pattern])
+                        <a
+                            href="{{ $url }}"
+                            @if (request()->routeIs($pattern))
+                                aria-current="page"
+                            @endif
+                        >
+                            {{ $label }}
+                        </a>
+                    @endforeach
+                </nav>
+            @endif
 
 
             {{-- CONTA --}}
