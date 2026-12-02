@@ -21,7 +21,7 @@
                 <div class="fields">
                     <div class="field">
                         <label for="password">Palavra-passe</label>
-                        <input id="password" name="password" type="password" required autofocus autocomplete="current-password" class="@error('password') border-red-500 @enderror">
+                        <input id="password" name="password" type="password" required autocomplete="current-password" class="@error('password') border-red-500 @enderror">
                         @error('password')
                             <span class="text-red-500 text-sm">{{ $message }}</span>
                         @enderror
