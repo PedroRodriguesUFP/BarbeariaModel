@@ -39,10 +39,12 @@ class AppServiceProvider extends ServiceProvider
 
         // O admin passa em todas as verificações, de todas as policies.
         // Por isso as policies não repetem esta regra.
-        Gate::before(function (User $user, string $ability) {
-if ($user->role === UserRole::Admin) {
-                return true;
-            }
+       Gate::before(function (User $user, string $ability) {
+       if ($user->role === UserRole::Admin) {
+        return true; // NOSONAR - admin tem acesso total; null delega nas policies
+        }
+  
+         return null;
         });
 
         Gate::define('viewBarberCalendar', function (User $user, User $barber) {
