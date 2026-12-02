@@ -35,21 +35,19 @@
         <textarea id="bio" name="bio">{{ old('bio', $barber?->bio) }}</textarea>
     </div>
 
-    <div class="field full">
-        <label>Serviços que realiza</label>
-        <div class="checks">
-            @php($selected = collect(old('services', $barber?->services?->pluck('id')->all() ?? [])))
-            @foreach ($services as $service)
-                <label>
-                    <input type="checkbox" name="services[]" value="{{ $service->id }}" @checked($selected->contains($service->id))>
-                    {{ $service->name }}
-                </label>
-            @endforeach
-        </div>
-        @if ($services->isEmpty())
-            <p class="hint">Ainda não há serviços. Cria primeiro em Serviços.</p>
-        @endif
+    <fieldset class="field full">
+    <legend>Serviços que realiza</legend>
+
+    <div class="checks">
+        @php($selected = collect(old('services', $barber?->services?->pluck('id')->all() ?? [])))
+        @foreach ($services as $service)
+            <label>
+                <input type="checkbox" name="services[]" value="{{ $service->id }}" @checked($selected->contains($service->id))>
+                {{ $service->name }}
+            </label>
+        @endforeach
     </div>
+    </fieldset>
 
     @if ($barber)
         <div class="field full">

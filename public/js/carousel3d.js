@@ -13,7 +13,7 @@
         var toggle = root.querySelector('[data-c3d-toggle]');
         var total = slides.length;
         var originals = dots.length || 1;
-        var autoplayMs = parseInt(root.getAttribute('data-autoplay'), 10) || 0;
+        var autoplayMs = Number.parseInt(root.getAttribute('data-autoplay'), 10) || 0;
         var active = 0;
         var timer = null;
         var userPaused = reduce;
