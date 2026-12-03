@@ -84,7 +84,7 @@
             });
         });
 
-        stage.addEventListener('keydown', function (event) {
+        root.addEventListener('keydown', function (event) {
             if (event.key === 'ArrowRight') { next(); restart(); event.preventDefault(); }
             else if (event.key === 'ArrowLeft') { prev(); restart(); event.preventDefault(); }
             else if (event.key === 'Home') { go(0, true); restart(); event.preventDefault(); }

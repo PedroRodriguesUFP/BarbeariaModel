@@ -112,7 +112,7 @@
                     <i data-lucide="pie-chart" class="icon" aria-hidden="true"></i>
                     Serviços mais pedidos
                 </h2>
-                <div class="chart-box"><canvas id="chart-services" aria-label="Serviços mais pedidos" role="img"></canvas></div>
+                <div class="chart-box"><canvas id="chart-services" aria-label="Serviços mais pedidos">Gráfico com os serviços mais pedidos.</canvas></div>
             </div>
 
             <div class="chart-card">
