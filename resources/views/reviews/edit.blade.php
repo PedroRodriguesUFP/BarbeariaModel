@@ -18,8 +18,8 @@
 
                 <div class="fields two">
                     <div class="field full">
-                        <label>Avaliação sobre</label>
-                        <p>{{ $review->isAboutBarber() ? 'Barbeiro' : 'Serviço' }}: {{ $review->reviewable?->name ?? '-' }}</p>
+                        <label for="reviewable">Avaliação sobre</label>
+                        <input id="reviewable" type="text" value="{{ $review->isAboutBarber() ? 'Barbeiro' : 'Serviço' }}: {{ $review->reviewable?->name ?? '-' }}" disabled>
                     </div>
 
                     <div class="field full">

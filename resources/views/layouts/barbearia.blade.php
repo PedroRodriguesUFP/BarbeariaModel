@@ -155,7 +155,7 @@
                         Entrar
                     </a>
 
-                    <a class="btn small topbar-cta btn-inline-icon" href="{{ route('login') }}">
+                    <a class="btn small topbar-cta btn-inline-icon" href="{{ route('appointments.create') }}">
                         <i data-lucide="calendar-check" class="icon icon--sm" aria-hidden="true"></i>
                         Marcar horário
                     </a>

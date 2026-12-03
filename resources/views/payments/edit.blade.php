@@ -23,8 +23,8 @@
                     </div>
 
                     <div class="field">
-                        <label>Pagador</label>
-                        <input type="text" value="{{ $payment->payer->name ?? ('#'.$payment->payer_id) }}" disabled>
+                        <label for="payer">Pagador</label>
+                        <input id="payer" type="text" value="{{ $payment->payer->name ?? ('#'.$payment->payer_id) }}" disabled>
                     </div>
 
                     <div class="field">

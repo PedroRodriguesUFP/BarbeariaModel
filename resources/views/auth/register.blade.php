@@ -21,7 +21,7 @@
                 <div class="fields">
                     <div class="field">
                         <label for="name">Nome</label>
-                        <input id="name" name="name" type="text" value="{{ old('name') }}" required autofocus>
+                        <input id="name" name="name" type="text" value="{{ old('name') }}" required>
                         @error('name')
                             <span class="text-red-500 text-sm">{{ $message }}</span>
                         @enderror
