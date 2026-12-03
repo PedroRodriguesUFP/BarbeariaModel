@@ -45,7 +45,7 @@
         aria-label="Fotografias de {{ $service->name }}"
         data-no-tilt
     >
-        <div class="c3d__stage" data-c3d-stage tabindex="0" aria-label="Use as setas do teclado para mudar de foto">
+        <div class="c3d__stage" data-c3d-stage>
             <div class="c3d__floor" aria-hidden="true"></div>
 
             <ul class="c3d__track" data-c3d-track>
