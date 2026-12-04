@@ -1,0 +1,469 @@
+=====================================================================
+Execução real — Tarefa 6 (concorrência) — PostgreSQL 16, BD barbearia_fase3_c
+2026-12-04T19:57:41Z
+=====================================================================
+
+########## C1 — cenário COMMIT (A ganha slot, B leva unique_violation) ##########
+--- Sessão A ---
+Timing is on.
+[A] BEGIN
+BEGIN
+Time: 0.346 ms
+[A] INSERT marcacao barbeiro 2, 2026-12-15 10:00 (cliente 6)
+ id | customer_id | barber_id |    date    |   time   
+----+-------------+-----------+------------+----------
+ 33 |           6 |         2 | 2026-12-15 | 10:00:00
+(1 row)
+
+INSERT 0 1
+Time: 1.398 ms
+[A] a segurar a transacao (pg_sleep 4s) antes de decidir
+ pg_sleep 
+----------
+ 
+(1 row)
+
+Time: 4004.341 ms (00:04.004)
+[A] COMMIT
+COMMIT
+Time: 4.537 ms
+[A] fim
+--- Sessão B ---
+Timing is on.
+ pg_sleep 
+----------
+ 
+(1 row)
+
+Time: 1001.498 ms (00:01.001)
+[B] BEGIN
+BEGIN
+Time: 0.060 ms
+[B] INSERT no MESMO slot (cliente 7) -- bloqueia aqui ate A terminar
+psql:sessaoB.sql:8: ERROR:  duplicate key value violates unique constraint "uq_appointments_barber_slot"
+DETAIL:  Key (barber_id, date, "time")=(2, 2026-12-15, 10:00:00) already exists.
+Time: 3005.862 ms (00:03.006)
+[B] o INSERT acima so devolve controlo depois de A terminar (COMMIT/ROLLBACK)
+ROLLBACK
+Time: 0.063 ms
+[B] fim
+--- Observador (pg_locks/pg_stat_activity a meio) ---
+Timing is off.
+ pg_sleep 
+----------
+ 
+(1 row)
+
+--- pg_stat_activity (sessoes A e B) ---
+ pid | state  | wait_event_type |  wait_event   |                                 query                                  
+-----+--------+-----------------+---------------+------------------------------------------------------------------------
+ 411 | active | Lock            | transactionid | INSERT INTO appointments (customer_id, barber_id, service_id, date, ti
+ 412 | active | Timeout         | PgSleep       | SELECT pg_sleep(4);
+(2 rows)
+
+--- pg_locks nao concedidos (granted=false) ---
+ pid |   locktype    |   mode    | granted | relname 
+-----+---------------+-----------+---------+---------
+ 411 | transactionid | ShareLock | f       | 
+(1 row)
+
+
+########## C1 — variante ROLLBACK (A desiste, B consegue) ##########
+--- Sessão A ---
+Timing is on.
+[A] BEGIN
+BEGIN
+Time: 0.050 ms
+[A] INSERT marcacao barbeiro 2, 2026-12-15 10:00 (cliente 6)
+ id | customer_id | barber_id |    date    |   time   
+----+-------------+-----------+------------+----------
+ 35 |           6 |         2 | 2026-12-15 | 10:00:00
+(1 row)
+
+INSERT 0 1
+Time: 1.429 ms
+[A] a segurar a transacao (pg_sleep 4s) antes de decidir
+ pg_sleep 
+----------
+ 
+(1 row)
+
+Time: 4004.343 ms (00:04.004)
+[A] ROLLBACK (desiste da marcacao)
+ROLLBACK
+Time: 0.134 ms
+[A] fim
+--- Sessão B ---
+Timing is on.
+ pg_sleep 
+----------
+ 
+(1 row)
+
+Time: 1001.537 ms (00:01.002)
+[B] BEGIN
+BEGIN
+Time: 0.068 ms
+[B] INSERT no MESMO slot (cliente 7) -- bloqueia aqui ate A terminar
+INSERT 0 1
+Time: 3008.728 ms (00:03.009)
+[B] o INSERT acima so devolve controlo depois de A terminar (COMMIT/ROLLBACK)
+ROLLBACK
+Time: 0.124 ms
+[B] fim
+
+########## C2.1 — trigger SEM lock, READ COMMITTED (anomalia: quota ultrapassada) ##########
+--- Sessão A ---
+Timing is on.
+[A] BEGIN
+BEGIN
+Time: 3.204 ms
+[A] INSERT marcacao coberta pela subscricao 7 (barbeiro 2, 2026-12-20 09:00)
+INSERT 0 1
+Time: 2.649 ms
+[A] a segurar a transacao (pg_sleep 3s) antes do COMMIT
+ pg_sleep 
+----------
+ 
+(1 row)
+
+Time: 3002.978 ms (00:03.003)
+[A] COMMIT
+COMMIT
+Time: 0.907 ms
+[A] fim
+--- Sessão B ---
+Timing is on.
+[B] BEGIN
+BEGIN
+Time: 0.067 ms
+[B] INSERT marcacao coberta pela subscricao 7 (barbeiro 3, 2026-12-20 10:00)
+INSERT 0 1
+Time: 3.014 ms
+[B] a segurar a transacao (pg_sleep 3s) antes do COMMIT
+ pg_sleep 
+----------
+ 
+(1 row)
+
+Time: 3005.518 ms (00:03.006)
+[B] COMMIT
+COMMIT
+Time: 3.433 ms
+[B] fim
+
+########## C2.2 — trigger FINAL com FOR UPDATE, READ COMMITTED (quota respeitada) ##########
+--- Sessão A ---
+Timing is on.
+[A] BEGIN
+BEGIN
+Time: 0.078 ms
+[A] INSERT marcacao coberta pela subscricao 7 (barbeiro 2, 2026-12-20 09:00)
+psql:sessaoA.sql:7: ERROR:  RN05: a subscricao 7 ja atingiu a quota de 2 corte(s) no mes de 2026-12
+CONTEXT:  PL/pgSQL function fn_check_subscription_quota() line 38 at RAISE
+Time: 3012.088 ms (00:03.012)
+[A] a segurar a transacao (pg_sleep 3s) antes do COMMIT
+psql:sessaoA.sql:9: ERROR:  current transaction is aborted, commands ignored until end of transaction block
+Time: 0.090 ms
+[A] COMMIT
+ROLLBACK
+Time: 0.049 ms
+[A] fim
+--- Sessão B ---
+Timing is on.
+[B] BEGIN
+BEGIN
+Time: 0.069 ms
+[B] INSERT marcacao coberta pela subscricao 7 (barbeiro 3, 2026-12-20 10:00)
+INSERT 0 1
+Time: 3.171 ms
+[B] a segurar a transacao (pg_sleep 3s) antes do COMMIT
+ pg_sleep 
+----------
+ 
+(1 row)
+
+Time: 3005.141 ms (00:03.005)
+[B] COMMIT
+COMMIT
+Time: 0.784 ms
+[B] fim
+
+########## C2.3 — trigger SEM lock, SERIALIZABLE (quota respeitada via 40001) ##########
+--- Sessão A ---
+Timing is on.
+[A] BEGIN ISOLATION LEVEL SERIALIZABLE
+BEGIN
+Time: 0.063 ms
+[A] INSERT marcacao coberta pela subscricao 7 (barbeiro 2, 2026-12-20 09:00)
+INSERT 0 1
+Time: 2.663 ms
+[A] a segurar a transacao (pg_sleep 3s) antes do COMMIT
+ pg_sleep 
+----------
+ 
+(1 row)
+
+Time: 3003.510 ms (00:03.004)
+[A] COMMIT
+COMMIT
+Time: 1.505 ms
+[A] fim
+--- Sessão B ---
+Timing is on.
+[B] BEGIN ISOLATION LEVEL SERIALIZABLE
+BEGIN
+Time: 0.080 ms
+[B] INSERT marcacao coberta pela subscricao 7 (barbeiro 3, 2026-12-20 10:00)
+INSERT 0 1
+Time: 2.984 ms
+[B] a segurar a transacao (pg_sleep 3s) antes do COMMIT
+ pg_sleep 
+----------
+ 
+(1 row)
+
+Time: 3006.213 ms (00:03.006)
+[B] COMMIT
+psql:sessaoB_serializable.sql:10: ERROR:  could not serialize access due to read/write dependencies among transactions
+DETAIL:  Reason code: Canceled on identification as a pivot, during commit attempt.
+HINT:  The transaction might succeed if retried.
+Time: 0.628 ms
+[B] fim
+
+########## C3 — READ COMMITTED (leituras diferem) ##########
+--- Sessão A ---
+Timing is on.
+[A] BEGIN (READ COMMITTED)
+BEGIN
+Time: 0.093 ms
+[A] 1a leitura (Q07-like): pendentes hoje
+ pendentes_1a_leitura 
+----------------------
+                    4
+(1 row)
+
+Time: 1.044 ms
+ pg_sleep 
+----------
+ 
+(1 row)
+
+Time: 2003.491 ms (00:02.003)
+[A] 2a leitura, depois de B confirmar uma marcacao e dar commit
+ pendentes_2a_leitura 
+----------------------
+                    3
+(1 row)
+
+Time: 0.522 ms
+COMMIT
+Time: 0.107 ms
+[A] fim
+--- Sessão B ---
+Timing is on.
+ pg_sleep 
+----------
+ 
+(1 row)
+
+Time: 1001.543 ms (00:01.002)
+[B] BEGIN
+BEGIN
+Time: 0.064 ms
+[B] confirma a marcacao 26
+ id |  status   
+----+-----------
+ 26 | confirmed
+(1 row)
+
+UPDATE 1
+Time: 1.102 ms
+[B] COMMIT
+COMMIT
+Time: 0.499 ms
+[B] fim
+
+########## C3 — REPEATABLE READ (leituras iguais) ##########
+--- Sessão A ---
+Timing is on.
+[A] BEGIN ISOLATION LEVEL REPEATABLE READ
+BEGIN
+Time: 0.089 ms
+[A] 1a leitura (Q07-like): pendentes hoje
+ pendentes_1a_leitura 
+----------------------
+                    4
+(1 row)
+
+Time: 1.731 ms
+ pg_sleep 
+----------
+ 
+(1 row)
+
+Time: 2002.519 ms (00:02.003)
+[A] 2a leitura, depois de B confirmar uma marcacao e dar commit
+ pendentes_2a_leitura 
+----------------------
+                    4
+(1 row)
+
+Time: 0.304 ms
+COMMIT
+Time: 0.056 ms
+[A] fim
+--- Sessão B ---
+Timing is on.
+ pg_sleep 
+----------
+ 
+(1 row)
+
+Time: 1003.188 ms (00:01.003)
+[B] BEGIN
+BEGIN
+Time: 0.069 ms
+[B] confirma a marcacao 26
+ id |  status   
+----+-----------
+ 26 | confirmed
+(1 row)
+
+UPDATE 1
+Time: 1.122 ms
+[B] COMMIT
+COMMIT
+Time: 0.614 ms
+[B] fim
+
+########## C4 — READ COMMITTED (B espera, depois aplica) ##########
+--- Sessão A ---
+Timing is on.
+[A] BEGIN
+BEGIN
+Time: 0.061 ms
+[A] UPDATE marcacao 25 -> confirmed
+UPDATE 1
+Time: 0.894 ms
+[A] a segurar a transacao (pg_sleep 3s)
+ pg_sleep 
+----------
+ 
+(1 row)
+
+Time: 3003.353 ms (00:03.003)
+[A] COMMIT
+COMMIT
+Time: 0.596 ms
+[A] fim
+--- Sessão B ---
+Timing is on.
+ pg_sleep 
+----------
+ 
+(1 row)
+
+Time: 1001.510 ms (00:01.002)
+[B] BEGIN (READ COMMITTED)
+BEGIN
+Time: 0.065 ms
+[B] UPDATE marcacao 25 -> cancelled (bloqueia ate A terminar)
+ id |  status   
+----+-----------
+ 25 | cancelled
+(1 row)
+
+UPDATE 1
+Time: 2006.574 ms (00:02.007)
+[B] COMMIT
+COMMIT
+Time: 0.340 ms
+[B] fim
+
+########## C4 — REPEATABLE READ (B espera, depois falha 40001) ##########
+--- Sessão A ---
+Timing is on.
+[A] BEGIN
+BEGIN
+Time: 0.062 ms
+[A] UPDATE marcacao 25 -> confirmed
+UPDATE 1
+Time: 0.801 ms
+[A] a segurar a transacao (pg_sleep 3s)
+ pg_sleep 
+----------
+ 
+(1 row)
+
+Time: 3003.331 ms (00:03.003)
+[A] COMMIT
+COMMIT
+Time: 0.593 ms
+[A] fim
+--- Sessão B ---
+Timing is on.
+ pg_sleep 
+----------
+ 
+(1 row)
+
+Time: 1001.643 ms (00:01.002)
+[B] BEGIN ISOLATION LEVEL REPEATABLE READ
+BEGIN
+Time: 0.107 ms
+[B] UPDATE marcacao 25 -> cancelled (bloqueia ate A terminar)
+psql:sessaoB_repeatable_read.sql:8: ERROR:  could not serialize access due to concurrent update
+Time: 2004.332 ms (00:02.004)
+[B] COMMIT
+ROLLBACK
+Time: 1.609 ms
+[B] fim
+
+########## C5 (opcional) — deadlock (40P01) ##########
+--- Sessão A ---
+Timing is on.
+[A] BEGIN
+BEGIN
+Time: 1.185 ms
+[A] UPDATE marcacao 7
+UPDATE 1
+Time: 2.550 ms
+ pg_sleep 
+----------
+ 
+(1 row)
+
+Time: 2000.819 ms (00:02.001)
+[A] UPDATE marcacao 8 (vai colidir com B, que já deve ter a 8 bloqueada)
+UPDATE 1
+Time: 1001.193 ms (00:01.001)
+[A] COMMIT (só chega aqui se nao for a vitima do deadlock)
+COMMIT
+Time: 4.185 ms
+[A] fim
+--- Sessão B ---
+Timing is on.
+[B] BEGIN
+BEGIN
+Time: 0.086 ms
+[B] UPDATE marcacao 8
+UPDATE 1
+Time: 0.961 ms
+ pg_sleep 
+----------
+ 
+(1 row)
+
+Time: 2003.230 ms (00:02.003)
+[B] UPDATE marcacao 7 (vai colidir com A, que já deve ter a 7 bloqueada)
+psql:sessaoB.sql:9: ERROR:  deadlock detected
+DETAIL:  Process 638 waits for ShareLock on transaction 1286; blocked by process 639.
+Process 639 waits for ShareLock on transaction 1285; blocked by process 638.
+HINT:  See server log for query details.
+CONTEXT:  while locking tuple (0,56) in relation "appointments"
+Time: 1001.258 ms (00:01.001)
+[B] COMMIT (só chega aqui se nao for a vitima do deadlock)
+ROLLBACK
+Time: 0.442 ms
+[B] fim
