@@ -15,7 +15,7 @@
    2.1. Requisitos de Dados (RD01 a RD10)
    2.2. Regras de Negócio (RN01 a RN10)
    2.3. Atores e Necessidades de Acesso
-   2.4. Necessidades de Informação (Q01 a Q08)
+   2.4. Necessidades de Informação (NI01 a NI10)
    2.5. Rastreabilidade
 
 ---
@@ -192,18 +192,22 @@ Registo de satisfação e opinião submetido por um utilizador, dirigido a um ba
 
 ---
 
-## 2.4. Necessidades de Informação (Q01 a Q08)
+## 2.4. Necessidades de Informação (NI01 a NI10)
 
-- Q01 — Barbeiros Mais Bem Avaliados: Quais são os barbeiros com maior classificação média de avaliação no último trimestre e quantos comentários receberam?
-- Q02 — Ocupação e Volume por Barbeiro: Qual o número de serviços concluídos e o volume de horas trabalhadas por cada barbeiro no mês transato?
-- Q03 — Adesão a Subscrições: Quantos clientes têm atualmente uma subscrição ativa e qual o plano com maior número de adesões?
-- Q04 — Saldo de Cortes de Cliente: Quantos cortes estão ainda disponíveis no mês corrente para um cliente com subscrição ativa?
-- Q05 — Receita por Origem: Qual o faturamento gerado por serviços avulsos comparado com a receita de mensalidades, num dado mês?
-- Q06 — Serviços Mais Requisitados: Quais os serviços mais procurados, por categoria, ao longo do último ano?
-- Q07 — Agenda Pendente do Dia: Quais as marcações em estado "pendente" para a data de hoje, por barbeiro?
-- Q08 — Taxa de Cancelamentos: Qual a percentagem e o número absoluto de marcações canceladas por mês?
+> Nota de correção (v3.0): até à Fase 2 esta secção chamava-se "Q01 a Q08" e confundia o nome da *necessidade de informação* com o nome da *consulta SQL* que a responde. A partir da v3.0, a necessidade chama-se sempre **NI0x** e a consulta que a implementa chama-se **Q0x**, com a mesma numeração (NI01 → Q01, etc.). Ver `docs/evolucao.md`.
 
-Estas questões são concretizadas em SQL em `fase2/sql/03_consultas.sql` (Q01–Q08, resultados documentados em `fase2/03-dados-e-consultas.md`).
+- NI01 — Barbeiros Mais Bem Avaliados: Quais são os barbeiros com maior classificação média de avaliação no último trimestre e quantos comentários receberam?
+- NI02 — Ocupação e Volume por Barbeiro: Qual o número de serviços concluídos e o volume de horas trabalhadas por cada barbeiro no mês transato?
+- NI03 — Adesão a Subscrições: Quantos clientes têm atualmente uma subscrição ativa e qual o plano com maior número de adesões?
+- NI04 — Saldo de Cortes de Cliente: Quantos cortes estão ainda disponíveis no mês corrente para um cliente com subscrição ativa?
+- NI05 — Receita por Origem: Qual o faturamento gerado por serviços avulsos comparado com a receita de mensalidades, num dado mês?
+- NI06 — Serviços Mais Requisitados: Quais os serviços mais procurados, por categoria, ao longo do último ano?
+- NI07 — Agenda Pendente do Dia: Quais as marcações em estado "pendente" para a data de hoje, por barbeiro?
+- NI08 — Taxa de Cancelamentos: Qual a percentagem e o número absoluto de marcações canceladas por mês?
+- NI09 — Horários Livres de um Barbeiro num Dia (acrescentada na v3.0): que horários estão livres para marcar com um determinado barbeiro, num determinado dia, depois de excluir marcações não canceladas e bloqueios de agenda? É a necessidade de acesso "consultar a disponibilidade de horários dos barbeiros" do Cliente (§2.3), que já estava identificada na Fase 1 mas sem consulta associada.
+- NI10 — Taxa de Ocupação por Barbeiro na Semana (acrescentada na v3.0): que fração do horário semanal de cada barbeiro está preenchida por marcações, incluindo barbeiros sem nenhuma marcação? É a necessidade de acesso "consultar relatórios... taxas de ocupação" do Gestor/Admin (§2.3).
+
+Estas necessidades são concretizadas em SQL em `BasedeDados/sql/03_consultas.sql` (NI01–NI08 → Q01–Q08, da Fase 2; NI09–NI10 → Q09–Q10, acrescentadas na Fase 3), resultados documentados em `docs/fase2/03-dados-e-consultas.md` e `docs/fase3/01-consultas.md`.
 
 ## 2.5. Rastreabilidade
 
