@@ -1,0 +1,194 @@
+=====================================================================
+Execução real — Tarefa 5 (transações) — PostgreSQL 16, BD barbearia_fase3_tx
+Gerado a partir de schema + seed limpos (01_schema.sql + 02_seed.sql + 05/06/07)
+2026-12-04T19:52:29Z
+=====================================================================
+
+########## T1_atomicidade_marcacao_pagamento ##########
+Pager usage is off.
+=== ESTADO INICIAL ===
+ marcacoes_antes 
+-----------------
+              32
+(1 row)
+
+ pagamentos_antes 
+------------------
+               19
+(1 row)
+
+
+=== PARTE 1 — COM transação (BEGIN ... o 2o passo falha ... ROLLBACK) ===
+BEGIN
+INSERT 0 1
+Marcação inserida nesta transação, id =  33
+psql:experiencias/transacoes/T1_atomicidade_marcacao_pagamento.sql:36: ERROR:  new row for relation "payments" violates check constraint "ck_payments_method"
+DETAIL:  Failing row contains (20, 33, null, 15.00, bitcoin, pending, null, 2026-12-04 19:52:29.218424, 2026-12-04 19:52:29.218424).
+psql:experiencias/transacoes/T1_atomicidade_marcacao_pagamento.sql:40: ERROR:  current transaction is aborted, commands ignored until end of transaction block
+ROLLBACK
+
+=== ESTADO DEPOIS DA PARTE 1 (tem de ser igual ao inicial: sem órfã) ===
+ marcacoes_depois_rollback 
+---------------------------
+                        32
+(1 row)
+
+ pagamentos_depois_rollback 
+----------------------------
+                         19
+(1 row)
+
+ marcacao_orfa_existe 
+----------------------
+                    0
+(1 row)
+
+
+=== PARTE 2 — SEM transação (autocommit): mesmo cenário, outra hora ===
+INSERT 0 1
+Marcação inserida (autocommit), id =  34
+psql:experiencias/transacoes/T1_atomicidade_marcacao_pagamento.sql:56: ERROR:  new row for relation "payments" violates check constraint "ck_payments_method"
+DETAIL:  Failing row contains (21, 34, null, 15.00, bitcoin, pending, null, 2026-12-04 19:52:29.220351, 2026-12-04 19:52:29.220351).
+
+=== ESTADO DEPOIS DA PARTE 2 (a marcação FICA gravada, órfã, sem pagamento) ===
+ marcacoes_total 
+-----------------
+              33
+(1 row)
+
+ id | customer_id | walk_in_name | walk_in_phone | barber_id | service_id | subscription_id |    date    |   time   | status  |         created_at         |         updated_at         
+----+-------------+--------------+---------------+-----------+------------+-----------------+------------+----------+---------+----------------------------+----------------------------
+ 34 |           6 |              |               |         3 |          1 |                 | 2026-12-10 | 09:30:00 | pending | 2026-12-04 19:52:29.219823 | 2026-12-04 19:52:29.219823
+(1 row)
+
+ pagamentos_para_esta_marcacao 
+-------------------------------
+                             0
+(1 row)
+
+DELETE 1
+
+########## T2_contratar_subscricao_mensalidade ##########
+Pager usage is off.
+=== ESTADO INICIAL ===
+ id | user_id | status 
+----+---------+--------
+  1 |       5 | active
+(1 row)
+
+ subscricoes_totais_antes 
+--------------------------
+                        7
+(1 row)
+
+ pagamentos_antes 
+------------------
+               19
+(1 row)
+
+
+=== TRANSAÇÃO: nova subscrição para o utilizador 5 (já tem uma ativa) + mensalidade ===
+BEGIN
+psql:experiencias/transacoes/T2_contratar_subscricao_mensalidade.sql:31: ERROR:  duplicate key value violates unique constraint "uq_one_active_subscription_per_user"
+DETAIL:  Key (user_id)=(5) already exists.
+psql:experiencias/transacoes/T2_contratar_subscricao_mensalidade.sql:38: ERROR:  current transaction is aborted, commands ignored until end of transaction block
+ROLLBACK
+
+=== ESTADO FINAL (tem de ser igual ao inicial: nada ficou) ===
+ id | user_id | status 
+----+---------+--------
+  1 |       5 | active
+(1 row)
+
+ subscricoes_totais_depois 
+---------------------------
+                         7
+(1 row)
+
+ pagamentos_depois 
+-------------------
+                19
+(1 row)
+
+
+########## T3_sucesso_commit ##########
+Pager usage is off.
+=== ESTADO INICIAL ===
+ marcacoes_antes 
+-----------------
+              32
+(1 row)
+
+ pagamentos_antes 
+------------------
+               19
+(1 row)
+
+
+=== TRANSAÇÃO: marcação + pagamento válidos ===
+BEGIN
+INSERT 0 1
+Marcação inserida, id =  35
+INSERT 0 1
+Pagamento inserido, id =  22
+COMMIT
+
+=== ESTADO FINAL (os dois ficam gravados) ===
+ marcacoes_depois 
+------------------
+               33
+(1 row)
+
+ pagamentos_depois 
+-------------------
+                20
+(1 row)
+
+ id |    date    |   time   |  status   | pagamento_id | amount | estado_pagamento 
+----+------------+----------+-----------+--------------+--------+------------------
+ 35 | 2026-12-11 | 11:00:00 | confirmed |           22 |  10.00 | paid
+(1 row)
+
+
+########## T4_savepoint_rollback_parcial ##########
+Pager usage is off.
+=== ESTADO INICIAL ===
+ marcacoes_antes 
+-----------------
+              33
+(1 row)
+
+BEGIN
+INSERT 0 1
+Passo A inserido (válido), id =  36
+SAVEPOINT
+psql:experiencias/transacoes/T4_savepoint_rollback_parcial.sql:33: ERROR:  new row for relation "appointments" violates check constraint "ck_appointments_customer_not_barber"
+DETAIL:  Failing row contains (37, 2, null, null, 2, 1, null, 2026-12-12, 11:00:00, pending, 2026-12-04 19:52:29.306217, 2026-12-04 19:52:29.306217).
+Passo B falhou (esperado) — a transação NÃO fica abortada graças ao SAVEPOINT
+ROLLBACK
+INSERT 0 1
+Pagamento do passo A inserido, id =  23
+COMMIT
+
+=== ESTADO FINAL: o passo A e o pagamento ficam; o passo B nunca existiu ===
+ marcacoes_depois 
+------------------
+               34
+(1 row)
+
+ id | customer_id | walk_in_name | walk_in_phone | barber_id | service_id | subscription_id |    date    |   time   | status  |         created_at         |         updated_at         
+----+-------------+--------------+---------------+-----------+------------+-----------------+------------+----------+---------+----------------------------+----------------------------
+ 36 |          11 |              |               |         2 |          1 |                 | 2026-12-12 | 10:00:00 | pending | 2026-12-04 19:52:29.306217 | 2026-12-04 19:52:29.306217
+(1 row)
+
+ pagamentos_do_passo_a 
+-----------------------
+                     1
+(1 row)
+
+ marcacao_b_existe 
+-------------------
+                 0
+(1 row)
+
+
