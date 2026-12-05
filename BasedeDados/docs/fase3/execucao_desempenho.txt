@@ -1,0 +1,595 @@
+=====================================================================
+Execução real — Tarefa 7 (desempenho e índices) — PostgreSQL 16, BD barbearia_perf
+2026-12-05T12:07:10Z
+=====================================================================
+
+########## 1. Q01-Q10 SEM indices novos (EXPLAIN ANALYZE, BUFFERS) ##########
+================= Q01 (NI01) =================
+                                                                               QUERY PLAN                                                                               
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=455.29..455.67 rows=150 width=78) (actual time=1.894..1.897 rows=15 loops=1)
+   Sort Key: (round(avg(r.rating), 2)) DESC, (count(*)) DESC, u.name
+   Sort Method: quicksort  Memory: 26kB
+   Buffers: shared hit=350
+   ->  HashAggregate  (cost=442.76..449.87 rows=150 width=78) (actual time=1.857..1.865 rows=15 loops=1)
+         Group Key: u.id
+         Filter: (count(*) >= 2)
+         Batches: 1  Memory Usage: 37kB
+         Buffers: shared hit=341
+         ->  Nested Loop  (cost=0.58..438.27 rows=449 width=70) (actual time=0.102..1.749 rows=903 loops=1)
+               Buffers: shared hit=341
+               ->  Index Scan using uq_reviews_appointment_barber on reviews r  (cost=0.29..404.46 rows=895 width=48) (actual time=0.086..1.502 rows=903 loops=1)
+                     Filter: ((created_at >= '2026-07-01 00:00:00'::timestamp without time zone) AND (created_at < '2026-10-01 00:00:00'::timestamp without time zone))
+                     Rows Removed by Filter: 7654
+                     Buffers: shared hit=296
+               ->  Memoize  (cost=0.29..0.73 rows=1 width=30) (actual time=0.000..0.000 rows=1 loops=903)
+                     Cache Key: r.barber_id
+                     Cache Mode: logical
+                     Hits: 888  Misses: 15  Evictions: 0  Overflows: 0  Memory Usage: 2kB
+                     Buffers: shared hit=45
+                     ->  Index Scan using users_pkey on users u  (cost=0.28..0.72 rows=1 width=30) (actual time=0.001..0.001 rows=1 loops=15)
+                           Index Cond: (id = r.barber_id)
+                           Buffers: shared hit=45
+ Planning:
+   Buffers: shared hit=268
+ Planning Time: 0.638 ms
+ Execution Time: 1.974 ms
+(27 rows)
+
+================= Q02 (NI02) =================
+                                                                     QUERY PLAN                                                                     
+----------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=3932.51..3939.85 rows=2934 width=70) (actual time=10.426..10.430 rows=15 loops=1)
+   Sort Key: (round(((sum(s.duration_minutes))::numeric / 60.0), 2)) DESC, u.name
+   Sort Method: quicksort  Memory: 26kB
+   Buffers: shared hit=1663
+   ->  HashAggregate  (cost=3712.19..3763.53 rows=2934 width=70) (actual time=10.383..10.406 rows=15 loops=1)
+         Group Key: u.id
+         Batches: 1  Memory Usage: 121kB
+         Buffers: shared hit=1663
+         ->  Hash Join  (cost=1.52..3690.18 rows=2934 width=34) (actual time=0.555..10.067 rows=2992 loops=1)
+               Hash Cond: (a.service_id = s.id)
+               Buffers: shared hit=1663
+               ->  Nested Loop  (cost=0.29..3678.00 rows=2934 width=38) (actual time=0.527..9.713 rows=2992 loops=1)
+                     Buffers: shared hit=1662
+                     ->  Seq Scan on appointments a  (cost=0.00..3597.84 rows=2934 width=16) (actual time=0.514..8.838 rows=2992 loops=1)
+                           Filter: ((date >= '2026-09-01'::date) AND (date < '2026-10-01'::date) AND ((status)::text = 'completed'::text))
+                           Rows Removed by Filter: 110199
+                           Buffers: shared hit=1617
+                     ->  Memoize  (cost=0.29..0.44 rows=1 width=30) (actual time=0.000..0.000 rows=1 loops=2992)
+                           Cache Key: a.barber_id
+                           Cache Mode: logical
+                           Hits: 2977  Misses: 15  Evictions: 0  Overflows: 0  Memory Usage: 2kB
+                           Buffers: shared hit=45
+                           ->  Index Scan using users_pkey on users u  (cost=0.28..0.43 rows=1 width=30) (actual time=0.003..0.003 rows=1 loops=15)
+                                 Index Cond: (id = a.barber_id)
+                                 Buffers: shared hit=45
+               ->  Hash  (cost=1.10..1.10 rows=10 width=12) (actual time=0.014..0.014 rows=10 loops=1)
+                     Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                     Buffers: shared hit=1
+                     ->  Seq Scan on services s  (cost=0.00..1.10 rows=10 width=12) (actual time=0.002..0.004 rows=10 loops=1)
+                           Buffers: shared hit=1
+ Planning:
+   Buffers: shared hit=178
+ Planning Time: 0.439 ms
+ Execution Time: 10.616 ms
+(34 rows)
+
+================= Q03 (NI03) =================
+                                                               QUERY PLAN                                                                
+-----------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=43.13..43.14 rows=3 width=533) (actual time=0.278..0.279 rows=3 loops=1)
+   Sort Key: a.adesoes_ativas DESC, a.name
+   Sort Method: quicksort  Memory: 25kB
+   Buffers: shared hit=17
+   CTE adesoes
+     ->  HashAggregate  (cost=24.25..24.28 rows=3 width=41) (actual time=0.185..0.186 rows=3 loops=1)
+           Group Key: p.id
+           Batches: 1  Memory Usage: 24kB
+           Buffers: shared hit=9
+           ->  Hash Join  (cost=1.07..21.70 rows=510 width=33) (actual time=0.014..0.139 rows=510 loops=1)
+                 Hash Cond: (s.subscription_plan_id = p.id)
+                 Buffers: shared hit=9
+                 ->  Seq Scan on subscriptions s  (cost=0.00..17.40 rows=510 width=8) (actual time=0.006..0.071 rows=510 loops=1)
+                       Filter: ((status)::text = 'active'::text)
+                       Rows Removed by Filter: 242
+                       Buffers: shared hit=8
+                 ->  Hash  (cost=1.03..1.03 rows=3 width=33) (actual time=0.004..0.004 rows=3 loops=1)
+                       Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                       Buffers: shared hit=1
+                       ->  Seq Scan on subscription_plans p  (cost=0.00..1.03 rows=3 width=33) (actual time=0.001..0.001 rows=3 loops=1)
+                             Buffers: shared hit=1
+   InitPlan 2 (returns $1)
+     ->  Aggregate  (cost=18.67..18.68 rows=1 width=8) (actual time=0.078..0.079 rows=1 loops=1)
+           Buffers: shared hit=8
+           ->  Seq Scan on subscriptions  (cost=0.00..17.40 rows=510 width=0) (actual time=0.001..0.056 rows=510 loops=1)
+                 Filter: ((status)::text = 'active'::text)
+                 Rows Removed by Filter: 242
+                 Buffers: shared hit=8
+   InitPlan 3 (returns $2)
+     ->  Aggregate  (cost=0.07..0.08 rows=1 width=8) (actual time=0.003..0.004 rows=1 loops=1)
+           ->  CTE Scan on adesoes  (cost=0.00..0.06 rows=3 width=8) (actual time=0.000..0.002 rows=3 loops=1)
+   ->  CTE Scan on adesoes a  (cost=0.00..0.07 rows=3 width=533) (actual time=0.270..0.271 rows=3 loops=1)
+         Buffers: shared hit=17
+ Planning:
+   Buffers: shared hit=106
+ Planning Time: 0.327 ms
+ Execution Time: 0.324 ms
+(37 rows)
+
+================= Q04 (NI04) =================
+                                                                                  QUERY PLAN                                                                                   
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=2540.62..2541.90 rows=510 width=75) (actual time=1.969..1.991 rows=510 loops=1)
+   Sort Key: ((p.cuts_per_month - count(a.id))), c.name
+   Sort Method: quicksort  Memory: 76kB
+   Buffers: shared hit=1114
+   ->  GroupAggregate  (cost=2504.94..2517.69 rows=510 width=75) (actual time=1.565..1.724 rows=510 loops=1)
+         Group Key: c.id, p.name, p.cuts_per_month
+         Buffers: shared hit=1114
+         ->  Sort  (cost=2504.94..2506.21 rows=510 width=67) (actual time=1.560..1.581 rows=510 loops=1)
+               Sort Key: c.id, p.name, p.cuts_per_month
+               Sort Method: quicksort  Memory: 68kB
+               Buffers: shared hit=1114
+               ->  Nested Loop  (cost=24.21..2482.00 rows=510 width=67) (actual time=0.180..1.463 rows=510 loops=1)
+                     Buffers: shared hit=1111
+                     ->  Nested Loop Left Join  (cost=24.07..2469.87 rows=510 width=46) (actual time=0.174..1.287 rows=510 loops=1)
+                           Buffers: shared hit=1105
+                           ->  Hash Join  (cost=23.77..174.84 rows=510 width=46) (actual time=0.166..1.002 rows=510 loops=1)
+                                 Hash Cond: (c.id = s.user_id)
+                                 Buffers: shared hit=85
+                                 ->  Seq Scan on users c  (cost=0.00..127.16 rows=5016 width=30) (actual time=0.004..0.444 rows=5016 loops=1)
+                                       Buffers: shared hit=77
+                                 ->  Hash  (cost=17.40..17.40 rows=510 width=24) (actual time=0.156..0.156 rows=510 loops=1)
+                                       Buckets: 1024  Batches: 1  Memory Usage: 36kB
+                                       Buffers: shared hit=8
+                                       ->  Seq Scan on subscriptions s  (cost=0.00..17.40 rows=510 width=24) (actual time=0.004..0.069 rows=510 loops=1)
+                                             Filter: ((status)::text = 'active'::text)
+                                             Rows Removed by Filter: 242
+                                             Buffers: shared hit=8
+                           ->  Index Scan using idx_appointments_subscription on appointments a  (cost=0.29..4.49 rows=1 width=16) (actual time=0.000..0.000 rows=0 loops=510)
+                                 Index Cond: (subscription_id = s.id)
+                                 Filter: (((status)::text <> 'cancelled'::text) AND (date >= '2026-10-01'::date) AND (date < '2026-11-01'::date))
+                                 Buffers: shared hit=1020
+                     ->  Memoize  (cost=0.14..0.18 rows=1 width=37) (actual time=0.000..0.000 rows=1 loops=510)
+                           Cache Key: s.subscription_plan_id
+                           Cache Mode: logical
+                           Hits: 507  Misses: 3  Evictions: 0  Overflows: 0  Memory Usage: 1kB
+                           Buffers: shared hit=6
+                           ->  Index Scan using subscription_plans_pkey on subscription_plans p  (cost=0.13..0.17 rows=1 width=37) (actual time=0.002..0.002 rows=1 loops=3)
+                                 Index Cond: (id = s.subscription_plan_id)
+                                 Buffers: shared hit=6
+ Planning:
+   Buffers: shared hit=38
+ Planning Time: 0.319 ms
+ Execution Time: 2.055 ms
+(43 rows)
+
+================= Q05 (NI05) =================
+                                                                                           QUERY PLAN                                                                                           
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=2541.70..2541.70 rows=2 width=73) (actual time=6.404..6.405 rows=1 loops=1)
+   Sort Key: (CASE WHEN ((appointment_id IS NOT NULL)) THEN 'avulso'::text ELSE 'mensalidade'::text END)
+   Sort Method: quicksort  Memory: 25kB
+   Buffers: shared hit=1003
+   ->  HashAggregate  (cost=2541.66..2541.68 rows=2 width=73) (actual time=6.398..6.399 rows=1 loops=1)
+         Group Key: (appointment_id IS NOT NULL)
+         Batches: 1  Memory Usage: 24kB
+         Buffers: shared hit=1003
+         ->  Seq Scan on payments  (cost=0.00..2518.24 rows=3123 width=14) (actual time=0.401..6.037 rows=3058 loops=1)
+               Filter: ((paid_at >= '2026-09-01 00:00:00'::timestamp without time zone) AND (paid_at < '2026-10-01 00:00:00'::timestamp without time zone) AND ((status)::text = 'paid'::text))
+               Rows Removed by Filter: 83527
+               Buffers: shared hit=1003
+ Planning:
+   Buffers: shared hit=72
+ Planning Time: 0.167 ms
+ Execution Time: 6.437 ms
+(16 rows)
+
+================= Q06 (NI06) =================
+                                                              QUERY PLAN                                                               
+---------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=3961.32..3961.35 rows=10 width=36) (actual time=21.566..21.570 rows=10 loops=1)
+   Sort Key: s.category, (count(*)) DESC, s.name
+   Sort Method: quicksort  Memory: 25kB
+   Buffers: shared hit=1618
+   ->  HashAggregate  (cost=3961.05..3961.15 rows=10 width=36) (actual time=21.547..21.552 rows=10 loops=1)
+         Group Key: s.id
+         Batches: 1  Memory Usage: 24kB
+         Buffers: shared hit=1618
+         ->  Hash Join  (cost=1.23..3753.91 rows=41429 width=28) (actual time=0.443..17.243 rows=41193 loops=1)
+               Hash Cond: (a.service_id = s.id)
+               Buffers: shared hit=1618
+               ->  Seq Scan on appointments a  (cost=0.00..3597.84 rows=41429 width=8) (actual time=0.419..12.146 rows=41193 loops=1)
+                     Filter: (((status)::text <> 'cancelled'::text) AND (date >= '2025-11-01'::date) AND (date <= '2026-10-31'::date))
+                     Rows Removed by Filter: 71998
+                     Buffers: shared hit=1617
+               ->  Hash  (cost=1.10..1.10 rows=10 width=28) (actual time=0.010..0.012 rows=10 loops=1)
+                     Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                     Buffers: shared hit=1
+                     ->  Seq Scan on services s  (cost=0.00..1.10 rows=10 width=28) (actual time=0.004..0.006 rows=10 loops=1)
+                           Buffers: shared hit=1
+ Planning:
+   Buffers: shared hit=18
+ Planning Time: 0.159 ms
+ Execution Time: 21.600 ms
+(24 rows)
+
+================= Q07 (NI07) =================
+                                                                                QUERY PLAN                                                                                
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=2280.95..2280.97 rows=8 width=74) (actual time=0.810..0.815 rows=9 loops=1)
+   Sort Key: b.name, a."time"
+   Sort Method: quicksort  Memory: 25kB
+   Buffers: shared hit=282
+   ->  Nested Loop Left Join  (cost=2217.84..2280.83 rows=8 width=74) (actual time=0.740..0.790 rows=9 loops=1)
+         Buffers: shared hit=277
+         ->  Hash Join  (cost=2217.56..2218.40 rows=8 width=566) (actual time=0.725..0.740 rows=9 loops=1)
+               Hash Cond: (a.service_id = s.id)
+               Buffers: shared hit=250
+               ->  Merge Join  (cost=2216.33..2217.15 rows=8 width=562) (actual time=0.704..0.714 rows=9 loops=1)
+                     Merge Cond: (b.id = a.barber_id)
+                     Buffers: shared hit=249
+                     ->  Index Scan using users_pkey on users b  (cost=0.28..219.52 rows=5016 width=30) (actual time=0.010..0.017 rows=15 loops=1)
+                           Buffers: shared hit=3
+                     ->  Sort  (cost=2216.01..2216.03 rows=8 width=548) (actual time=0.684..0.686 rows=9 loops=1)
+                           Sort Key: a.barber_id
+                           Sort Method: quicksort  Memory: 25kB
+                           Buffers: shared hit=246
+                           ->  Bitmap Heap Scan on appointments a  (cost=1769.23..2215.89 rows=8 width=548) (actual time=0.631..0.675 rows=9 loops=1)
+                                 Recheck Cond: (date = '2026-10-31'::date)
+                                 Filter: ((status)::text = 'pending'::text)
+                                 Rows Removed by Filter: 122
+                                 Heap Blocks: exact=17
+                                 Buffers: shared hit=246
+                                 ->  Bitmap Index Scan on idx_appointments_barber_date  (cost=0.00..1769.22 rows=149 width=0) (actual time=0.617..0.618 rows=131 loops=1)
+                                       Index Cond: (date = '2026-10-31'::date)
+                                       Buffers: shared hit=229
+               ->  Hash  (cost=1.10..1.10 rows=10 width=20) (actual time=0.010..0.011 rows=10 loops=1)
+                     Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                     Buffers: shared hit=1
+                     ->  Seq Scan on services s  (cost=0.00..1.10 rows=10 width=20) (actual time=0.004..0.006 rows=10 loops=1)
+                           Buffers: shared hit=1
+         ->  Index Scan using uq_users_id_role on users c  (cost=0.28..7.80 rows=1 width=30) (actual time=0.005..0.005 rows=1 loops=9)
+               Index Cond: (id = a.customer_id)
+               Buffers: shared hit=27
+ Planning:
+   Buffers: shared hit=39
+ Planning Time: 0.500 ms
+ Execution Time: 0.861 ms
+(39 rows)
+
+================= Q08 (NI08) =================
+                                                                     QUERY PLAN                                                                     
+----------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=4437.00..4438.89 rows=757 width=88) (actual time=44.613..44.724 rows=29 loops=1)
+   Sort Key: (to_char((date_trunc('month'::text, (date)::timestamp with time zone)), 'YYYY-MM'::text))
+   Sort Method: quicksort  Memory: 26kB
+   Buffers: shared hit=1617
+   ->  Finalize HashAggregate  (cost=4374.31..4400.80 rows=757 width=88) (actual time=44.577..44.705 rows=29 loops=1)
+         Group Key: (date_trunc('month'::text, (date)::timestamp with time zone))
+         Batches: 1  Memory Usage: 49kB
+         Buffers: shared hit=1617
+         ->  Gather  (cost=4281.57..4368.63 rows=757 width=28) (actual time=44.449..44.572 rows=58 loops=1)
+               Workers Planned: 1
+               Workers Launched: 1
+               Buffers: shared hit=1617
+               ->  Partial HashAggregate  (cost=3281.57..3292.93 rows=757 width=28) (actual time=40.593..40.601 rows=29 loops=2)
+                     Group Key: date_trunc('month'::text, (date)::timestamp with time zone)
+                     Batches: 1  Memory Usage: 49kB
+                     Buffers: shared hit=1617
+                     Worker 0:  Batches: 1  Memory Usage: 49kB
+                     ->  Parallel Seq Scan on appointments  (cost=0.00..2615.74 rows=66583 width=21) (actual time=0.017..32.379 rows=56596 loops=2)
+                           Buffers: shared hit=1617
+ Planning:
+   Buffers: shared hit=11
+ Planning Time: 0.112 ms
+ Execution Time: 44.774 ms
+(23 rows)
+
+================= Q09 (NI09) =================
+                                                                                                       QUERY PLAN                                                                                                       
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Merge Anti Join  (cost=111.91..120.95 rows=424 width=16) (actual time=0.104..0.110 rows=13 loops=1)
+   Merge Cond: (((wh.start_time + ((p.n)::double precision * '00:30:00'::interval))) = a."time")
+   Buffers: shared hit=9
+   ->  Sort  (cost=73.12..74.23 rows=444 width=12) (actual time=0.037..0.039 rows=20 loops=1)
+         Sort Key: ((wh.start_time + ((p.n)::double precision * '00:30:00'::interval)))
+         Sort Method: quicksort  Memory: 25kB
+         Buffers: shared hit=2
+         ->  Nested Loop Anti Join  (cost=0.02..53.59 rows=444 width=12) (actual time=0.021..0.033 rows=20 loops=1)
+               Join Filter: (b.all_day OR (((wh.start_time + ((p.n)::double precision * '00:30:00'::interval)) >= b.start_time) AND ((wh.start_time + ((p.n)::double precision * '00:30:00'::interval)) < b.end_time)))
+               Buffers: shared hit=2
+               ->  Nested Loop  (cost=0.02..23.59 rows=1000 width=12) (actual time=0.019..0.024 rows=20 loops=1)
+                     Buffers: shared hit=2
+                     ->  Seq Scan on working_hours wh  (cost=0.00..3.58 rows=1 width=16) (actual time=0.008..0.011 rows=1 loops=1)
+                           Filter: ((user_id = 2) AND ((day_of_week)::numeric = '6'::numeric))
+                           Rows Removed by Filter: 89
+                           Buffers: shared hit=2
+                     ->  Function Scan on generate_series p  (cost=0.02..10.02 rows=1000 width=4) (actual time=0.009..0.010 rows=20 loops=1)
+               ->  Seq Scan on schedule_blocks b  (cost=0.00..0.00 rows=1 width=17) (actual time=0.000..0.000 rows=0 loops=20)
+                     Filter: ((user_id = 2) AND (date = '2026-10-31'::date))
+   ->  Sort  (cost=38.80..38.82 rows=9 width=8) (actual time=0.064..0.065 rows=7 loops=1)
+         Sort Key: a."time"
+         Sort Method: quicksort  Memory: 25kB
+         Buffers: shared hit=7
+         ->  Bitmap Heap Scan on appointments a  (cost=4.51..38.65 rows=9 width=8) (actual time=0.061..0.062 rows=7 loops=1)
+               Recheck Cond: ((barber_id = 2) AND (date = '2026-10-31'::date) AND ((status)::text <> 'cancelled'::text))
+               Heap Blocks: exact=1
+               Buffers: shared hit=7
+               ->  Bitmap Index Scan on uq_appointments_barber_slot  (cost=0.00..4.51 rows=9 width=0) (actual time=0.021..0.021 rows=7 loops=1)
+                     Index Cond: ((barber_id = 2) AND (date = '2026-10-31'::date))
+                     Buffers: shared hit=6
+ Planning:
+   Buffers: shared hit=107 read=2
+ Planning Time: 0.423 ms
+ Execution Time: 0.141 ms
+(34 rows)
+
+================= Q10 (NI10) =================
+                                                                                   QUERY PLAN                                                                                   
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=3667.35..3667.38 rows=15 width=126) (actual time=1.256..1.263 rows=15 loops=1)
+   Sort Key: (round(((100.0 * COALESCE(hm.horas_marcadas, '0'::numeric)) / NULLIF(hh.horas_horario, '0'::numeric)), 1)) DESC NULLS LAST, b.name
+   Sort Method: quicksort  Memory: 26kB
+   Buffers: shared hit=336
+   ->  Hash Left Join  (cost=3527.05..3667.05 rows=15 width=126) (actual time=0.849..1.238 rows=15 loops=1)
+         Hash Cond: (b.id = hm.barbeiro_id)
+         Buffers: shared hit=336
+         ->  Hash Left Join  (cost=70.03..209.77 rows=15 width=62) (actual time=0.117..0.458 rows=15 loops=1)
+               Hash Cond: (b.id = hh.barbeiro_id)
+               Buffers: shared hit=79
+               ->  Seq Scan on users b  (cost=0.00..139.70 rows=15 width=30) (actual time=0.005..0.340 rows=15 loops=1)
+                     Filter: ((role)::text = 'barber'::text)
+                     Rows Removed by Filter: 5001
+                     Buffers: shared hit=77
+               ->  Hash  (cost=69.84..69.84 rows=15 width=40) (actual time=0.101..0.104 rows=15 loops=1)
+                     Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                     Buffers: shared hit=2
+                     ->  Subquery Scan on hh  (cost=69.51..69.84 rows=15 width=40) (actual time=0.093..0.099 rows=15 loops=1)
+                           Buffers: shared hit=2
+                           ->  HashAggregate  (cost=69.51..69.69 rows=15 width=40) (actual time=0.093..0.097 rows=15 loops=1)
+                                 Group Key: wh.user_id
+                                 Batches: 1  Memory Usage: 24kB
+                                 Buffers: shared hit=2
+                                 ->  Hash Join  (cost=22.51..63.88 rows=450 width=24) (actual time=0.032..0.062 rows=90 loops=1)
+                                       Hash Cond: (wh.day_of_week = (EXTRACT(isodow FROM d.d))::smallint)
+                                       Buffers: shared hit=2
+                                       ->  Seq Scan on working_hours wh  (cost=0.00..2.90 rows=90 width=26) (actual time=0.002..0.007 rows=90 loops=1)
+                                             Buffers: shared hit=2
+                                       ->  Hash  (cost=10.01..10.01 rows=1000 width=8) (actual time=0.017..0.017 rows=7 loops=1)
+                                             Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                                             ->  Function Scan on generate_series d  (cost=0.01..10.01 rows=1000 width=8) (actual time=0.009..0.010 rows=7 loops=1)
+         ->  Hash  (cost=3456.83..3456.83 rows=15 width=40) (actual time=0.715..0.717 rows=15 loops=1)
+               Buckets: 1024  Batches: 1  Memory Usage: 9kB
+               Buffers: shared hit=257
+               ->  Subquery Scan on hm  (cost=3456.46..3456.83 rows=15 width=40) (actual time=0.706..0.712 rows=15 loops=1)
+                     Buffers: shared hit=257
+                     ->  HashAggregate  (cost=3456.46..3456.68 rows=15 width=40) (actual time=0.706..0.710 rows=15 loops=1)
+                           Group Key: a.barber_id
+                           Batches: 1  Memory Usage: 24kB
+                           Buffers: shared hit=257
+                           ->  Hash Join  (cost=2053.61..3452.77 rows=737 width=12) (actual time=0.447..0.641 rows=770 loops=1)
+                                 Hash Cond: (a.service_id = s.id)
+                                 Buffers: shared hit=257
+                                 ->  Bitmap Heap Scan on appointments a  (cost=2052.39..3448.79 rows=737 width=16) (actual time=0.427..0.544 rows=770 loops=1)
+                                       Recheck Cond: ((date >= '2026-10-26'::date) AND (date < '2026-11-02'::date))
+                                       Filter: ((status)::text <> 'cancelled'::text)
+                                       Rows Removed by Filter: 90
+                                       Heap Blocks: exact=27
+                                       Buffers: shared hit=256
+                                       ->  Bitmap Index Scan on idx_appointments_barber_date  (cost=0.00..2052.20 rows=838 width=0) (actual time=0.418..0.418 rows=860 loops=1)
+                                             Index Cond: ((date >= '2026-10-26'::date) AND (date < '2026-11-02'::date))
+                                             Buffers: shared hit=229
+                                 ->  Hash  (cost=1.10..1.10 rows=10 width=12) (actual time=0.006..0.007 rows=10 loops=1)
+                                       Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                                       Buffers: shared hit=1
+                                       ->  Seq Scan on services s  (cost=0.00..1.10 rows=10 width=12) (actual time=0.002..0.003 rows=10 loops=1)
+                                             Buffers: shared hit=1
+ Planning:
+   Buffers: shared hit=65
+ Planning Time: 0.363 ms
+ Execution Time: 1.336 ms
+(61 rows)
+
+
+########## 2. Q05 — 3 execucoes ANTES do indice idx_payments_paid_at_paid ##########
+Timing is on.
+--- Execucao 1 ---
+                                                                                           QUERY PLAN                                                                                           
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=2541.70..2541.70 rows=2 width=73) (actual time=6.137..6.139 rows=1 loops=1)
+   Sort Key: (CASE WHEN ((appointment_id IS NOT NULL)) THEN 'avulso'::text ELSE 'mensalidade'::text END)
+   Sort Method: quicksort  Memory: 25kB
+   Buffers: shared hit=1006
+   ->  HashAggregate  (cost=2541.66..2541.68 rows=2 width=73) (actual time=6.118..6.120 rows=1 loops=1)
+         Group Key: (appointment_id IS NOT NULL)
+         Batches: 1  Memory Usage: 24kB
+         Buffers: shared hit=1003
+         ->  Seq Scan on payments  (cost=0.00..2518.24 rows=3123 width=14) (actual time=0.348..5.783 rows=3058 loops=1)
+               Filter: ((paid_at >= '2026-09-01 00:00:00'::timestamp without time zone) AND (paid_at < '2026-10-01 00:00:00'::timestamp without time zone) AND ((status)::text = 'paid'::text))
+               Rows Removed by Filter: 83527
+               Buffers: shared hit=1003
+ Planning:
+   Buffers: shared hit=133
+ Planning Time: 0.356 ms
+ Execution Time: 6.198 ms
+(16 rows)
+
+Time: 7.753 ms
+--- Execucao 2 ---
+                                                                                           QUERY PLAN                                                                                           
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=2541.70..2541.70 rows=2 width=73) (actual time=6.072..6.073 rows=1 loops=1)
+   Sort Key: (CASE WHEN ((appointment_id IS NOT NULL)) THEN 'avulso'::text ELSE 'mensalidade'::text END)
+   Sort Method: quicksort  Memory: 25kB
+   Buffers: shared hit=1003
+   ->  HashAggregate  (cost=2541.66..2541.68 rows=2 width=73) (actual time=6.066..6.067 rows=1 loops=1)
+         Group Key: (appointment_id IS NOT NULL)
+         Batches: 1  Memory Usage: 24kB
+         Buffers: shared hit=1003
+         ->  Seq Scan on payments  (cost=0.00..2518.24 rows=3123 width=14) (actual time=0.286..5.159 rows=3058 loops=1)
+               Filter: ((paid_at >= '2026-09-01 00:00:00'::timestamp without time zone) AND (paid_at < '2026-10-01 00:00:00'::timestamp without time zone) AND ((status)::text = 'paid'::text))
+               Rows Removed by Filter: 83527
+               Buffers: shared hit=1003
+ Planning Time: 0.081 ms
+ Execution Time: 6.116 ms
+(14 rows)
+
+Time: 6.492 ms
+--- Execucao 3 ---
+                                                                                           QUERY PLAN                                                                                           
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=2541.70..2541.70 rows=2 width=73) (actual time=5.146..5.147 rows=1 loops=1)
+   Sort Key: (CASE WHEN ((appointment_id IS NOT NULL)) THEN 'avulso'::text ELSE 'mensalidade'::text END)
+   Sort Method: quicksort  Memory: 25kB
+   Buffers: shared hit=1003
+   ->  HashAggregate  (cost=2541.66..2541.68 rows=2 width=73) (actual time=5.140..5.141 rows=1 loops=1)
+         Group Key: (appointment_id IS NOT NULL)
+         Batches: 1  Memory Usage: 24kB
+         Buffers: shared hit=1003
+         ->  Seq Scan on payments  (cost=0.00..2518.24 rows=3123 width=14) (actual time=0.306..4.810 rows=3058 loops=1)
+               Filter: ((paid_at >= '2026-09-01 00:00:00'::timestamp without time zone) AND (paid_at < '2026-10-01 00:00:00'::timestamp without time zone) AND ((status)::text = 'paid'::text))
+               Rows Removed by Filter: 83527
+               Buffers: shared hit=1003
+ Planning Time: 0.101 ms
+ Execution Time: 5.170 ms
+(14 rows)
+
+Time: 5.520 ms
+
+########## 3. Q05 — 3 execucoes DEPOIS do indice ##########
+Timing is on.
+--- Execucao 1 ---
+                                                                                              QUERY PLAN                                                                                              
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=1145.92..1145.93 rows=2 width=73) (actual time=0.931..0.933 rows=1 loops=1)
+   Sort Key: (CASE WHEN ((appointment_id IS NOT NULL)) THEN 'avulso'::text ELSE 'mensalidade'::text END)
+   Sort Method: quicksort  Memory: 25kB
+   Buffers: shared hit=51 read=11
+   ->  HashAggregate  (cost=1145.89..1145.91 rows=2 width=73) (actual time=0.914..0.915 rows=1 loops=1)
+         Group Key: (appointment_id IS NOT NULL)
+         Batches: 1  Memory Usage: 24kB
+         Buffers: shared hit=48 read=11
+         ->  Bitmap Heap Scan on payments  (cost=67.29..1123.21 rows=3024 width=14) (actual time=0.135..0.497 rows=3058 loops=1)
+               Recheck Cond: ((paid_at >= '2026-09-01 00:00:00'::timestamp without time zone) AND (paid_at < '2026-10-01 00:00:00'::timestamp without time zone) AND ((status)::text = 'paid'::text))
+               Heap Blocks: exact=48
+               Buffers: shared hit=48 read=11
+               ->  Bitmap Index Scan on idx_payments_paid_at_paid  (cost=0.00..66.53 rows=3024 width=0) (actual time=0.120..0.121 rows=3058 loops=1)
+                     Index Cond: ((paid_at >= '2026-09-01 00:00:00'::timestamp without time zone) AND (paid_at < '2026-10-01 00:00:00'::timestamp without time zone))
+                     Buffers: shared read=11
+ Planning:
+   Buffers: shared hit=162 read=1
+ Planning Time: 0.449 ms
+ Execution Time: 0.998 ms
+(19 rows)
+
+Time: 2.542 ms
+--- Execucao 2 ---
+                                                                                              QUERY PLAN                                                                                              
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=1145.92..1145.93 rows=2 width=73) (actual time=0.664..0.665 rows=1 loops=1)
+   Sort Key: (CASE WHEN ((appointment_id IS NOT NULL)) THEN 'avulso'::text ELSE 'mensalidade'::text END)
+   Sort Method: quicksort  Memory: 25kB
+   Buffers: shared hit=59
+   ->  HashAggregate  (cost=1145.89..1145.91 rows=2 width=73) (actual time=0.661..0.662 rows=1 loops=1)
+         Group Key: (appointment_id IS NOT NULL)
+         Batches: 1  Memory Usage: 24kB
+         Buffers: shared hit=59
+         ->  Bitmap Heap Scan on payments  (cost=67.29..1123.21 rows=3024 width=14) (actual time=0.088..0.343 rows=3058 loops=1)
+               Recheck Cond: ((paid_at >= '2026-09-01 00:00:00'::timestamp without time zone) AND (paid_at < '2026-10-01 00:00:00'::timestamp without time zone) AND ((status)::text = 'paid'::text))
+               Heap Blocks: exact=48
+               Buffers: shared hit=59
+               ->  Bitmap Index Scan on idx_payments_paid_at_paid  (cost=0.00..66.53 rows=3024 width=0) (actual time=0.080..0.080 rows=3058 loops=1)
+                     Index Cond: ((paid_at >= '2026-09-01 00:00:00'::timestamp without time zone) AND (paid_at < '2026-10-01 00:00:00'::timestamp without time zone))
+                     Buffers: shared hit=11
+ Planning Time: 0.066 ms
+ Execution Time: 0.684 ms
+(17 rows)
+
+Time: 0.931 ms
+--- Execucao 3 ---
+                                                                                              QUERY PLAN                                                                                              
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=1145.92..1145.93 rows=2 width=73) (actual time=0.651..0.651 rows=1 loops=1)
+   Sort Key: (CASE WHEN ((appointment_id IS NOT NULL)) THEN 'avulso'::text ELSE 'mensalidade'::text END)
+   Sort Method: quicksort  Memory: 25kB
+   Buffers: shared hit=59
+   ->  HashAggregate  (cost=1145.89..1145.91 rows=2 width=73) (actual time=0.648..0.649 rows=1 loops=1)
+         Group Key: (appointment_id IS NOT NULL)
+         Batches: 1  Memory Usage: 24kB
+         Buffers: shared hit=59
+         ->  Bitmap Heap Scan on payments  (cost=67.29..1123.21 rows=3024 width=14) (actual time=0.088..0.331 rows=3058 loops=1)
+               Recheck Cond: ((paid_at >= '2026-09-01 00:00:00'::timestamp without time zone) AND (paid_at < '2026-10-01 00:00:00'::timestamp without time zone) AND ((status)::text = 'paid'::text))
+               Heap Blocks: exact=48
+               Buffers: shared hit=59
+               ->  Bitmap Index Scan on idx_payments_paid_at_paid  (cost=0.00..66.53 rows=3024 width=0) (actual time=0.080..0.081 rows=3058 loops=1)
+                     Index Cond: ((paid_at >= '2026-09-01 00:00:00'::timestamp without time zone) AND (paid_at < '2026-10-01 00:00:00'::timestamp without time zone))
+                     Buffers: shared hit=11
+ Planning Time: 0.055 ms
+ Execution Time: 0.669 ms
+(17 rows)
+
+Time: 0.875 ms
+
+########## 4. Contraexemplo Q08 (indice experimental em appointments.date nao ajuda) ##########
+Timing is on.
+--- Q08 ANTES (sem indice em appointments.date) ---
+                                                                     QUERY PLAN                                                                     
+----------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=4437.00..4438.89 rows=757 width=88) (actual time=35.699..37.873 rows=29 loops=1)
+   Sort Key: (to_char((date_trunc('month'::text, (date)::timestamp with time zone)), 'YYYY-MM'::text))
+   Sort Method: quicksort  Memory: 26kB
+   Buffers: shared hit=1620
+   ->  Finalize HashAggregate  (cost=4374.31..4400.80 rows=757 width=88) (actual time=35.644..37.837 rows=29 loops=1)
+         Group Key: (date_trunc('month'::text, (date)::timestamp with time zone))
+         Batches: 1  Memory Usage: 49kB
+         Buffers: shared hit=1617
+         ->  Gather  (cost=4281.57..4368.63 rows=757 width=28) (actual time=34.967..37.305 rows=58 loops=1)
+               Workers Planned: 1
+               Workers Launched: 1
+               Buffers: shared hit=1617
+               ->  Partial HashAggregate  (cost=3281.57..3292.93 rows=757 width=28) (actual time=32.338..32.345 rows=29 loops=2)
+                     Group Key: date_trunc('month'::text, (date)::timestamp with time zone)
+                     Batches: 1  Memory Usage: 49kB
+                     Buffers: shared hit=1617
+                     Worker 0:  Batches: 1  Memory Usage: 49kB
+                     ->  Parallel Seq Scan on appointments  (cost=0.00..2615.74 rows=66583 width=21) (actual time=0.018..21.001 rows=56596 loops=2)
+                           Buffers: shared hit=1617
+ Planning:
+   Buffers: shared hit=167
+ Planning Time: 0.397 ms
+ Execution Time: 38.006 ms
+(23 rows)
+
+Time: 39.861 ms
+Timing is on.
+--- Q08 ANTES (sem indice em appointments.date) ---
+                                                                     QUERY PLAN                                                                     
+----------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=4437.00..4438.89 rows=757 width=88) (actual time=35.697..36.963 rows=29 loops=1)
+   Sort Key: (to_char((date_trunc('month'::text, (date)::timestamp with time zone)), 'YYYY-MM'::text))
+   Sort Method: quicksort  Memory: 26kB
+   Buffers: shared hit=1620
+   ->  Finalize HashAggregate  (cost=4374.31..4400.80 rows=757 width=88) (actual time=35.644..36.926 rows=29 loops=1)
+         Group Key: (date_trunc('month'::text, (date)::timestamp with time zone))
+         Batches: 1  Memory Usage: 49kB
+         Buffers: shared hit=1617
+         ->  Gather  (cost=4281.57..4368.63 rows=757 width=28) (actual time=35.520..36.793 rows=58 loops=1)
+               Workers Planned: 1
+               Workers Launched: 1
+               Buffers: shared hit=1617
+               ->  Partial HashAggregate  (cost=3281.57..3292.93 rows=757 width=28) (actual time=32.167..32.173 rows=29 loops=2)
+                     Group Key: date_trunc('month'::text, (date)::timestamp with time zone)
+                     Batches: 1  Memory Usage: 49kB
+                     Buffers: shared hit=1617
+                     Worker 0:  Batches: 1  Memory Usage: 49kB
+                     ->  Parallel Seq Scan on appointments  (cost=0.00..2615.74 rows=66583 width=21) (actual time=0.015..18.881 rows=56596 loops=2)
+                           Buffers: shared hit=1617
+ Planning:
+   Buffers: shared hit=187 read=1
+ Planning Time: 0.512 ms
+ Execution Time: 37.109 ms
+(23 rows)
+
+Time: 38.989 ms

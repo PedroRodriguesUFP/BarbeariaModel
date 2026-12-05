@@ -235,6 +235,15 @@ CREATE TABLE payments (
 );
 CREATE INDEX idx_payments_appointment  ON payments (appointment_id);
 CREATE INDEX idx_payments_subscription ON payments (subscription_id);
+-- Acrescentado na Fase 3 (Tarefa 7): Q05/NI05 (receita do mês) filtra
+-- "status='paid' AND paid_at BETWEEN ..." e, sem este índice, faz Seq
+-- Scan a toda a tabela "payments" (comprovado com EXPLAIN ANALYZE sobre
+-- ~86 mil linhas sintéticas: Rows Removed by Filter ~83 mil, ~4.4 ms).
+-- Parcial (só "paid", que é o único estado que entra em receita) e por
+-- paid_at (coluna do próprio filtro de intervalo). Com o índice: Bitmap
+-- Index Scan direto no intervalo, ~0.8 ms (~5.8x mais rápido), índice
+-- com ~23% do tamanho da tabela. Ver docs/fase3/06-desempenho.md.
+CREATE INDEX idx_payments_paid_at_paid ON payments (paid_at) WHERE status = 'paid';
 
 -- ---------------------------------------------------------------------
 -- REVIEWS (RD09, RN06) — alvo: barbeiro XOR serviço

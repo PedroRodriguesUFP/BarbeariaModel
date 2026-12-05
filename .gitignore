@@ -25,3 +25,8 @@ _ide_helper.php
 Homestead.json
 Homestead.yaml
 Thumbs.db
+
+# BasedeDados (Fase 3) -- saidas locais de experiencias/, nao sao entregaveis
+# (os resultados reais ficam consolidados em BasedeDados/docs/fase3/execucao_*.txt)
+BasedeDados/experiencias/desempenho/*.txt
+BasedeDados/experiencias/concorrencia/*/out*.txt
