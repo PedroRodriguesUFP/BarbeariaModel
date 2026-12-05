@@ -1,0 +1,88 @@
+=====================================================================
+Execução real — Tarefa 1 (consultas NI01-NI10) — PostgreSQL 16, BD barbearia (seed)
+2026-12-05T12:08:14Z
+=====================================================================
+ id |   barbeiro   | media | n_avaliacoes | n_comentarios 
+----+--------------+-------+--------------+---------------
+  2 | Tiago Costa  |  4.75 |            4 |             2
+  3 | Miguel Sousa |  4.50 |            2 |             1
+  4 | Rui Barbosa  |  3.50 |            2 |             1
+(3 rows)
+
+ id |   barbeiro   | servicos_concluidos | horas_trabalhadas 
+----+--------------+---------------------+-------------------
+  2 | Tiago Costa  |                   5 |              3.67
+  3 | Miguel Sousa |                   3 |              1.67
+  4 | Rui Barbosa  |                   3 |              1.50
+(3 rows)
+
+      plano      | adesoes_ativas | total_subscricoes_ativas | e_o_mais_aderido 
+-----------------+----------------+--------------------------+------------------
+ Plano Essencial |              3 |                        4 | t
+ Plano Premium   |              1 |                        4 | f
+(2 rows)
+
+ id |     cliente     |      plano      | quota | cortes_usados | cortes_disponiveis 
+----+-----------------+-----------------+-------+---------------+--------------------
+  5 | João Silva      | Plano Premium   |     4 |             4 |                  0
+  6 | Rafael Ferreira | Plano Essencial |     2 |             2 |                  0
+  7 | André Martins   | Plano Essencial |     2 |             1 |                  1
+ 12 | Inês Lopes      | Plano Essencial |     2 |             0 |                  2
+(4 rows)
+
+   origem    | n_pagamentos | receita 
+-------------+--------------+---------
+ avulso      |            6 |   88.00
+ mensalidade |            3 |   74.70
+(2 rows)
+
+   categoria    |    servico     | n_requisicoes 
+----------------+----------------+---------------
+ beard          | Aparar barba   |             4
+ coloring       | Coloração      |             2
+ fade           | Fade           |             7
+ hair           | Corte clássico |            10
+ hair and beard | Corte e barba  |             4
+(5 rows)
+
+   barbeiro   |   hora   |    cliente     |    servico     
+--------------+----------+----------------+----------------
+ Miguel Sousa | 10:00:00 | Sofia Almeida  | Aparar barba
+ Tiago Costa  | 10:00:00 | Marta Ferreira | Fade
+ Tiago Costa  | 11:00:00 | Carla Mendes   | Corte clássico
+ Tiago Costa  | 15:00:00 | Inês Lopes     | Corte e barba
+(4 rows)
+
+   mes   | total_marcacoes | canceladas | taxa_cancelamento_pct 
+---------+-----------------+------------+-----------------------
+ 2026-09 |              12 |          1 |                   8.3
+ 2026-10 |              18 |          2 |                  11.1
+ 2026-11 |               2 |          0 |                   0.0
+(3 rows)
+
+    dia     | barbeiro_id |   hora   
+------------+-------------+----------
+ 2026-10-31 |           2 | 10:30:00
+ 2026-10-31 |           2 | 11:30:00
+ 2026-10-31 |           2 | 12:00:00
+ 2026-10-31 |           2 | 12:30:00
+ 2026-10-31 |           2 | 13:00:00
+ 2026-10-31 |           2 | 13:30:00
+ 2026-10-31 |           2 | 14:00:00
+ 2026-10-31 |           2 | 14:30:00
+ 2026-10-31 |           2 | 15:30:00
+ 2026-10-31 |           2 | 16:00:00
+ 2026-10-31 |           2 | 16:30:00
+ 2026-10-31 |           2 | 17:00:00
+ 2026-10-31 |           2 | 17:30:00
+ 2026-10-31 |           2 | 18:00:00
+ 2026-10-31 |           2 | 18:30:00
+(15 rows)
+
+ id |   barbeiro   | horas_horario | horas_marcadas | taxa_ocupacao_pct 
+----+--------------+---------------+----------------+-------------------
+  3 | Miguel Sousa |         16.00 |           0.83 |               5.2
+  2 | Tiago Costa  |         45.00 |           2.00 |               4.4
+  4 | Rui Barbosa  |         40.00 |           0.50 |               1.3
+(3 rows)
+
