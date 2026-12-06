@@ -1,0 +1,198 @@
+=====================================================================
+BarbeariaModel — BDAD 2026/27 (UFP) — v3.0 — Verificação final (Tarefa 8.4)
+PostgreSQL 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)
+2026-12-06T12:45:39Z
+Comando: dropdb --if-exists barbearia && ./run_all.sh barbearia
+=====================================================================
+
+ id |   barbeiro   | media | n_avaliacoes | n_comentarios 
+----+--------------+-------+--------------+---------------
+  2 | Tiago Costa  |  4.75 |            4 |             2
+  3 | Miguel Sousa |  4.50 |            2 |             1
+  4 | Rui Barbosa  |  3.50 |            2 |             1
+(3 rows)
+
+ id |   barbeiro   | servicos_concluidos | horas_trabalhadas 
+----+--------------+---------------------+-------------------
+  2 | Tiago Costa  |                   5 |              3.67
+  3 | Miguel Sousa |                   3 |              1.67
+  4 | Rui Barbosa  |                   3 |              1.50
+(3 rows)
+
+      plano      | adesoes_ativas | total_subscricoes_ativas | e_o_mais_aderido 
+-----------------+----------------+--------------------------+------------------
+ Plano Essencial |              3 |                        4 | t
+ Plano Premium   |              1 |                        4 | f
+(2 rows)
+
+ id |     cliente     |      plano      | quota | cortes_usados | cortes_disponiveis 
+----+-----------------+-----------------+-------+---------------+--------------------
+  5 | João Silva      | Plano Premium   |     4 |             4 |                  0
+  6 | Rafael Ferreira | Plano Essencial |     2 |             2 |                  0
+  7 | André Martins   | Plano Essencial |     2 |             1 |                  1
+ 12 | Inês Lopes      | Plano Essencial |     2 |             0 |                  2
+(4 rows)
+
+   origem    | n_pagamentos | receita 
+-------------+--------------+---------
+ avulso      |            6 |   88.00
+ mensalidade |            3 |   74.70
+(2 rows)
+
+   categoria    |    servico     | n_requisicoes 
+----------------+----------------+---------------
+ beard          | Aparar barba   |             4
+ coloring       | Coloração      |             2
+ fade           | Fade           |             7
+ hair           | Corte clássico |            10
+ hair and beard | Corte e barba  |             4
+(5 rows)
+
+   barbeiro   |   hora   |    cliente     |    servico     
+--------------+----------+----------------+----------------
+ Miguel Sousa | 10:00:00 | Sofia Almeida  | Aparar barba
+ Tiago Costa  | 10:00:00 | Marta Ferreira | Fade
+ Tiago Costa  | 11:00:00 | Carla Mendes   | Corte clássico
+ Tiago Costa  | 15:00:00 | Inês Lopes     | Corte e barba
+(4 rows)
+
+   mes   | total_marcacoes | canceladas | taxa_cancelamento_pct 
+---------+-----------------+------------+-----------------------
+ 2026-09 |              12 |          1 |                   8.3
+ 2026-10 |              18 |          2 |                  11.1
+ 2026-11 |               2 |          0 |                   0.0
+(3 rows)
+
+    dia     | barbeiro_id |   hora   
+------------+-------------+----------
+ 2026-10-31 |           2 | 10:30:00
+ 2026-10-31 |           2 | 11:30:00
+ 2026-10-31 |           2 | 12:00:00
+ 2026-10-31 |           2 | 12:30:00
+ 2026-10-31 |           2 | 13:00:00
+ 2026-10-31 |           2 | 13:30:00
+ 2026-10-31 |           2 | 14:00:00
+ 2026-10-31 |           2 | 14:30:00
+ 2026-10-31 |           2 | 15:30:00
+ 2026-10-31 |           2 | 16:00:00
+ 2026-10-31 |           2 | 16:30:00
+ 2026-10-31 |           2 | 17:00:00
+ 2026-10-31 |           2 | 17:30:00
+ 2026-10-31 |           2 | 18:00:00
+ 2026-10-31 |           2 | 18:30:00
+(15 rows)
+
+ id |   barbeiro   | horas_horario | horas_marcadas | taxa_ocupacao_pct 
+----+--------------+---------------+----------------+-------------------
+  3 | Miguel Sousa |         16.00 |           0.83 |               5.2
+  2 | Tiago Costa  |         45.00 |           2.00 |               4.4
+  4 | Rui Barbosa  |         40.00 |           0.50 |               1.3
+(3 rows)
+
+psql:sql/07_triggers.sql:92: NOTICE:  trigger "trg_check_subscription_quota" for relation "appointments" does not exist, skipping
+psql:sql/07_triggers.sql:148: NOTICE:  trigger "trg_check_review_coherence" for relation "reviews" does not exist, skipping
+BEGIN
+CREATE TABLE
+CREATE FUNCTION
+ n  | regra |                        teste                        |                     esperado                      |                     observado                     | resultado 
+----+-------+-----------------------------------------------------+---------------------------------------------------+---------------------------------------------------+-----------
+  1 | RN01  | e-mail duplicado                                    | 23505 uq_users_email                              | 23505 uq_users_email                              | PASSOU
+  2 | RD01  | role inválido                                       | 23514 ck_users_role                               | 23514 ck_users_role                               | PASSOU
+  3 | RD01  | role em português (enum é o do Laravel)             | 23514 ck_users_role                               | 23514 ck_users_role                               | PASSOU
+  4 | RD01  | name NULL                                           | 23502 name                                        | 23502 name                                        | PASSOU
+  5 | RD01  | e-mail sem formato válido                           | 23514 ck_users_email                              | 23514 ck_users_email                              | PASSOU
+  6 | RD04  | preço negativo                                      | 23514 ck_services_price                           | 23514 ck_services_price                           | PASSOU
+  7 | RD04  | duração 0                                           | 23514 ck_services_duration                        | 23514 ck_services_duration                        | PASSOU
+  8 | RD04  | categoria inexistente                               | 23514 ck_services_category                        | 23514 ck_services_category                        | PASSOU
+  9 | RD04  | categoria em português                              | 23514 ck_services_category                        | 23514 ck_services_category                        | PASSOU
+ 10 | RN02  | horário semanal de um cliente                       | 23503 fk_working_hours_barber                     | 23503 fk_working_hours_barber                     | PASSOU
+ 11 | RN02  | bloqueio de agenda de um cliente                    | 23503 fk_schedule_blocks_barber                   | 23503 fk_schedule_blocks_barber                   | PASSOU
+ 12 | RN02  | habilitação de serviço para um cliente              | 23503 fk_service_user_barber                      | 23503 fk_service_user_barber                      | PASSOU
+ 13 | RN02  | horário semanal do administrador                    | 23503 fk_working_hours_barber                     | 23503 fk_working_hours_barber                     | PASSOU
+ 14 | RD03  | turno com fim antes do início                       | 23514 ck_working_hours_interval                   | 23514 ck_working_hours_interval                   | PASSOU
+ 15 | RD03  | dia da semana 8                                     | 23514 ck_working_hours_day                        | 23514 ck_working_hours_day                        | PASSOU
+ 16 | RD03  | período de horário duplicado                        | 23505 uq_working_hours_period                     | 23505 uq_working_hours_period                     | PASSOU
+ 17 | RD03  | bloqueio de dia inteiro com horas                   | 23514 ck_schedule_block_times                     | 23514 ck_schedule_block_times                     | PASSOU
+ 18 | RD03  | bloqueio parcial sem hora de fim                    | 23514 ck_schedule_block_times                     | 23514 ck_schedule_block_times                     | PASSOU
+ 19 | RN03  | barbeiro não habilitado (Miguel não faz Fade)       | 23503 fk_appointments_barber_service              | 23503 fk_appointments_barber_service              | PASSOU
+ 20 | RN03  | serviço sem barbeiros habilitados (serviço 6)       | 23503 fk_appointments_barber_service              | 23503 fk_appointments_barber_service              | PASSOU
+ 21 | RN03  | cliente a "executar" a marcação (não é barbeiro)    | 23503 fk_appointments_barber_service              | 23503 fk_appointments_barber_service              | PASSOU
+ 22 | RD05  | estado inválido                                     | 23514 ck_appointments_status                      | 23514 ck_appointments_status                      | PASSOU
+ 23 | RD05  | estado em português                                 | 23514 ck_appointments_status                      | 23514 ck_appointments_status                      | PASSOU
+ 24 | RD05  | hora NULL                                           | 23502 time                                        | 23502 time                                        | PASSOU
+ 25 | RD05  | sem cliente e sem nome walk-in                      | 23514 ck_appointments_customer_or_walkin          | 23514 ck_appointments_customer_or_walkin          | PASSOU
+ 26 | RN07  | mesmo barbeiro, mesma hora, marcação ativa          | 23505 uq_appointments_barber_slot                 | 23505 uq_appointments_barber_slot                 | PASSOU
+ 27 | RN09  | barbeiro a marcar consigo próprio                   | 23514 ck_appointments_customer_not_barber         | 23514 ck_appointments_customer_not_barber         | PASSOU
+ 28 | RN05  | subscrição de outro cliente                         | 23503 fk_appointments_subscription_customer       | 23503 fk_appointments_subscription_customer       | PASSOU
+ 29 | RN05  | marcação walk-in coberta por subscrição             | 23514 ck_appointments_subscription_needs_customer | 23514 ck_appointments_subscription_needs_customer | PASSOU
+ 30 | RD06  | plano com 0 cortes por mês                          | 23514 ck_plans_cuts                               | 23514 ck_plans_cuts                               | PASSOU
+ 31 | RD07  | estado de subscrição inválido                       | 23514 ck_subscriptions_status                     | 23514 ck_subscriptions_status                     | PASSOU
+ 32 | RD07  | data de fim anterior ao início                      | 23514 ck_subscriptions_dates                      | 23514 ck_subscriptions_dates                      | PASSOU
+ 33 | RN08  | 2.ª subscrição ativa do mesmo utilizador            | 23505 uq_one_active_subscription_per_user         | 23505 uq_one_active_subscription_per_user         | PASSOU
+ 34 | RN04  | pagamento com marcação E subscrição                 | 23514 ck_payments_single_origin                   | 23514 ck_payments_single_origin                   | PASSOU
+ 35 | RN04  | pagamento sem origem                                | 23514 ck_payments_single_origin                   | 23514 ck_payments_single_origin                   | PASSOU
+ 36 | RD08  | estado "paid" sem paid_at                           | 23514 ck_payments_paid_at                         | 23514 ck_payments_paid_at                         | PASSOU
+ 37 | RD08  | método em português                                 | 23514 ck_payments_method                          | 23514 ck_payments_method                          | PASSOU
+ 38 | RD08  | montante negativo                                   | 23514 ck_payments_amount                          | 23514 ck_payments_amount                          | PASSOU
+ 39 | RN06  | avaliação a barbeiro E serviço                      | 23514 ck_reviews_single_target                    | 23514 ck_reviews_single_target                    | PASSOU
+ 40 | RN06  | avaliação sem alvo                                  | 23514 ck_reviews_single_target                    | 23514 ck_reviews_single_target                    | PASSOU
+ 41 | RD09  | classificação 6                                     | 23514 ck_reviews_rating                           | 23514 ck_reviews_rating                           | PASSOU
+ 42 | RN06  | avaliar como "barbeiro" um cliente                  | 23503 fk_reviews_barber                           | 23503 fk_reviews_barber                           | PASSOU
+ 43 | RN06  | barbeiro a avaliar-se a si próprio                  | 23514 ck_reviews_not_self                         | 23514 ck_reviews_not_self                         | PASSOU
+ 44 | RD09  | avaliação com marcação inexistente                  | 23503 fk_reviews_appointment                      | 23503 fk_reviews_appointment                      | PASSOU
+ 45 | RN10  | segunda avaliação ao barbeiro da mesma marcação     | 23505 uq_reviews_appointment_barber               | 23505 uq_reviews_appointment_barber               | PASSOU
+ 46 | RD05  | marcação válida (barbeiro habilitado)               | aceite                                            | aceite                                            | PASSOU
+ 47 | RN09  | barbeiro como cliente de outro barbeiro             | aceite                                            | aceite                                            | PASSOU
+ 48 | RD05  | marcação walk-in sem conta                          | aceite                                            | aceite                                            | PASSOU
+ 49 | RN05  | marcação coberta pela subscrição do próprio cliente | aceite                                            | aceite                                            | PASSOU
+ 50 | RN07  | reutilizar o slot de uma marcação cancelada         | aceite                                            | aceite                                            | PASSOU
+ 51 | RN06  | avaliação válida a barbeiro (ligada à marcação 13)  | aceite                                            | aceite                                            | PASSOU
+ 52 | RN06  | avaliação válida a serviço (mesma marcação 13)      | aceite                                            | aceite                                            | PASSOU
+ 53 | RD09  | avaliação válida sem marcação (dado antigo)         | aceite                                            | aceite                                            | PASSOU
+ 54 | RN04  | pagamento válido de subscrição                      | aceite                                            | aceite                                            | PASSOU
+ 55 | RD01  | conta sem password (login externo)                  | aceite                                            | aceite                                            | PASSOU
+(55 rows)
+
+ total | passaram | falharam | negativos | positivos 
+-------+----------+----------+-----------+-----------
+    55 |       55 |        0 |        45 |        10
+(1 row)
+
+ROLLBACK
+BEGIN
+CREATE TABLE
+CREATE FUNCTION
+CREATE FUNCTION
+ n  |       regra       |                                 teste                                 | esperado | observado | resultado 
+----+-------------------+-----------------------------------------------------------------------+----------+-----------+-----------
+  1 | RN05-trigger      | marcação coberta dentro da quota (sub. 4, 1/2 usados)                 | aceite   | aceite    | PASSOU
+  2 | RN05-trigger      | marcação que excede a quota (sub. 1, já 4/4 em outubro)               | BQ001    | BQ001     | PASSOU
+  3 | RN05-trigger      | marcação cancelada liberta quota (sub. 1: cancela a 4ª, insere outra) | aceite   | aceite    | PASSOU
+  4 | RN05-trigger      | mover marcação para outro mês com quota livre (sub. 1: out.→nov.)     | aceite   | aceite    | PASSOU
+  5 | RN05-trigger      | mover marcação para mês já cheio (sub. 2: set.→out., já 2/2)          | BQ001    | BQ001     | PASSOU
+  6 | RN05-trigger      | subscrição não ativa (sub. 6, suspensa)                               | BQ002    | BQ002     | PASSOU
+  7 | RN05-trigger      | data fora do período da subscrição (sub. 7 só começa a 2026-10-15)    | BQ003    | BQ003     | PASSOU
+  8 | RN05-trigger      | marcação sem subscrição não é afetada pelo trigger                    | aceite   | aceite    | PASSOU
+  9 | coerencia-reviews | barber_id não coincide com o barbeiro da marcação 7 (é o 4, não o 2)  | BQ004    | BQ004     | PASSOU
+ 10 | coerencia-reviews | service_id não coincide com o serviço da marcação 7 (é o 2, não o 1)  | BQ005    | BQ005     | PASSOU
+ 11 | coerencia-reviews | avaliação coerente com a marcação 7 (barbeiro certo)                  | aceite   | aceite    | PASSOU
+ 12 | RBAC-barbeiro     | barbeiro confirma o estado da sua marcação (coluna status)            | aceite   | aceite    | PASSOU
+ 13 | RBAC-barbeiro     | barbeiro tenta mudar a data da marcação (recusado)                    | 42501    | 42501     | PASSOU
+ 14 | RBAC-barbeiro     | barbeiro tenta ler a password de um utilizador (recusado)             | 42501    | 42501     | PASSOU
+ 15 | RBAC-barbeiro     | barbeiro tenta ler payments (recusado)                                | 42501    | 42501     | PASSOU
+ 16 | RBAC-barbeiro     | barbeiro tenta ler subscriptions (recusado)                           | 42501    | 42501     | PASSOU
+ 17 | RBAC-barbeiro     | barbeiro acrescenta um período ao seu horário (aceite)                | aceite   | aceite    | PASSOU
+ 18 | RBAC-cliente      | cliente lê o catálogo público de barbeiros (aceite)                   | aceite   | aceite    | PASSOU
+ 19 | RBAC-cliente      | cliente tenta alterar o preço de um serviço (recusado)                | 42501    | 42501     | PASSOU
+ 20 | RBAC-cliente      | cliente marca um serviço (aceite)                                     | aceite   | aceite    | PASSOU
+ 21 | RBAC-cliente      | cliente tenta ler payments diretamente (recusado)                     | 42501    | 42501     | PASSOU
+ 22 | RBAC-gestor       | gestor tenta apagar um pagamento (recusado, nunca há DELETE)          | 42501    | 42501     | PASSOU
+ 23 | RBAC-gestor       | gestor audita os pagamentos (aceite, SELECT em tudo)                  | aceite   | aceite    | PASSOU
+(23 rows)
+
+ total | passaram | falharam 
+-------+----------+----------
+    23 |       23 |        0
+(1 row)
+
+ROLLBACK
