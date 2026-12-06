@@ -11,41 +11,41 @@ class ServiceSeeder extends Seeder
     public function run(): void
     {
         Service::create([
-            'name' => 'Haircut',
-            'description' => 'Classic haircut.',
+            'name' => 'Corte Clássico',
+            'description' => 'Corte tradicional à tesoura ou máquina, com acabamento cuidado.',
             'price' => 12.00,
             'duration_minutes' => 30,
             'category' => Category::Hair,
         ]);
 
         Service::create([
-            'name' => 'Beard',
-            'description' => 'Beard trim and treatment.',
-            'price' => 8.00,
-            'duration_minutes' => 20,
+            'name' => 'Barba à Navalha',
+            'description' => 'Aparar, desenhar e finalizar a barba com toalha quente e navalha.',
+            'price' => 10.00,
+            'duration_minutes' => 30,
             'category' => Category::Beard,
         ]);
 
         Service::create([
-            'name' => 'Hair and Beard',
-            'description' => 'Combined hair and beard service.',
-            'price' => 18.00,
-            'duration_minutes' => 45,
+            'name' => 'Corte + Barba',
+            'description' => 'Corte de cabelo combinado com desenho e acabamento de barba.',
+            'price' => 22.00,
+            'duration_minutes' => 60,
             'category' => Category::HairAndBeard,
         ]);
 
         Service::create([
-            'name' => 'Fade',
-            'description' => 'Fade haircut.',
-            'price' => 14.00,
+            'name' => 'Degradê',
+            'description' => 'Corte com transição gradual e acabamento de precisão.',
+            'price' => 16.00,
             'duration_minutes' => 35,
             'category' => Category::Fade,
         ]);
 
         Service::create([
-            'name' => 'Coloring',
-            'description' => 'Hair coloring service.',
-            'price' => 25.00,
+            'name' => 'Coloração',
+            'description' => 'Serviço de coloração capilar com consulta prévia.',
+            'price' => 30.00,
             'duration_minutes' => 60,
             'category' => Category::Coloring,
         ]);

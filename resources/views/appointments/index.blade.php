@@ -35,6 +35,16 @@
                     </select>
                 </div>
 
+                <div class="field">
+                    <label for="data_inicio">Data desde</label>
+                    <input id="data_inicio" name="data_inicio" type="date" value="{{ request('data_inicio') }}">
+                </div>
+
+                <div class="field">
+                    <label for="data_fim">Data até</label>
+                    <input id="data_fim" name="data_fim" type="date" value="{{ request('data_fim') }}">
+                </div>
+
                 @unless (auth()->user()->isBarber())
                     <div class="field">
                         <label for="barbeiro">Barbeiro</label>

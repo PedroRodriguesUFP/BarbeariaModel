@@ -36,10 +36,16 @@ class AppointmentController extends Controller
     //   ?q=texto       pesquisa por cliente, barbeiro ou serviço
     //   ?estado=...    só marcações com esse estado
     //   ?barbeiro=ID   só marcações desse barbeiro
+    //   ?data_inicio=... / ?data_fim=...   intervalo de datas
     //   ?ordem=...     "data" (por defeito) ou "estado"
     public function index(Request $request)
     {
         $this->authorize('viewAny', Appointment::class);
+
+        $request->validate([
+            'data_inicio' => ['nullable', 'date'],
+            'data_fim' => ['nullable', 'date', 'after_or_equal:data_inicio'],
+        ]);
 
         // A ordenação entra no SQL, por isso só aceitamos valores de uma lista branca.
         $ordem = $request->string('ordem')->toString();
@@ -57,6 +63,14 @@ class AppointmentController extends Controller
                 $request->filled('barbeiro'),
                 fn ($q) => $q->where('barber_id', $request->integer('barbeiro'))
             );
+
+        if ($request->filled('data_inicio')) {
+            $query->whereDate('date', '>=', $request->input('data_inicio'));
+        }
+
+        if ($request->filled('data_fim')) {
+            $query->whereDate('date', '<=', $request->input('data_fim'));
+        }
 
         if ($ordem === 'estado') {
             $query->orderBy('status');

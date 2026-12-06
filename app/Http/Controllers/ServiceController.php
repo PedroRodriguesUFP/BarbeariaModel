@@ -2,17 +2,54 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\UserRole;
 use App\Http\Requests\GuardarServicoRequest;
 use App\Models\Service;
+use App\Models\User;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class ServiceController extends Controller
 {
     // Lista todos os serviços.
-    public function index()
+    public function index(Request $request)
     {
-        $services = Service::all();
+        $request->validate([
+            'q' => ['nullable', 'string', 'max:255'],
+            'barbeiro' => [
+                'nullable',
+                'integer',
+                Rule::exists('users', 'id')->where('role', UserRole::Barber->value),
+            ],
+            'ordem' => ['nullable', 'in:nome,preco'],
+        ]);
 
-        return view('services.index', compact('services'));
+        $ordem = $request->string('ordem')->toString();
+        $ordem = in_array($ordem, ['nome', 'preco'], true) ? $ordem : 'nome';
+
+        $services = Service::query()
+            ->when(
+                $request->filled('q'),
+                fn ($query) => $query->whereLike('name', '%'.$request->string('q')->toString().'%')
+            )
+            ->when(
+                $request->filled('barbeiro'),
+                fn ($query) => $query->whereHas(
+                    'barbers',
+                    fn ($barbers) => $barbers->whereKey($request->integer('barbeiro'))
+                )
+            )
+            ->orderBy($ordem === 'preco' ? 'price' : 'name')
+            ->orderBy('name')
+            ->paginate(15)
+            ->withQueryString();
+
+        $barbers = User::query()
+            ->where('role', UserRole::Barber->value)
+            ->orderBy('name')
+            ->get(['id', 'name']);
+
+        return view('services.index', compact('services', 'barbers', 'ordem'));
     }
 
     // Apresenta o formulário de criação.
