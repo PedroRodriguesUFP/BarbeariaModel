@@ -1,10 +1,11 @@
 =====================================================================
 BarbeariaModel — BDAD 2026/27 (UFP) — v3.0 — Verificação final (Tarefa 8.4)
 PostgreSQL 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)
-2026-12-06T14:49:26Z
+2026-12-06T15:04:36Z
 Comando: dropdb --if-exists barbearia && ./run_all.sh barbearia
 =====================================================================
 
+NOTICE:  database "barbearia" does not exist, skipping
  id |   barbeiro   | media | n_avaliacoes | n_comentarios 
 ----+--------------+-------+--------------+---------------
   2 | Tiago Costa  |  4.75 |            4 |             2
@@ -93,7 +94,7 @@ psql:sql/07_triggers.sql:92: NOTICE:  trigger "trg_check_subscription_quota" for
 psql:sql/07_triggers.sql:148: NOTICE:  trigger "trg_check_review_coherence" for relation "reviews" does not exist, skipping
 BEGIN
 CREATE TABLE
-CREATE FUNCTION
+CREATE PROCEDURE
  n  | regra |                        teste                        |                     esperado                      |                     observado                     | resultado 
 ----+-------+-----------------------------------------------------+---------------------------------------------------+---------------------------------------------------+-----------
   1 | RN01  | e-mail duplicado                                    | 23505 uq_users_email                              | 23505 uq_users_email                              | PASSOU
@@ -161,8 +162,8 @@ CREATE FUNCTION
 ROLLBACK
 BEGIN
 CREATE TABLE
-CREATE FUNCTION
-CREATE FUNCTION
+CREATE PROCEDURE
+CREATE PROCEDURE
  n  |       regra       |                                          teste                                           | esperado | observado | resultado 
 ----+-------------------+------------------------------------------------------------------------------------------+----------+-----------+-----------
   1 | RN05-trigger      | marcação coberta dentro da quota (sub. 4, 1/2 usados)                                    | aceite   | aceite    | PASSOU
