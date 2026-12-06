@@ -1,5 +1,5 @@
 -- =====================================================================
--- BarbeariaModel — BDAD 2026/27 (UFP) — Fase 2 (v2.0)
+-- BarbeariaModel — BDAD 2026/27 (UFP) — Fase 2 (v2.0), mantido na Fase 3 (v3.0)
 -- 01_schema.sql — esquema PostgreSQL unificado (alinhado com o Laravel)
 --
 -- Re-executável: apaga (DROP ... CASCADE) e recria só as tabelas do

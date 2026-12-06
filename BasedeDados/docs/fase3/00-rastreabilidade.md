@@ -44,7 +44,7 @@ como pendências escondidas.
 
 | Ator (`docs/fase1.md` §2.3) | Necessidade de acesso | ROLE | Privilégio | Teste (`08_testes_fase3.sql`) |
 |---|---|---|---|---|
-| Gestor/Admin | gerir utilizadores/catálogo/planos | `gestor_role` | `INSERT/UPDATE` em `users, services, service_user, subscription_plans` | (ver nota¹) |
+| Gestor/Admin | gerir utilizadores/catálogo/planos | `gestor_role` | `INSERT/UPDATE` em `users, services, service_user, subscription_plans` | RBAC-gestor: "cria um serviço" e "atualiza o preço de um plano" (aceites); "tenta alterar uma marcação" (42501) |
 | Gestor/Admin | auditar receitas/transações | `gestor_role` | `SELECT` em tudo (incl. `payments`) | RBAC-gestor: "audita os pagamentos" (aceite) |
 | Gestor/Admin | nunca apagar histórico de pagamentos | `gestor_role` | **sem** `DELETE` em `payments` | RBAC-gestor: "tenta apagar um pagamento" (42501) |
 | Barbeiro | confirmar/concluir as suas marcações | `barbeiro_role` | `UPDATE (status)` em `appointments` | RBAC-barbeiro: "confirma o estado" (aceite) |
@@ -57,15 +57,9 @@ como pendências escondidas.
 | Cliente | ver o seu saldo de cortes | `cliente_role` | `SELECT` em `v_saldo_cortes` | (ver `02-vistas-e-roles.md`) |
 | Cliente | **não** alterar o catálogo nem ver pagamentos de terceiros | `cliente_role` | sem `UPDATE` em `services`, sem `SELECT` em `payments` | RBAC-cliente: "tenta alterar o preço" / "ler payments" (42501 nos 2) |
 
-¹ Os privilégios de `INSERT/UPDATE` do gestor em `users/services/service_user/
-subscription_plans` não têm teste dedicado em `08_testes_fase3.sql` (o
-enunciado pede, por papel, pelo menos um par aceite/recusado — já coberto
-pelos testes de auditoria/DELETE acima); ficam concedidos e documentados em
-`sql/06_roles.sql` e `docs/fase3/02-vistas-e-roles.md`.
-
 ## 4. Resumo dos testes (execução real)
 
 `run_all.sh` corre `04_testes_integridade.sql` (55 testes, Fase 2) e
-`08_testes_fase3.sql` (23 testes, Fase 3): **78/78 a passar** — ver
+`08_testes_fase3.sql` (26 testes, Fase 3): **81/81 a passar** — ver
 `docs/fase3/execucao_postgres16.txt` (Tarefa 8.4) para a execução completa em
 base limpa.

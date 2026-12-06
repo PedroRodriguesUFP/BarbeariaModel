@@ -32,8 +32,8 @@ pelo mesmo motivo — exige comparar colunas de **duas tabelas diferentes**
 
 ## 3. Resultados dos testes (execução real, `08_testes_fase3.sql`)
 
-**23/23 a passar** (mais os 55/55 de `04_testes_integridade.sql`, inalterados
-— total 78/78, ver `docs/fase3/execucao_postgres16.txt`):
+**26/26 a passar** (mais os 55/55 de `04_testes_integridade.sql`, inalterados
+— total 81/81, ver `docs/fase3/execucao_postgres16.txt`):
 
 | # | Regra/necessidade | Teste | Esperado | Observado |
 |---|---|---|---|---|
@@ -60,6 +60,9 @@ pelo mesmo motivo — exige comparar colunas de **duas tabelas diferentes**
 | 21 | RBAC cliente | tenta ler `payments` | 42501 | 42501 ✅ |
 | 22 | RBAC gestor | tenta `DELETE FROM payments` | 42501 | 42501 ✅ |
 | 23 | RBAC gestor | audita `payments` (`SELECT`) | aceite | aceite ✅ |
+| 24 | RBAC gestor | cria um serviço (`INSERT` em `services`) | aceite | aceite ✅ |
+| 25 | RBAC gestor | atualiza o preço de um plano (`UPDATE` em `subscription_plans`) | aceite | aceite ✅ |
+| 26 | RBAC gestor | tenta `UPDATE appointments` | 42501 | 42501 ✅ |
 
 ## 4. Padrão dos testes
 

@@ -12,9 +12,10 @@ mesmo de qualquer filtro), pares (barbeiro,serviço) sempre tirados dos
 serviços em que esse barbeiro está habilitado, `customer_id` sempre de um
 cliente (nunca de um barbeiro), `paid_at` só quando `status='paid'`.
 
-**Nota de escala.** O enunciado sugere ~1 000 000 de `appointments`; gerou-se
-aqui cerca de 1 ordem de grandeza a menos — é uma decisão desta entrega,
-documentada também em `docs/evolucao.md`. O volume gerado já é
+**Nota de escala.** O enunciado (7.7) pede "um volume de dados
+significativamente superior ao utilizado nos testes funcionais", sem fixar
+um número; gerou-se ~113 mil `appointments` — decisão desta entrega,
+documentada também em `docs/evolucao.md`. O volume gerado é
 "significativamente superior" ao do seed funcional (dezenas de linhas) e é
 mais do que suficiente para que o otimizador do PostgreSQL escolha `Seq Scan`
 sobre uma tabela grande quando não há índice para um filtro seletivo — que é

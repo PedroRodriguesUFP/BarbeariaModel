@@ -208,6 +208,21 @@ SELECT pg_temp.t_role('RBAC-gestor', 'gestor audita os pagamentos (aceite, SELEC
   $q$SELECT * FROM payments LIMIT 1$q$,
   'aceite');
 
+SELECT pg_temp.t_role('RBAC-gestor', 'gestor cria um serviço no catálogo (aceite, INSERT em services)',
+  'gestor_role',
+  $q$INSERT INTO services (name, price, duration_minutes, category) VALUES ('Corte teste RBAC', 12.50, 30, 'hair')$q$,
+  'aceite');
+
+SELECT pg_temp.t_role('RBAC-gestor', 'gestor atualiza o preço de um plano de subscrição (aceite, UPDATE em subscription_plans)',
+  'gestor_role',
+  $q$UPDATE subscription_plans SET monthly_price = monthly_price + 1 WHERE id = 1$q$,
+  'aceite');
+
+SELECT pg_temp.t_role('RBAC-gestor', 'gestor tenta alterar uma marcação (recusado, sem UPDATE em appointments)',
+  'gestor_role',
+  $q$UPDATE appointments SET status = 'cancelled' WHERE id = 1$q$,
+  '42501');
+
 \o
 
 SELECT n, regra, teste, esperado, observado, CASE WHEN ok THEN 'PASSOU' ELSE 'FALHOU' END AS resultado

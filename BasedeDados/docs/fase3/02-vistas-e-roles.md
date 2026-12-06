@@ -45,7 +45,7 @@ e (b).
 
 ## 3. Testes (`08_testes_fase3.sql`, execução real)
 
-12 testes RBAC com `SET LOCAL ROLE`/`RESET ROLE`, um par aceite/recusado por
-privilégio relevante — **23/23 testes da Fase 3 a passar** (ver
+15 testes RBAC com `SET LOCAL ROLE`/`RESET ROLE`, um par aceite/recusado por
+privilégio relevante — **26/26 testes da Fase 3 a passar** (ver
 `docs/fase3/03-triggers-e-testes.md` para o quadro completo e
 `docs/fase3/execucao_postgres16.txt` para a execução de ponta a ponta).

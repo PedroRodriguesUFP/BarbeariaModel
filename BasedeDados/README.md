@@ -32,7 +32,7 @@ cada uma) e `experiencias/desempenho/` (via `run_desempenho.sh`).
   `02_seed.sql` (dados de teste), `03_consultas.sql` (Q01–Q10),
   `05_vistas.sql` (4 vistas), `06_roles.sql` (3 ROLE), `07_triggers.sql`
   (trigger RN05 + trigger opcional de coerência), `04_testes_integridade.sql`
-  (55 testes, Fase 2) e `08_testes_fase3.sql` (23 testes, Fase 3) — **78/78 a
+  (55 testes, Fase 2) e `08_testes_fase3.sql` (26 testes, Fase 3) — **81/81 a
   passar**.
 - `docs/fase1.md` — glossário, requisitos, regras de negócio, atores e
   necessidades (NI01–NI10) e modelo conceptual.
