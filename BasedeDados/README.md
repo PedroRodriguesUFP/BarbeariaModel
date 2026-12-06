@@ -1,18 +1,51 @@
-# BarbeariaModel — Base de Dados (BDAD 2026/27, UFP) — Fase 2 (v2.0, unificada)
+# BarbeariaModel — Base de Dados (BDAD 2026/27, UFP) — v3.0
 
-SQL unificado para PostgreSQL 16, alinhado com o Laravel (nomes, enums e colunas do repo). Decisão D1 = **Opção A** (uma marcação, um serviço).
+SQL para PostgreSQL 16, alinhado com o Laravel (nomes, enums e colunas do
+repo). Decisão D1 = **Opção A** (uma marcação, um serviço). Três entregas:
+v1.0 (Fase 1, análise e modelação conceptual), v2.0 (Fase 2, projeto lógico e
+implementação) e **v3.0** (Fase 3, consultas avançadas, controlo de acesso,
+integridade ativa, transações, concorrência e desempenho) — ver
+`docs/evolucao.md` para o histórico completo.
 
 ## Como reproduzir
+
 ```bash
-./run_all.sh barbearia     # dropdb/createdb + 01 + 02 + 03 + 04 (ON_ERROR_STOP=1)
+./run_all.sh barbearia        # dropdb/createdb + 01 schema + 02 seed + 03 consultas
+                               # + 05 vistas + 06 roles + 07 triggers + 04+08 testes
+./run_desempenho.sh           # BD separada barbearia_perf: dados sintéticos + EXPLAIN + índice (Tarefa 7)
 ```
-Ou ficheiro a ficheiro: `psql -d <bd> -v ON_ERROR_STOP=1 -f sql/01_schema.sql` (apaga e recria só as suas tabelas), `02_seed.sql`, `03_consultas.sql`, `04_testes_integridade.sql`.
+
+Ou ficheiro a ficheiro (ordem obrigatória): `01_schema.sql` → `02_seed.sql` →
+`03_consultas.sql` → `05_vistas.sql` → `06_roles.sql` → `07_triggers.sql` →
+`04_testes_integridade.sql` → `08_testes_fase3.sql`. Vistas e roles têm de
+vir antes dos testes (que dependem deles); o trigger tem de vir depois do
+seed (não valida retroativamente os dados já lá postos).
+
+Experiências isoladas (cada uma com o seu `reset.sql` e a sua própria BD, não
+mexem em `barbearia`): `experiencias/transacoes/`, `experiencias/concorrencia/`
+(ver `docs/fase3/04-transacoes.md` e `05-concorrencia.md` para como correr
+cada uma) e `experiencias/desempenho/` (via `run_desempenho.sh`).
 
 ## Conteúdo
-- `sql/` — 01 schema, 02 seed, 03 consultas Q01–Q08, 04 testes (55: 45 negativos + 10 positivos)
-- `docs/fase2/00-correcoes-fase1.md` — decisões, o que mudar no fase1.md, regras e matriz
-- `01-mapeamento-relacional.md`, `02-normalizacao.md`, `03-dados-e-consultas.md`
-- `04-alteracoes-laravel.md`, `05-alteracoes-diagrama-er.md`
-- `execucao_postgres16.txt` — saída real da execução (PostgreSQL 16.15)
 
-Fase 3 (fora de âmbito): vistas, roles/GRANT, triggers, transações, concorrência, índices/EXPLAIN.
+- `sql/` — `01_schema.sql` (esquema, incl. o índice de desempenho da Tarefa 7),
+  `02_seed.sql` (dados de teste), `03_consultas.sql` (Q01–Q10),
+  `05_vistas.sql` (4 vistas), `06_roles.sql` (3 ROLE), `07_triggers.sql`
+  (trigger RN05 + trigger opcional de coerência), `04_testes_integridade.sql`
+  (55 testes, Fase 2) e `08_testes_fase3.sql` (23 testes, Fase 3) — **78/78 a
+  passar**.
+- `docs/fase1.md` — glossário, requisitos, regras de negócio, atores e
+  necessidades (NI01–NI10) e modelo conceptual.
+- `docs/fase2/` — correções à Fase 1, mapeamento relacional, normalização,
+  dados/consultas, alterações no Laravel e no diagrama ER.
+- `docs/fase3/` — `00-rastreabilidade.md` (estende a matriz da Fase 2),
+  `01-consultas.md`, `02-vistas-e-roles.md`, `03-triggers-e-testes.md`,
+  `04-transacoes.md`, `05-concorrencia.md`, `06-desempenho.md`, e as
+  execuções reais (`execucao_*.txt`).
+- `docs/evolucao.md` — o que mudou de v1.0 → v2.0 → v3.0 e porquê.
+- `experiencias/` — scripts das Tarefas 5, 6 e 7 (transações, concorrência,
+  desempenho), cada uma reprodutível isoladamente.
+- `modelo/` — diagramas: `modelo_chen_barbearia.drawio.png` (modelo
+  conceptual final), `diagrama_uml_barbearia.png` (material extra, casos de
+  uso), `antigos/` (versões anteriores/descartadas, mantidas por histórico).
+- `run_all.sh` / `run_desempenho.sh` — reproduzem tudo do zero.

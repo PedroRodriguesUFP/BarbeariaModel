@@ -19,12 +19,15 @@ Um utilizador com papel de barbeiro pode também marcar um serviço com outro ba
 
 ## Organização do repositório
 
-- **`BasedeDados/`** — entregável da UC de Bases de Dados:
-  - `sql/` — `01_schema.sql` (esquema), `02_seed.sql` (dados de teste), `03_consultas.sql` (Q01–Q08), `04_testes_integridade.sql` (testes de integridade)
-  - `docs/fase1.md` — glossário, requisitos, regras de negócio e modelo conceptual (Fase 1, corrigido na Fase 2)
+- **`BasedeDados/`** — entregável da UC de Bases de Dados (v3.0: Fases 1+2+3):
+  - `sql/` — `01_schema.sql` (esquema), `02_seed.sql` (dados de teste), `03_consultas.sql` (Q01–Q10), `05_vistas.sql` (vistas), `06_roles.sql` (papéis/privilégios), `07_triggers.sql` (trigger RN05 + opcional), `04_testes_integridade.sql` + `08_testes_fase3.sql` (78 testes de integridade/RBAC)
+  - `docs/fase1.md` — glossário, requisitos, regras de negócio, atores/necessidades e modelo conceptual
   - `docs/fase2/` — correções à Fase 1, mapeamento relacional, normalização, dados/consultas, alterações necessárias no Laravel e no diagrama ER
-  - `modelo/` — diagramas (Chen, EA, UML)
-  - `run_all.sh` — recria a base de dados do zero e corre tudo
+  - `docs/fase3/` — consultas novas, vistas/roles, triggers/testes, transações, concorrência, desempenho e índices (rastreabilidade completa)
+  - `docs/evolucao.md` — histórico v1.0 → v2.0 → v3.0
+  - `experiencias/` — transações, concorrência (duas sessões coordenadas) e desempenho (dados sintéticos + EXPLAIN)
+  - `modelo/` — diagramas (Chen — modelo final —, UML, antigos)
+  - `run_all.sh` / `run_desempenho.sh` — recriam a base de dados do zero e correm tudo
 - **Restante repositório** — a aplicação Laravel (`app/`, `resources/`, `routes/`, `database/migrations`, `tests/`) que implementa a barbearia sobre (uma versão evolutiva d)o mesmo modelo de dados.
 
 ## Como reproduzir
@@ -32,9 +35,11 @@ Um utilizador com papel de barbeiro pode também marcar um serviço com outro ba
 ### Base de dados (PostgreSQL 16)
 ```bash
 cd BasedeDados
-./run_all.sh barbearia     # dropdb/createdb + schema + seed + consultas + testes (ON_ERROR_STOP=1)
+./run_all.sh barbearia        # dropdb/createdb + schema + seed + consultas + vistas + roles + trigger + testes (78/78)
+./run_desempenho.sh           # BD separada barbearia_perf: dados sintéticos + EXPLAIN + índice de desempenho
 ```
-Ver `BasedeDados/README.md` para correr cada script isoladamente.
+Ver `BasedeDados/README.md` para correr cada script isoladamente, e
+`BasedeDados/docs/fase3/` para a análise de cada tarefa da Fase 3.
 
 ### Aplicação Laravel (PostgreSQL)
 A aplicação usa **apenas PostgreSQL** (requisito PHP 8.4 ou superior).
