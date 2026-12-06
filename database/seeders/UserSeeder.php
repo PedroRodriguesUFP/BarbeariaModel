@@ -12,7 +12,7 @@ class UserSeeder extends Seeder
     public function run(): void
     {
         $admin = User::create([
-            'name' => 'Admin User',
+            'name' => 'Gestor da Barbearia',
             'email' => 'admin@example.com',
             'phone' => '911111111',
             'password' => Hash::make('password'),
@@ -21,7 +21,7 @@ class UserSeeder extends Seeder
         $admin->markEmailAsVerified();
 
         $client = User::create([
-            'name' => 'Client User',
+            'name' => 'Ana Costa',
             'email' => 'client@example.com',
             'phone' => '912345678',
             'password' => Hash::make('password'),
@@ -30,13 +30,26 @@ class UserSeeder extends Seeder
         $client->markEmailAsVerified();
 
         $barber = User::create([
-            'name' => 'Barber User',
-            'email' => 'barber@example.com',
+            'name' => 'Rui Martins',
+            'email' => 'rui.martins@example.com',
             'phone' => '923456789',
-            'bio' => 'Professional barber with experience in classic and modern cuts.',
+            'bio' => 'Barbeiro especializado em cortes clássicos e degradês.',
             'password' => Hash::make('password'),
             'role' => UserRole::Barber->value,
         ]);
         $barber->markEmailAsVerified();
+
+        foreach ([
+            ['name' => 'João Pereira', 'email' => 'joao.pereira@example.com', 'phone' => '934567890'],
+            ['name' => 'Miguel Costa', 'email' => 'miguel.costa@example.com', 'phone' => '945678901'],
+        ] as $barberData) {
+            $additionalBarber = User::create([
+                ...$barberData,
+                'bio' => 'Barbeiro especializado em cuidado de barba e cabelo.',
+                'password' => Hash::make('password'),
+                'role' => UserRole::Barber->value,
+            ]);
+            $additionalBarber->markEmailAsVerified();
+        }
     }
 }

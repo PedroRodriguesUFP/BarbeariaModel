@@ -30,6 +30,38 @@
     <div class="page-body">
         @include('partials.messages')
 
+        <form method="GET" action="{{ route('services.index') }}" class="form-card" style="margin-bottom: 1rem;">
+            <div class="fields two">
+                <div class="field">
+                    <label for="q">Pesquisar serviço</label>
+                    <input id="q" name="q" type="search" value="{{ request('q') }}" placeholder="Nome do serviço">
+                </div>
+
+                <div class="field">
+                    <label for="barbeiro">Barbeiro</label>
+                    <select id="barbeiro" name="barbeiro">
+                        <option value="">Todos</option>
+                        @foreach ($barbers as $barber)
+                            <option value="{{ $barber->id }}" @selected((int) request('barbeiro') === $barber->id)>{{ $barber->name }}</option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label for="ordem">Ordenar por</label>
+                    <select id="ordem" name="ordem">
+                        <option value="nome" @selected($ordem === 'nome')>Nome</option>
+                        <option value="preco" @selected($ordem === 'preco')>Preço</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button class="btn small" type="submit">Filtrar</button>
+                <a class="btn ghost small" href="{{ route('services.index') }}">Limpar</a>
+            </div>
+        </form>
+
         @if ($services->isEmpty())
             <p class="empty">
                 Ainda não existem serviços.
@@ -85,6 +117,8 @@
                 @endforeach
             </div>
         @endif
+
+        {{ $services->links() }}
     </div>
 </div>
 @endsection

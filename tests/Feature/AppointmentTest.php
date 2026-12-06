@@ -234,3 +234,47 @@ test('admin can confirm any pending appointment', function () {
 
     expect($appointment->fresh()->status)->toBe(Status::Confirmed);
 });
+
+test('client can open forms and view and update their own pending appointment', function () {
+    $client = User::factory()->client()->create();
+    $service = Service::factory()->create();
+    $barber = makeAvailableBarber($service);
+    $appointment = makeAppointmentFor($client, $barber, $service);
+
+    $this->actingAs($client)
+        ->get(route('appointments.create'))
+        ->assertOk();
+
+    $this->get(route('appointments.show', $appointment))
+        ->assertOk()
+        ->assertSee($service->name);
+
+    $this->get(route('appointments.edit', $appointment))->assertOk();
+
+    $this->put(route('appointments.update', $appointment), [
+        'date' => nextMonday(),
+        'time' => '11:00',
+        'barber_id' => $barber->id,
+        'service_id' => $service->id,
+    ])
+        ->assertRedirect(route('appointments.index'))
+        ->assertSessionHas('success');
+
+    expect($appointment->fresh()->time)->toStartWith('11:00');
+});
+
+test('client can delete their own open appointment and guests cannot submit protected actions', function () {
+    $client = User::factory()->client()->create();
+    $service = Service::factory()->create();
+    $barber = makeAvailableBarber($service);
+    $appointment = makeAppointmentFor($client, $barber, $service);
+
+    $this->post(route('appointments.store'), [])->assertRedirect(route('login'));
+
+    $this->actingAs($client)
+        ->delete(route('appointments.destroy', $appointment))
+        ->assertRedirect(route('appointments.index'))
+        ->assertSessionHas('success');
+
+    $this->assertDatabaseMissing('appointments', ['id' => $appointment->id]);
+});

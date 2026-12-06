@@ -16,7 +16,13 @@ class UserController extends Controller
      */
     public function index(Request $request)
     {
-        $role = $request->query('role');
+        $filters = $request->validate([
+            'role' => ['nullable', 'string', Rule::enum(UserRole::class)],
+        ], [
+            'role.string' => 'O perfil selecionado não é válido.',
+            'role.enum' => 'O perfil selecionado não é válido.',
+        ]);
+        $role = $filters['role'] ?? null;
 
         // Uso do helper 'string()' do Laravel para um trim mais elegante e seguro
         $searchQuery = $request->string('q')->trim();
@@ -24,7 +30,7 @@ class UserController extends Controller
         $users = User::query()
             // Valida se a 'role' pedida no URL existe mesmo no nosso Enum antes de filtrar
             ->when(
-                UserRole::tryFrom($role),
+                $role !== null,
                 fn ($query) => $query->where('role', $role)
             )
             // Filtro de pesquisa livre em nome ou email

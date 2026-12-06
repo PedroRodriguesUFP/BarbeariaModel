@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\Status;
+use App\Http\Requests\UpdateWorkingHoursRequest;
 use App\Models\Appointment;
 use App\Models\ScheduleBlock;
 use App\Models\WorkingHour;
@@ -22,7 +23,7 @@ class BarberController extends Controller
             ->where('barber_id', $barber->id)
             ->whereDate('date', $today)
             ->orderBy('time')
-            ->get(); 
+            ->get();
 
         // Marcações ativas de hoje em diante
         $activeAppointments = Appointment::with(['customer', 'service'])// with serve para evitar N+1 queries, ou seja, para não ir buscar o cliente e o serviço de cada marcação separadamente
@@ -35,7 +36,7 @@ class BarberController extends Controller
 
         // Só ficam as que ainda não passaram
         $upcomingAppointments = [];
-            // se a data ja apssou , ent a marcacao nao e mais proxima, se a data for hoje, ent a hora tem de ser maior que a hora atual
+        // se a data ja apssou , ent a marcacao nao e mais proxima, se a data for hoje, ent a hora tem de ser maior que a hora atual
         foreach ($activeAppointments as $appointment) {
             $isToday = $appointment->date->isSameDay($today);
             $alreadyPassed = $isToday
@@ -46,14 +47,14 @@ class BarberController extends Controller
                 $upcomingAppointments[] = $appointment;
             }
         }
-         // 
+        //
         $nextAppointment = $upcomingAppointments[0] ?? null;
 
         $stats = [
-            'today'     => $todayAppointments->count(),
-            'upcoming'  => count($upcomingAppointments),
+            'today' => $todayAppointments->count(),
+            'upcoming' => count($upcomingAppointments),
             'completed' => $todayAppointments->where('status', Status::Completed)->count(),
-            'pending'   => $todayAppointments->where('status', Status::Pending)->count(),
+            'pending' => $todayAppointments->where('status', Status::Pending)->count(),
         ];
 
         $hour = (int) $now->format('H');
@@ -114,33 +115,23 @@ class BarberController extends Controller
         ));
     }
 
-    public function updateWorkingHours(Request $request)
+    public function updateWorkingHours(UpdateWorkingHoursRequest $request)
     {
         $barber = $request->user();
+        $days = $request->validated()['days'] ?? [];
 
-        $validated = $request->validate([
-            'days'              => ['required', 'array'],
-            'days.*.active'     => ['nullable', 'boolean'],
-            'days.*.start_time' => ['nullable', 'date_format:H:i'],
-            'days.*.end_time'   => ['nullable', 'date_format:H:i'],
-        ]);
+        foreach (range(0, 6) as $dayOfWeek) {
+            $dayData = $days[$dayOfWeek] ?? [];
 
-        foreach ($validated['days'] as $dayOfWeek => $dayData) {
-            $dayOfWeek = (int) $dayOfWeek;
-
-            $isActive = ! empty($dayData['active']);
-            $startTime = $dayData['start_time'] ?? null;
-            $endTime = $dayData['end_time'] ?? null;
-
-            $hasValidTimes = $startTime && $endTime && $endTime > $startTime;
-
-            if ($isActive && $hasValidTimes) {
+            if (! empty($dayData['active'])) {
                 WorkingHour::updateOrCreate(
                     ['user_id' => $barber->id, 'day_of_week' => $dayOfWeek],
-                    ['start_time' => $startTime, 'end_time' => $endTime]
+                    [
+                        'start_time' => $dayData['start_time'],
+                        'end_time' => $dayData['end_time'],
+                    ]
                 );
             } else {
-                // Dia desligado ou horas inválidas: o barbeiro não trabalha nesse dia
                 WorkingHour::where('user_id', $barber->id)
                     ->where('day_of_week', $dayOfWeek)
                     ->delete();
@@ -159,11 +150,11 @@ class BarberController extends Controller
         $timeRule = $isAllDay ? 'nullable' : 'required';
 
         $validated = $request->validate([
-            'date'       => ['required', 'date', 'after_or_equal:today'],
-            'all_day'    => ['nullable', 'boolean'],
+            'date' => ['required', 'date', 'after_or_equal:today'],
+            'all_day' => ['nullable', 'boolean'],
             'start_time' => [$timeRule, 'date_format:H:i'],
-            'end_time'   => [$timeRule, 'date_format:H:i', 'after:start_time'],
-            'reason'     => ['nullable', 'string', 'max:140'],
+            'end_time' => [$timeRule, 'date_format:H:i', 'after:start_time'],
+            'reason' => ['nullable', 'string', 'max:140'],
         ]);
 
         if ($isAllDay) {
@@ -175,12 +166,12 @@ class BarberController extends Controller
         }
 
         ScheduleBlock::create([
-            'user_id'    => $barber->id,
-            'date'       => $validated['date'],
-            'all_day'    => $isAllDay,
+            'user_id' => $barber->id,
+            'date' => $validated['date'],
+            'all_day' => $isAllDay,
             'start_time' => $startTime,
-            'end_time'   => $endTime,
-            'reason'     => $validated['reason'] ?? 'Indisponibilidade',
+            'end_time' => $endTime,
+            'reason' => $validated['reason'] ?? 'Indisponibilidade',
         ]);
 
         return redirect()->route('barber.availability')

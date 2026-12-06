@@ -28,11 +28,11 @@ class RegistarEventosDeAutenticacao
     public function subscribe(Dispatcher $events): array
     {
         return [
-            Login::class         => 'aoIniciarSessao',
-            Failed::class        => 'aoFalharLogin',
-            Lockout::class       => 'aoBloquearLogin',
-            Logout::class        => 'aoTerminarSessao',
-            Registered::class    => 'aoCriarConta',
+            Login::class => 'aoIniciarSessao',
+            Failed::class => 'aoFalharLogin',
+            Lockout::class => 'aoBloquearLogin',
+            Logout::class => 'aoTerminarSessao',
+            Registered::class => 'aoCriarConta',
             PasswordReset::class => 'aoReporPassword',
         ];
     }
@@ -41,7 +41,7 @@ class RegistarEventosDeAutenticacao
     {
         $this->log()->info('Sessão iniciada', [
             'user_id' => $event->user->getAuthIdentifier(),
-            'ip'      => request()->ip(),
+            'ip' => request()->ip(),
         ]);
     }
 
@@ -49,8 +49,9 @@ class RegistarEventosDeAutenticacao
     {
         // Só o email. A password que a pessoa escreveu nunca vai para o log.
         $this->log()->warning('Login falhado', [
+            'user_id' => $event->user?->getAuthIdentifier(),
             'email' => $event->credentials['email'] ?? null,
-            'ip'    => request()->ip(),
+            'ip' => request()->ip(),
         ]);
     }
 
@@ -58,7 +59,7 @@ class RegistarEventosDeAutenticacao
     {
         $this->log()->warning('Login bloqueado por excesso de tentativas', [
             'email' => $event->request->input('email'),
-            'ip'    => $event->request->ip(),
+            'ip' => $event->request->ip(),
         ]);
     }
 
@@ -66,7 +67,7 @@ class RegistarEventosDeAutenticacao
     {
         $this->log()->info('Sessão terminada', [
             'user_id' => $event->user?->getAuthIdentifier(),
-            'ip'      => request()->ip(),
+            'ip' => request()->ip(),
         ]);
     }
 
@@ -74,7 +75,7 @@ class RegistarEventosDeAutenticacao
     {
         $this->log()->info('Conta criada', [
             'user_id' => $event->user->getAuthIdentifier(),
-            'ip'      => request()->ip(),
+            'ip' => request()->ip(),
         ]);
     }
 
@@ -82,7 +83,7 @@ class RegistarEventosDeAutenticacao
     {
         $this->log()->info('Password reposta', [
             'user_id' => $event->user->getAuthIdentifier(),
-            'ip'      => request()->ip(),
+            'ip' => request()->ip(),
         ]);
     }
 

@@ -11,13 +11,15 @@ class BarberSeeder extends Seeder
 {
     public function run(): void
     {
-        $barber = User::where(
+        $barbers = User::where(
             'role',
             UserRole::Barber->value
-        )->firstOrFail();
+        )->get();
 
-        $barber->services()->sync(
-            Service::pluck('id')
-        );
+        $serviceIds = Service::pluck('id');
+
+        foreach ($barbers as $barber) {
+            $barber->services()->sync($serviceIds);
+        }
     }
 }
