@@ -1,7 +1,7 @@
 =====================================================================
 BarbeariaModel — BDAD 2026/27 (UFP) — v3.0 — Verificação final (Tarefa 8.4)
 PostgreSQL 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)
-2026-12-06T12:45:39Z
+2026-12-06T14:49:26Z
 Comando: dropdb --if-exists barbearia && ./run_all.sh barbearia
 =====================================================================
 
@@ -163,36 +163,39 @@ BEGIN
 CREATE TABLE
 CREATE FUNCTION
 CREATE FUNCTION
- n  |       regra       |                                 teste                                 | esperado | observado | resultado 
-----+-------------------+-----------------------------------------------------------------------+----------+-----------+-----------
-  1 | RN05-trigger      | marcação coberta dentro da quota (sub. 4, 1/2 usados)                 | aceite   | aceite    | PASSOU
-  2 | RN05-trigger      | marcação que excede a quota (sub. 1, já 4/4 em outubro)               | BQ001    | BQ001     | PASSOU
-  3 | RN05-trigger      | marcação cancelada liberta quota (sub. 1: cancela a 4ª, insere outra) | aceite   | aceite    | PASSOU
-  4 | RN05-trigger      | mover marcação para outro mês com quota livre (sub. 1: out.→nov.)     | aceite   | aceite    | PASSOU
-  5 | RN05-trigger      | mover marcação para mês já cheio (sub. 2: set.→out., já 2/2)          | BQ001    | BQ001     | PASSOU
-  6 | RN05-trigger      | subscrição não ativa (sub. 6, suspensa)                               | BQ002    | BQ002     | PASSOU
-  7 | RN05-trigger      | data fora do período da subscrição (sub. 7 só começa a 2026-10-15)    | BQ003    | BQ003     | PASSOU
-  8 | RN05-trigger      | marcação sem subscrição não é afetada pelo trigger                    | aceite   | aceite    | PASSOU
-  9 | coerencia-reviews | barber_id não coincide com o barbeiro da marcação 7 (é o 4, não o 2)  | BQ004    | BQ004     | PASSOU
- 10 | coerencia-reviews | service_id não coincide com o serviço da marcação 7 (é o 2, não o 1)  | BQ005    | BQ005     | PASSOU
- 11 | coerencia-reviews | avaliação coerente com a marcação 7 (barbeiro certo)                  | aceite   | aceite    | PASSOU
- 12 | RBAC-barbeiro     | barbeiro confirma o estado da sua marcação (coluna status)            | aceite   | aceite    | PASSOU
- 13 | RBAC-barbeiro     | barbeiro tenta mudar a data da marcação (recusado)                    | 42501    | 42501     | PASSOU
- 14 | RBAC-barbeiro     | barbeiro tenta ler a password de um utilizador (recusado)             | 42501    | 42501     | PASSOU
- 15 | RBAC-barbeiro     | barbeiro tenta ler payments (recusado)                                | 42501    | 42501     | PASSOU
- 16 | RBAC-barbeiro     | barbeiro tenta ler subscriptions (recusado)                           | 42501    | 42501     | PASSOU
- 17 | RBAC-barbeiro     | barbeiro acrescenta um período ao seu horário (aceite)                | aceite   | aceite    | PASSOU
- 18 | RBAC-cliente      | cliente lê o catálogo público de barbeiros (aceite)                   | aceite   | aceite    | PASSOU
- 19 | RBAC-cliente      | cliente tenta alterar o preço de um serviço (recusado)                | 42501    | 42501     | PASSOU
- 20 | RBAC-cliente      | cliente marca um serviço (aceite)                                     | aceite   | aceite    | PASSOU
- 21 | RBAC-cliente      | cliente tenta ler payments diretamente (recusado)                     | 42501    | 42501     | PASSOU
- 22 | RBAC-gestor       | gestor tenta apagar um pagamento (recusado, nunca há DELETE)          | 42501    | 42501     | PASSOU
- 23 | RBAC-gestor       | gestor audita os pagamentos (aceite, SELECT em tudo)                  | aceite   | aceite    | PASSOU
-(23 rows)
+ n  |       regra       |                                          teste                                           | esperado | observado | resultado 
+----+-------------------+------------------------------------------------------------------------------------------+----------+-----------+-----------
+  1 | RN05-trigger      | marcação coberta dentro da quota (sub. 4, 1/2 usados)                                    | aceite   | aceite    | PASSOU
+  2 | RN05-trigger      | marcação que excede a quota (sub. 1, já 4/4 em outubro)                                  | BQ001    | BQ001     | PASSOU
+  3 | RN05-trigger      | marcação cancelada liberta quota (sub. 1: cancela a 4ª, insere outra)                    | aceite   | aceite    | PASSOU
+  4 | RN05-trigger      | mover marcação para outro mês com quota livre (sub. 1: out.→nov.)                        | aceite   | aceite    | PASSOU
+  5 | RN05-trigger      | mover marcação para mês já cheio (sub. 2: set.→out., já 2/2)                             | BQ001    | BQ001     | PASSOU
+  6 | RN05-trigger      | subscrição não ativa (sub. 6, suspensa)                                                  | BQ002    | BQ002     | PASSOU
+  7 | RN05-trigger      | data fora do período da subscrição (sub. 7 só começa a 2026-10-15)                       | BQ003    | BQ003     | PASSOU
+  8 | RN05-trigger      | marcação sem subscrição não é afetada pelo trigger                                       | aceite   | aceite    | PASSOU
+  9 | coerencia-reviews | barber_id não coincide com o barbeiro da marcação 7 (é o 4, não o 2)                     | BQ004    | BQ004     | PASSOU
+ 10 | coerencia-reviews | service_id não coincide com o serviço da marcação 7 (é o 2, não o 1)                     | BQ005    | BQ005     | PASSOU
+ 11 | coerencia-reviews | avaliação coerente com a marcação 7 (barbeiro certo)                                     | aceite   | aceite    | PASSOU
+ 12 | RBAC-barbeiro     | barbeiro confirma o estado da sua marcação (coluna status)                               | aceite   | aceite    | PASSOU
+ 13 | RBAC-barbeiro     | barbeiro tenta mudar a data da marcação (recusado)                                       | 42501    | 42501     | PASSOU
+ 14 | RBAC-barbeiro     | barbeiro tenta ler a password de um utilizador (recusado)                                | 42501    | 42501     | PASSOU
+ 15 | RBAC-barbeiro     | barbeiro tenta ler payments (recusado)                                                   | 42501    | 42501     | PASSOU
+ 16 | RBAC-barbeiro     | barbeiro tenta ler subscriptions (recusado)                                              | 42501    | 42501     | PASSOU
+ 17 | RBAC-barbeiro     | barbeiro acrescenta um período ao seu horário (aceite)                                   | aceite   | aceite    | PASSOU
+ 18 | RBAC-cliente      | cliente lê o catálogo público de barbeiros (aceite)                                      | aceite   | aceite    | PASSOU
+ 19 | RBAC-cliente      | cliente tenta alterar o preço de um serviço (recusado)                                   | 42501    | 42501     | PASSOU
+ 20 | RBAC-cliente      | cliente marca um serviço (aceite)                                                        | aceite   | aceite    | PASSOU
+ 21 | RBAC-cliente      | cliente tenta ler payments diretamente (recusado)                                        | 42501    | 42501     | PASSOU
+ 22 | RBAC-gestor       | gestor tenta apagar um pagamento (recusado, nunca há DELETE)                             | 42501    | 42501     | PASSOU
+ 23 | RBAC-gestor       | gestor audita os pagamentos (aceite, SELECT em tudo)                                     | aceite   | aceite    | PASSOU
+ 24 | RBAC-gestor       | gestor cria um serviço no catálogo (aceite, INSERT em services)                          | aceite   | aceite    | PASSOU
+ 25 | RBAC-gestor       | gestor atualiza o preço de um plano de subscrição (aceite, UPDATE em subscription_plans) | aceite   | aceite    | PASSOU
+ 26 | RBAC-gestor       | gestor tenta alterar uma marcação (recusado, sem UPDATE em appointments)                 | 42501    | 42501     | PASSOU
+(26 rows)
 
  total | passaram | falharam 
 -------+----------+----------
-    23 |       23 |        0
+    26 |       26 |        0
 (1 row)
 
 ROLLBACK

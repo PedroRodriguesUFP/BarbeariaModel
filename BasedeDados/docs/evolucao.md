@@ -50,7 +50,7 @@ ativa, transações, concorrência, desempenho)
 | 1 | `sql/03_consultas.sql`, `sql/05_vistas.sql` | `HAVING`, CTE+`MAX` (empates), Q09/Q10 novas (`NOT EXISTS`, CTE), datas parametrizadas (`\set`); 4 vistas por necessidade de acesso |
 | 2 | `sql/06_roles.sql` | 3 `ROLE` (gestor/barbeiro/cliente), menor privilégio, decisão explícita sobre RLS (opção b) |
 | 3 | `sql/07_triggers.sql`, `experiencias/concorrencia/trigger_sem_lock.sql` | trigger RN05 (quota de subscrição, com `FOR UPDATE`) + trigger opcional de coerência de `reviews` |
-| 4 | `sql/08_testes_fase3.sql` | 23 testes novos (RN05, coerência, RBAC); 55+23 = 78/78 a passar |
+| 4 | `sql/08_testes_fase3.sql` | 26 testes novos (RN05, coerência, RBAC); 55+26 = 81/81 a passar |
 | 5 | `experiencias/transacoes/` (T1–T4) | atomicidade (`BEGIN`/`ROLLBACK` vs autocommit), `SAVEPOINT` |
 | 6 | `experiencias/concorrencia/` (C1–C5) | slot (RN07), quota (RN05, liga à Tarefa 3), isolamento (`READ COMMITTED` vs `REPEATABLE READ`), update concorrente, deadlock |
 | 7 | `experiencias/desempenho/` | BD sintética (~113 mil `appointments`), índice `payments(paid_at) WHERE status='paid'` (~8,9× mais rápido em Q05), contraexemplo Q08 |
@@ -58,23 +58,24 @@ ativa, transações, concorrência, desempenho)
 
 ### Feedback do docente (v1.0 e v2.0)
 
-**A secção "8. Feedback do docente" do prompt usado para esta entrega estava
-vazia.** Em conformidade com a própria instrução desse prompt ("se estiver
-vazia, pedir aos estudantes que o colem em vez de o inventar"), **não foi
-inventado nenhum feedback aqui**. Pedro e Guilherme: colem aqui o feedback
-qualitativo recebido nas entregas v1.0 e v2.0 (ou nas defesas individuais),
-um parágrafo por entrega, e indiquem para cada ponto levantado pelo docente
-se e onde foi corrigido nesta v3.0 (por exemplo, ligando-o a uma linha da
-tabela acima ou a `docs/fase3/00-rastreabilidade.md`). Até lá, esta secção
-fica deliberadamente por preencher.
+> **A PREENCHER PELO GRUPO antes da entrega final:** colar aqui o feedback
+> qualitativo recebido em cada entrega (um parágrafo por entrega) e indicar,
+> para cada ponto levantado, se e onde foi tratado na v3.0. Não foi
+> registado aqui feedback que não tenha sido efetivamente recebido.
+
+| Entrega | Ponto levantado pelo docente | Tratado? | Onde |
+|---|---|---|---|
+| v1.0 | *(preencher)* | *(sim/não/parcial)* | *(ficheiro/secção)* |
+| v2.0 | *(preencher)* | *(sim/não/parcial)* | *(ficheiro/secção)* |
 
 ### Decisões de escala (para que a avaliação as encontre explicadas)
 
-- **Dados sintéticos da Tarefa 7**: o enunciado sugere ~1 000 000 de
-  `appointments`; gerou-se cerca de 1 ordem de grandeza a menos (~113 mil),
-  decisão combinada com os estudantes para a geração e a medição correrem em
-  segundos em máquinas normais, mantendo o mesmo objetivo pedagógico
-  (Seq Scan → Index Scan sobre uma tabela grande com filtro seletivo).
+- **Dados sintéticos da Tarefa 7**: o enunciado pede "um volume de dados
+  significativamente superior ao utilizado nos testes funcionais" (7.7), sem
+  fixar um número. Geraram-se ~113 mil `appointments` (contra dezenas no seed
+  funcional), o suficiente para o otimizador escolher `Seq Scan` numa tabela
+  grande quando não há índice para um filtro seletivo (Seq Scan → Index Scan),
+  com geração e medição a correrem em segundos em máquinas normais.
 - **Triggers não implementados**: dos 5 candidatos identificados na Fase 2
   (`docs/fase2/01-mapeamento-relacional.md` §4), só 2 foram implementados
   (RN05 obrigatório; coerência de `reviews`, opcional). Os outros 3
