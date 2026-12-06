@@ -1,0 +1,21 @@
+-- =====================================================================
+-- run_all.psql — corre tudo (01 -> 08) numa BD JÁ CRIADA, só com o psql.
+-- Funciona em Windows, Linux e macOS (não precisa de bash).
+--
+-- Uso (a partir da pasta BasedeDados/):
+--     createdb barbearia                     (ou: dropdb --if-exists barbearia && createdb barbearia)
+--     psql -d barbearia -f run_all.psql
+--
+-- Ou dentro do psql / SQL Shell, depois de \c barbearia e de \cd para esta pasta:
+--     \i run_all.psql
+-- =====================================================================
+\encoding UTF8
+\set ON_ERROR_STOP on
+\i sql/01_schema.sql
+\i sql/02_seed.sql
+\i sql/03_consultas.sql
+\i sql/05_vistas.sql
+\i sql/06_roles.sql
+\i sql/07_triggers.sql
+\i sql/04_testes_integridade.sql
+\i sql/08_testes_fase3.sql

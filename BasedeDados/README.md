@@ -15,6 +15,19 @@ integridade ativa, transações, concorrência e desempenho) — ver
 ./run_desempenho.sh           # BD separada barbearia_perf: dados sintéticos + EXPLAIN + índice (Tarefa 7)
 ```
 
+**Windows (sem bash):** o `run_all.sh` precisa de bash (Git Bash ou WSL). Só com o
+`psql` (PowerShell, CMD ou SQL Shell), a partir de `BasedeDados/`:
+
+```powershell
+dropdb --if-exists barbearia
+createdb barbearia
+psql -d barbearia -f run_all.psql        # corre 01 -> 08 e termina com 55/55 e 26/26
+```
+
+(`psql`, `createdb` e `dropdb` têm de estar no PATH — `C:\Program Files\PostgreSQL\16\bin` —
+e, se pedir password, defina `PGUSER`/`PGPASSWORD`.) Os testes de integridade
+(`04` e `08`) são portáveis: não usam `\o /dev/null`.
+
 Ou ficheiro a ficheiro (ordem obrigatória): `01_schema.sql` → `02_seed.sql` →
 `03_consultas.sql` → `05_vistas.sql` → `06_roles.sql` → `07_triggers.sql` →
 `04_testes_integridade.sql` → `08_testes_fase3.sql`. Vistas e roles têm de
