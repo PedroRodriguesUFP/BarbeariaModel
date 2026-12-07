@@ -31,7 +31,6 @@ class User extends Authenticatable implements MustVerifyEmail
         'phone',
         'bio',
         'password',
-        'role',
         'active',
         'google_id',
     ];
@@ -85,6 +84,19 @@ class User extends Authenticatable implements MustVerifyEmail
     public function hasRole(UserRole $role): bool
     {
         return $this->role === $role;
+    }
+
+    /**
+     * Única forma suportada de mudar o papel de um utilizador.
+     * 'role' foi retirado do $fillable de propósito: nunca deve ser
+     * possível alterá-lo por mass assignment (fill/update com dados
+     * do pedido). Quem chamar este método tem de validar a autorização
+     * antes (ver UserPolicy::updateRole / Admin\UserController::update).
+     */
+    public function changeRole(UserRole $role): void
+    {
+        $this->role = $role;
+        $this->save();
     }
 
     public function isActive(): bool

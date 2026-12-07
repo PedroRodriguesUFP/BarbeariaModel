@@ -11,13 +11,15 @@ class UserSeeder extends Seeder
 {
     public function run(): void
     {
+        // 'role' não está no $fillable de User: atribui-se com changeRole()
+        // depois de criar a conta, nunca por mass assignment.
         $admin = User::create([
             'name' => 'Admin User',
             'email' => 'admin@example.com',
             'phone' => '911111111',
             'password' => Hash::make('password'),
-            'role' => UserRole::Admin->value,
         ]);
+        $admin->changeRole(UserRole::Admin);
         $admin->markEmailAsVerified();
 
         $client = User::create([
@@ -25,8 +27,8 @@ class UserSeeder extends Seeder
             'email' => 'client@example.com',
             'phone' => '912345678',
             'password' => Hash::make('password'),
-            'role' => UserRole::Client->value,
         ]);
+        $client->changeRole(UserRole::Client);
         $client->markEmailAsVerified();
 
         $barber = User::create([
@@ -35,8 +37,8 @@ class UserSeeder extends Seeder
             'phone' => '923456789',
             'bio' => 'Professional barber with experience in classic and modern cuts.',
             'password' => Hash::make('password'),
-            'role' => UserRole::Barber->value,
         ]);
+        $barber->changeRole(UserRole::Barber);
         $barber->markEmailAsVerified();
     }
 }
