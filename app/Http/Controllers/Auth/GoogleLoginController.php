@@ -49,9 +49,10 @@ class GoogleLoginController extends Controller
                 'email' => $googleUser->getEmail(),
                 'google_id' => $googleUser->getId(),
                 'password' => null,
-                'role' => UserRole::Client->value,
                 'active' => true,
             ]);
+            // 'role' não está no $fillable: atribui-se à parte.
+            $user->changeRole(UserRole::Client);
         }
 
         // Não deixa contas desativadas entrar.

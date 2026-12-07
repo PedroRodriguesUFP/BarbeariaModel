@@ -19,6 +19,21 @@ class UserFactory extends Factory
     protected static ?string $password;
 
     /**
+     * 'role' foi retirado do $fillable de User (de propósito, para não poder
+     * ser alterado por mass assignment vindo de um pedido HTTP). A factory
+     * continua a precisar de o definir, por isso usamos forceFill() aqui
+     * em vez do fill() normal que o Factory base usaria.
+     */
+    public function newModel(array $attributes = [])
+    {
+        $modelClass = $this->modelName();
+        $model = new $modelClass;
+        $model->forceFill($attributes);
+
+        return $model;
+    }
+
+    /**
      * Define the model's default state.
      *
      * @return array<string, mixed>

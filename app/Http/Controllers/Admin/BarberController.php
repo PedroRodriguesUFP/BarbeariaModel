@@ -54,16 +54,17 @@ class BarberController extends Controller
             'default_hours' => ['nullable', 'boolean'],
         ]);
 
-        // 2. Criar o utilizador já com a permissão (role) de barbeiro
+        // 2. Criar o utilizador e, à parte, atribuir-lhe a permissão (role) de barbeiro
+        // ('role' não está no $fillable: nunca pode vir de mass assignment)
         $barber = User::create([
             'name'     => $data['name'],
             'email'    => $data['email'],
             'phone'    => $data['phone'] ?? null,
             'bio'      => $data['bio'] ?? null,
             'password' => $data['password'], // Assume-se que o model User faz o cast 'hashed'
-            'role'     => UserRole::Barber->value,
             'active'   => true,
         ]);
+        $barber->changeRole(UserRole::Barber);
 
         // 3. Associar os serviços que este barbeiro sabe fazer
         $barber->services()->sync($data['services'] ?? []);

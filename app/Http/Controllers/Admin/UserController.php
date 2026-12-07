@@ -66,10 +66,15 @@ class UserController extends Controller
             'role' => ['required', Rule::enum(UserRole::class)],
         ]);
 
+        $role = $data['role'];
+        unset($data['role']);
+
         // Por defeito, novas contas criadas pelo Admin entram logo ativas
         $data['active'] = true;
 
         $user = User::create($data);
+        // 'role' não está no $fillable: atribui-se à parte, depois de criar a conta.
+        $user->changeRole($role instanceof UserRole ? $role : UserRole::from($role));
         $user->markEmailAsVerified();
 
         return redirect()
@@ -91,12 +96,26 @@ class UserController extends Controller
             ]);
         }
 
+        // Confirmação explícita de autorização para mudar o papel (role),
+        // mesmo que a rota já esteja protegida pelo middleware 'role:admin'.
+        $this->authorize('updateRole', $user);
+
         $data = $request->validate([
             'role' => ['sometimes', Rule::enum(UserRole::class)],
             'active' => ['sometimes', 'boolean'],
         ]);
 
-        $user->update($data);
+        // 'role' não está no $fillable: muda-se com o método dedicado do modelo,
+        // nunca por mass assignment via update().
+        if (array_key_exists('role', $data)) {
+            $role = $data['role'];
+            $user->changeRole($role instanceof UserRole ? $role : UserRole::from($role));
+            unset($data['role']);
+        }
+
+        if ($data !== []) {
+            $user->update($data);
+        }
 
         return back()->with('success', 'Conta atualizada com sucesso.');
     }
