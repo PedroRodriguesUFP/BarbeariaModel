@@ -53,8 +53,46 @@ npm install && npm run build
 php artisan serve
 ```
 
+## Publicar
+
+```bash
+php artisan migrate --force
+php artisan config:cache
+php artisan route:cache
+php artisan view:cache
+``` 
+
 ### Testes automatizados da aplicação
 Correm na base `barbearia_test` (definida em `phpunit.xml`), nunca na base de desenvolvimento.
+```bash
+composer test
+```
+## Arrancar com Docker
+
+```bash
+cp .env.example .env      # DB_HOST=db, DB_USERNAME=postgres, DB_PASSWORD=pedrojose789
+php artisan key:generate --show   # colar a chave em APP_KEY no .env
+docker compose up -d --build
+docker compose exec db createdb -U postgres barbearia_test
+docker compose exec app php artisan migrate --seed
+```
+
+A aplicação fica em http://localhost:8080
+
+## Credenciais de demonstração
+
+| Perfil | Email | Palavra-passe |
+|---|---|---|
+| Administrador | admin@example.com | password |
+| Cliente | client@example.com | password |
+| Barbeiro | barber@example.com | password |
+
+## Aplicação publicada
+
+<URL público>
+
+## Testes
+
 ```bash
 composer test
 ```

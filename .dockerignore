@@ -15,3 +15,4 @@ storage/framework/views/*
 BasedeDados
 sql
 docs
+bootstrap/cache/*.php
