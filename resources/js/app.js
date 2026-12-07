@@ -13,3 +13,4 @@ window.Lenis = Lenis;
 window.Swiper = Swiper;
 window.SwiperModules = { Navigation, Pagination, Autoplay, Keyboard, EffectCoverflow };
 window.LucideIcons = { createIcons, icons };
+
