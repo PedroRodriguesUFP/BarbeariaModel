@@ -25,6 +25,13 @@ class User extends Authenticatable implements MustVerifyEmail
 {
     use HasFactory, Notifiable;
 
+    // Valor por omissão com o menor privilégio: 'role' é NOT NULL e não está no
+    // $fillable, por isso o INSERT de User::create() precisa deste default.
+    // O papel final é definido a seguir com changeRole().
+    protected $attributes = [
+        'role' => 'client',
+    ];
+
     protected $fillable = [
         'name',
         'email',

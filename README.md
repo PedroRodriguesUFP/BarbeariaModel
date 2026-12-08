@@ -70,7 +70,7 @@ composer test
 ## Arrancar com Docker
 
 ```bash
-cp .env.example .env      # DB_HOST=db, DB_USERNAME=postgres, DB_PASSWORD=pedrojose789
+cp .env.example .env      # DB_HOST=db, DB_USERNAME=postgres, DB_PASSWORD=<a tua palavra-passe local>
 php artisan key:generate --show   # colar a chave em APP_KEY no .env
 docker compose up -d --build
 docker compose exec db createdb -U postgres barbearia_test
