@@ -11,7 +11,7 @@ services:
     environment:
       POSTGRES_DB: barbearia
       POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: pedrojose789
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?defina DB_PASSWORD no .env}
     volumes: ['dados:/var/lib/postgresql/data']
     healthcheck:
       test: ['CMD-SHELL', 'pg_isready -U postgres -d barbearia']
