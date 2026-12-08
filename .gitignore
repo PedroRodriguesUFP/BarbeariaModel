@@ -31,3 +31,7 @@ Thumbs.db
 # (os resultados reais ficam consolidados em BasedeDados/docs/fase3/execucao_*.txt)
 BasedeDados/experiencias/desempenho/*.txt
 BasedeDados/experiencias/concorrencia/*/out*.txt
+
+# Binários e patches acidentais — nunca versionar
+*.phar
+*.patch

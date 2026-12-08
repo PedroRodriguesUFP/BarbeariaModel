@@ -49,8 +49,10 @@ class UserSeeder extends Seeder
                 ...$barberData,
                 'bio' => 'Barbeiro especializado em cuidado de barba e cabelo.',
                 'password' => Hash::make('password'),
-                'role' => UserRole::Barber->value,
             ]);
+            // 'role' não está no $fillable: tem de se atribuir com changeRole(),
+            // tal como os outros utilizadores acima (sem isto, fica 'client').
+            $additionalBarber->changeRole(UserRole::Barber);
             $additionalBarber->markEmailAsVerified();
         }
     }
