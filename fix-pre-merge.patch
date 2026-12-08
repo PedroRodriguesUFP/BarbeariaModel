@@ -1,0 +1,92 @@
+From f58d1e8fb3be99a28d9b48298e24c2550ae99a5a Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 8 Dec 2026 17:09:17 +0000
+Subject: [PATCH] fix: default de role, required no codigo de verificacao e
+ segredos fora do repo
+
+- User: $attributes role=client (coluna NOT NULL; create() ja nao recebe role)
+- verify-email: repor required (gralha 'require')
+- compose.yaml/phpunit.xml/README: remover palavra-passe em texto, usar DB_PASSWORD do .env
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01WR9HPdZzX7pMwsTE5mfoTF
+---
+ README.md                                   | 2 +-
+ app/Models/User.php                         | 7 +++++++
+ compose.yaml                                | 2 +-
+ phpunit.xml                                 | 1 -
+ resources/views/auth/verify-email.blade.php | 2 +-
+ 5 files changed, 10 insertions(+), 4 deletions(-)
+
+diff --git a/README.md b/README.md
+index 3aab590..d6f7fc0 100644
+--- a/README.md
++++ b/README.md
+@@ -70,7 +70,7 @@ ### Testes automatizados da aplicação
+ ## Arrancar com Docker
+ 
+ ```bash
+-cp .env.example .env      # DB_HOST=db, DB_USERNAME=postgres, DB_PASSWORD=pedrojose789
++cp .env.example .env      # DB_HOST=db, DB_USERNAME=postgres, DB_PASSWORD=<a tua palavra-passe local>
+ php artisan key:generate --show   # colar a chave em APP_KEY no .env
+ docker compose up -d --build
+ docker compose exec db createdb -U postgres barbearia_test
+diff --git a/app/Models/User.php b/app/Models/User.php
+index 323ba11..322e5a6 100644
+--- a/app/Models/User.php
++++ b/app/Models/User.php
+@@ -25,6 +25,13 @@ class User extends Authenticatable implements MustVerifyEmail
+ {
+     use HasFactory, Notifiable;
+ 
++    // Valor por omissão com o menor privilégio: 'role' é NOT NULL e não está no
++    // $fillable, por isso o INSERT de User::create() precisa deste default.
++    // O papel final é definido a seguir com changeRole().
++    protected $attributes = [
++        'role' => 'client',
++    ];
++
+     protected $fillable = [
+         'name',
+         'email',
+diff --git a/compose.yaml b/compose.yaml
+index 03bf87a..27e6c68 100644
+--- a/compose.yaml
++++ b/compose.yaml
+@@ -11,7 +11,7 @@ services:
+     environment:
+       POSTGRES_DB: barbearia
+       POSTGRES_USER: postgres
+-      POSTGRES_PASSWORD: pedrojose789
++      POSTGRES_PASSWORD: ${DB_PASSWORD:?defina DB_PASSWORD no .env}
+     volumes: ['dados:/var/lib/postgresql/data']
+     healthcheck:
+       test: ['CMD-SHELL', 'pg_isready -U postgres -d barbearia']
+diff --git a/phpunit.xml b/phpunit.xml
+index 3657848..9dc6ce5 100644
+--- a/phpunit.xml
++++ b/phpunit.xml
+@@ -28,7 +28,6 @@
+         <env name="DB_PORT" value="5432" force="true"/>
+         <env name="DB_DATABASE" value="barbearia_test" force="true"/>
+         <env name="DB_USERNAME" value="postgres" force="true"/>
+-        <env name="DB_PASSWORD" value="pedrojose789" force="true"/>
+         <env name="DB_URL" value="" force="true"/>
+         <env name="MAIL_MAILER" value="array"/>
+         <env name="QUEUE_CONNECTION" value="sync"/>
+diff --git a/resources/views/auth/verify-email.blade.php b/resources/views/auth/verify-email.blade.php
+index 7c5547f..83667df 100644
+--- a/resources/views/auth/verify-email.blade.php
++++ b/resources/views/auth/verify-email.blade.php
+@@ -47,7 +47,7 @@
+                         maxlength="6"
+                         placeholder="Ex: 482910"
+                         value="{{ old('code') }}"
+-                        require
++                        required
+                         style="font-size: 1.5rem; letter-spacing: 0.25rem; text-align: center; font-weight: 700;"
+                     >
+                 </div>
+-- 
+2.43.0
+
