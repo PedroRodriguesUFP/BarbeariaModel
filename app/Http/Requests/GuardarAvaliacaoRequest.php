@@ -33,16 +33,16 @@ class GuardarAvaliacaoRequest extends FormRequest
     {
         if ($this->isMethod('POST')) {
             return [
-                'appointment_id'  => ['required', 'integer'],
-                'barber_rating'   => ['required', 'integer', 'min:1', 'max:5'],
-                'barber_comment'  => ['nullable', 'string', 'max:1000'],
-                'service_rating'  => ['required', 'integer', 'min:1', 'max:5'],
+                'appointment_id' => ['required', 'integer', 'exists:appointments,id'],
+                'barber_rating' => ['required', 'integer', 'min:1', 'max:5'],
+                'barber_comment' => ['nullable', 'string', 'max:1000'],
+                'service_rating' => ['required', 'integer', 'min:1', 'max:5'],
                 'service_comment' => ['nullable', 'string', 'max:1000'],
             ];
         }
 
         return [
-            'rating'  => ['required', 'integer', 'min:1', 'max:5'],
+            'rating' => ['required', 'integer', 'min:1', 'max:5'],
             'comment' => ['nullable', 'string', 'max:1000'],
         ];
     }
@@ -50,10 +50,27 @@ class GuardarAvaliacaoRequest extends FormRequest
     public function messages(): array
     {
         return [
+            'appointment_id.integer' => 'A marcação selecionada não é válida.',
+            'appointment_id.exists' => 'A marcação selecionada não existe.',
+            'barber_rating.integer' => 'A nota do barbeiro tem de ser um número inteiro.',
+            'barber_rating.min' => 'A nota do barbeiro tem de ser pelo menos 1.',
+            'barber_rating.max' => 'A nota do barbeiro não pode ultrapassar 5.',
+            'barber_comment.string' => 'O comentário ao barbeiro tem de ser texto.',
+            'barber_comment.max' => 'O comentário ao barbeiro não pode exceder 1000 caracteres.',
+            'service_rating.integer' => 'A nota do serviço tem de ser um número inteiro.',
+            'service_rating.min' => 'A nota do serviço tem de ser pelo menos 1.',
+            'service_rating.max' => 'A nota do serviço não pode ultrapassar 5.',
+            'service_comment.string' => 'O comentário ao serviço tem de ser texto.',
+            'service_comment.max' => 'O comentário ao serviço não pode exceder 1000 caracteres.',
+            'rating.integer' => 'A nota tem de ser um número inteiro.',
+            'rating.min' => 'A nota tem de ser pelo menos 1.',
+            'rating.max' => 'A nota não pode ultrapassar 5.',
+            'comment.string' => 'O comentário tem de ser texto.',
+            'comment.max' => 'O comentário não pode exceder 1000 caracteres.',
             'appointment_id.required' => 'Escolha a marcação que quer avaliar.',
-            'barber_rating.required'  => 'Dê uma nota de 1 a 5 ao barbeiro.',
+            'barber_rating.required' => 'Dê uma nota de 1 a 5 ao barbeiro.',
             'service_rating.required' => 'Dê uma nota de 1 a 5 ao serviço.',
-            'rating.required'         => 'Dê uma nota de 1 a 5.',
+            'rating.required' => 'Dê uma nota de 1 a 5.',
         ];
     }
 }
