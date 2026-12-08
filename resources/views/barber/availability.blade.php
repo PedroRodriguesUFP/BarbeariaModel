@@ -112,6 +112,17 @@
                 @csrf
                 @method('PUT')
 
+                @if($errors->any())
+                    <div class="errors" role="alert">
+                        <strong>Corrige os erros do horário semanal:</strong>
+                        <ul>
+                            @foreach($errors->all() as $error)
+                                <li>{{ $error }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
+
                 <div class="day-list">
                     @foreach($daysOfWeek as $dayNum => $dayLabel)
                         @php

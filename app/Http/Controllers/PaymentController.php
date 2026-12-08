@@ -2,17 +2,16 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
 use App\Http\Requests\GuardarPagamentoRequest;
 use App\Models\Appointment;
 use App\Models\Payment;
 use App\Services\StripeGateway;
-use Stripe\Exception\ApiConnectionException;
 use App\Services\StripePaymentRecorder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
+use Stripe\Exception\ApiConnectionException;
 
 /**
  * Pagamentos das marcações.
@@ -125,11 +124,11 @@ class PaymentController extends Controller
 
         Payment::create([
             'appointment_id' => $appointment->id,
-            'payer_id'       => auth()->id(),
-            'amount'         => $amount,
-            'method'         => $data['method'],
-            'status'         => $status,
-            'paid_at'        => $paidAt,
+            'payer_id' => auth()->id(),
+            'amount' => $amount,
+            'method' => $data['method'],
+            'status' => $status,
+            'paid_at' => $paidAt,
         ]);
 
         return redirect()
@@ -165,10 +164,10 @@ class PaymentController extends Controller
 
         $payment->update([
             'appointment_id' => $appointment->id,
-            'amount'         => $data['amount'],
-            'method'         => $data['method'],
-            'status'         => $data['status'],
-            'paid_at'        => $data['paid_at'] ?? null,
+            'amount' => $data['amount'],
+            'method' => $data['method'],
+            'status' => $data['status'],
+            'paid_at' => $data['paid_at'] ?? null,
         ]);
 
         return redirect()
@@ -218,19 +217,19 @@ class PaymentController extends Controller
                 $appointment,
                 // A Stripe troca {CHECKOUT_SESSION_ID} pelo id real ao redirecionar.
                 route('payments.success', ['appointment' => $appointment->id])
-                    . '&session_id={CHECKOUT_SESSION_ID}',
+                    .'&session_id={CHECKOUT_SESSION_ID}',
                 route('payments.cancel', ['appointment' => $appointment->id])
             );
 
             return redirect()->away($session->url);
         } catch (ApiConnectionException $e) {
             // Timeout ou falha de rede, mesmo depois das tentativas automáticas.
-            Log::warning('Stripe sem resposta (checkout): ' . $e->getMessage());
+            Log::warning('Stripe sem resposta (checkout): '.$e->getMessage());
 
             return back()->with('error', 'O serviço de pagamento demorou demasiado a responder. Tenta novamente daqui a pouco.');
         } catch (\Exception $e) {
             // O detalhe técnico vai para o log; o cliente vê só uma mensagem simples.
-            Log::error('Erro Stripe: ' . $e->getMessage());
+            Log::error('Erro Stripe: '.$e->getMessage());
 
             return back()->with('error', 'Serviço de pagamento indisponível.');
         }
@@ -248,13 +247,23 @@ class PaymentController extends Controller
         StripeGateway $stripe,
         StripePaymentRecorder $recorder
     ) {
-        $appointment = Appointment::findOrFail($request->query('appointment'));
+        $data = $request->validate([
+            'appointment' => ['required', 'integer', 'exists:appointments,id'],
+            'session_id' => ['nullable', 'string', 'max:255'],
+        ], [
+            'appointment.required' => 'A marcação do pagamento não foi indicada.',
+            'appointment.integer' => 'A marcação do pagamento não é válida.',
+            'appointment.exists' => 'A marcação do pagamento não existe.',
+            'session_id.string' => 'A referência da sessão de pagamento não é válida.',
+            'session_id.max' => 'A referência da sessão de pagamento é demasiado longa.',
+        ]);
+        $appointment = Appointment::findOrFail($data['appointment']);
 
         if ((int) $appointment->customer_id !== (int) auth()->id()) {
             abort(403);
         }
 
-        $sessionId = $request->query('session_id');
+        $sessionId = $data['session_id'] ?? null;
 
         if (! $sessionId) {
             return $this->paymentNotConfirmed();
@@ -263,11 +272,11 @@ class PaymentController extends Controller
         try {
             $session = $stripe->retrieveSession($sessionId);
         } catch (ApiConnectionException $e) {
-            Log::warning('Stripe sem resposta (confirmação): ' . $e->getMessage());
+            Log::warning('Stripe sem resposta (confirmação): '.$e->getMessage());
 
             return $this->paymentNotConfirmed();
         } catch (\Exception $e) {
-            Log::error('Erro Stripe ao confirmar pagamento: ' . $e->getMessage());
+            Log::error('Erro Stripe ao confirmar pagamento: '.$e->getMessage());
 
             return $this->paymentNotConfirmed();
         }
