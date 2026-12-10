@@ -234,3 +234,24 @@ LEFT JOIN horas_horario  hh ON hh.barbeiro_id = b.id
 LEFT JOIN horas_marcadas hm ON hm.barbeiro_id = b.id
 WHERE b.role = 'barber'
 ORDER BY taxa_ocupacao_pct DESC NULLS LAST, b.name;
+
+-- ---------------------------------------------------------------------
+-- Q11 (RN-S02/RN-S03, nova nas subscrições) — Utilização mensal por
+-- subscritor, com destaque para os meses em que ainda há quota por usar
+-- (restantes > 0). Mesma lógica de v_subscription_usage (05_vistas.sql),
+-- repetida aqui porque este ficheiro corre antes das vistas em run_all.sh.
+-- ---------------------------------------------------------------------
+SELECT c.name                             AS cliente,
+       p.name                             AS plano,
+       to_char(date_trunc('month', a.date), 'YYYY-MM') AS mes,
+       p.cuts_per_month                   AS quota,
+       count(a.id)                        AS usadas,
+       p.cuts_per_month - count(a.id)     AS restantes,
+       (p.cuts_per_month - count(a.id)) > 0 AS tem_quota_por_usar
+FROM subscriptions s
+JOIN users c               ON c.id = s.user_id
+JOIN subscription_plans p  ON p.id = s.subscription_plan_id
+JOIN appointments a        ON a.subscription_id = s.id
+                           AND a.status <> 'cancelled'
+GROUP BY c.name, p.name, date_trunc('month', a.date), p.cuts_per_month
+ORDER BY mes DESC, restantes DESC, cliente;
