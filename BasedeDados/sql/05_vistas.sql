@@ -84,6 +84,34 @@ COMMENT ON VIEW v_saldo_cortes IS
   'Necessidade de acesso do Cliente (ver o seu saldo) e do Gestor (auditar quotas); baseada em Q04/NI04.';
 
 -- ---------------------------------------------------------------------
+-- v_subscription_usage — histórico mensal de utilização por subscrição
+-- (RN-S02, RN-S03: quota por mês, não acumula). Diferente de
+-- v_saldo_cortes (que só mostra o mês corrente): esta mostra TODOS os
+-- meses em que houve pelo menos uma marcação da subscrição, para apoiar
+-- Q11 e a página "subscriptions/show" do Laravel (histórico mensal).
+-- Um cliente só vê as suas próprias linhas (mesmo padrão de 06_roles.sql:
+-- RLS/GRANT restringe por user_id = current_user_id(), ver secção 4.4b).
+-- ---------------------------------------------------------------------
+CREATE OR REPLACE VIEW v_subscription_usage AS
+SELECT s.id                               AS subscription_id,
+       s.user_id                          AS cliente_id,
+       c.name                             AS cliente,
+       p.name                             AS plano,
+       date_trunc('month', a.date)::date  AS mes,
+       p.cuts_per_month                   AS quota,
+       count(a.id)                        AS usadas,
+       p.cuts_per_month - count(a.id)     AS restantes
+FROM subscriptions s
+JOIN users c               ON c.id = s.user_id
+JOIN subscription_plans p  ON p.id = s.subscription_plan_id
+JOIN appointments a        ON a.subscription_id = s.id
+                           AND a.status <> 'cancelled'
+GROUP BY s.id, s.user_id, c.name, p.name, date_trunc('month', a.date), p.cuts_per_month;
+
+COMMENT ON VIEW v_subscription_usage IS
+  'RN-S02/RN-S03: utilizacao mensal por subscricao (todos os meses com marcacoes); base de Q11.';
+
+-- ---------------------------------------------------------------------
 -- v_receitas_mensais — baseada em Q05 (NI05): "relatórios... receitas
 -- financeiras" (Gestor) e auditoria (Auditor, se existir esse papel).
 -- Ao contrário de Q05, que fixa um mês, esta vista agrega TODOS os
