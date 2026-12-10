@@ -64,6 +64,27 @@ class User extends Authenticatable implements MustVerifyEmail
         ];
     }
 
+    // ------------------------------------------------------------------
+    // Subscrições
+    // ------------------------------------------------------------------
+
+    public function subscriptions(): HasMany
+    {
+        return $this->hasMany(Subscription::class);
+    }
+
+    // Subscrição ativa (no máximo uma "viva" por cliente: RN-S07).
+    public function activeSubscription(): ?Subscription
+    {
+        return $this->subscriptions()->active()->latest('start_date')->first();
+    }
+
+    // Subscrição viva (pending_payment, active ou suspended), se existir.
+    public function liveSubscription(): ?Subscription
+    {
+        return $this->subscriptions()->live()->latest('start_date')->first();
+    }
+
     public function hasGoogleCalendarConnection(): bool
     {
         return filled($this->google_calendar_refresh_token);
