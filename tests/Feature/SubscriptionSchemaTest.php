@@ -9,6 +9,14 @@ use App\Models\SubscriptionPlan;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\QueryException;
+use Illuminate\Support\Facades\DB;
+
+// Depois de um erro SQL o Postgres aborta a transaçao do teste (RefreshDatabase).
+// Correr a operaçao esperada como falha dentro de um savepoint evita isso.
+function aBDRecusa(Closure $operacao): void
+{
+    expect(fn () => DB::transaction($operacao))->toThrow(QueryException::class);
+}
 
 // F2 — esquema, models, factories e seeder das subscrições.
 
@@ -47,8 +55,7 @@ test('RN-S07: so uma subscricao viva por cliente', function () {
     $client = User::factory()->client()->create();
     Subscription::factory()->create(['user_id' => $client->id]);
 
-    expect(fn () => Subscription::factory()->pendente()->create(['user_id' => $client->id]))
-        ->toThrow(QueryException::class);
+    aBDRecusa(fn () => Subscription::factory()->pendente()->create(['user_id' => $client->id]));
 
     // Uma subscricao expirada nao conta como viva.
     Subscription::factory()->expirada()->create(['user_id' => $client->id]);
@@ -58,8 +65,15 @@ test('RN-S07: so uma subscricao viva por cliente', function () {
 });
 
 test('RN-S01: billing_period invalido e recusado pela BD', function () {
-    expect(fn () => SubscriptionPlan::factory()->create(['billing_period' => 'weekly']))
-        ->toThrow(QueryException::class);
+    // Insert direto: o cast do enum recusaria 'weekly' antes de chegar à BD.
+    aBDRecusa(fn () => DB::table('subscription_plans')->insert([
+        'name'           => 'Plano invalido',
+        'monthly_price'  => 10,
+        'cuts_per_month' => 2,
+        'billing_period' => 'weekly',
+        'created_at'     => now(),
+        'updated_at'     => now(),
+    ]));
 });
 
 test('RN-S08: pagamento tem exatamente uma origem', function () {
@@ -77,12 +91,12 @@ test('RN-S08: pagamento tem exatamente uma origem', function () {
         ->and($pagamento->appointment_id)->toBeNull();
 
     // Sem origem nenhuma -> CHECK ck_payments_single_origin.
-    expect(fn () => Payment::create([
+    aBDRecusa(fn () => Payment::create([
         'payer_id' => $sub->user_id,
         'amount'   => 25,
         'method'   => 'card',
         'status'   => 'pending',
-    ]))->toThrow(QueryException::class);
+    ]));
 });
 
 test('trigger RN05: a 3.a marcacao do mes e recusada (BQ001) e cancelar liberta quota', function () {
@@ -100,7 +114,7 @@ test('trigger RN05: a 3.a marcacao do mes e recusada (BQ001) e cancelar liberta 
     $marcar('11:00');
 
     try {
-        $marcar('12:00');
+        DB::transaction(fn () => $marcar('12:00'));
         $this->fail('A 3.a marcacao devia ser recusada.');
     } catch (QueryException $e) {
         expect($e->getMessage())->toContain('BQ001');
@@ -115,12 +129,12 @@ test('trigger RN05: subscricao nao ativa recusa marcacoes (BQ002)', function () 
     $sub = Subscription::factory()->suspensa()->create();
 
     try {
-        Appointment::factory()->create([
+        DB::transaction(fn () => Appointment::factory()->create([
             'customer_id'     => $sub->user_id,
             'subscription_id' => $sub->id,
             'date'            => today()->toDateString(),
             'time'            => '10:00',
-        ]);
+        ]));
         $this->fail('Subscricao suspensa devia recusar.');
     } catch (QueryException $e) {
         expect($e->getMessage())->toContain('BQ002');
