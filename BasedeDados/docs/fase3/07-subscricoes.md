@@ -86,3 +86,18 @@ Só `pending_payment`, `active` e `suspended` contam para RN-S07 ("viva") —
   admin, cron, testes Pest): por fazer. Sem acesso a `packagist.org` no
   ambiente onde este trabalho foi feito, pelo que o código Laravel tem de
   ser revisto com `composer test` localmente antes do merge.
+
+## Estado da implementação na aplicação Laravel
+
+| Fase | Conteúdo | Estado |
+|---|---|---|
+| F1 | SQL de referência (`BasedeDados/sql`) | concluída (104/104 testes) |
+| F2 | Migrations, enums, models, factories e seeder | concluída (`2026_12_10_1000NN_*`) |
+| F3 a F9 | Serviço de marcação, Stripe, UI, admin, comandos | por fazer |
+
+Notas da F2:
+
+- As migrations seguem os nomes do SQL de referência (`monthly_price`, `cuts_per_month`, `subscription_plan_id`, `start_date`, `end_date`), não os do rascunho do plano (`price`, `appointments_per_month`, `starts_on`, `ends_on`).
+- O trigger RN05 é carregado de `BasedeDados/sql/07_triggers.sql` (só o bloco "TRIGGER 1"), para existir uma única definição. O trigger de `reviews` não é instalado: o Laravel ainda usa `reviewable` (morph).
+- `payments.payer_id` mantém-se (preenchido com o cliente na compra da subscrição); é dívida técnica já registada em `fase2/04-alteracoes-laravel.md`.
+- `Appointment.subscription_id` e `booked_in_bulk` não estão no `$fillable`: só o serviço da F3 os define.
