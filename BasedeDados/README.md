@@ -41,12 +41,13 @@ cada uma) e `experiencias/desempenho/` (via `run_desempenho.sh`).
 
 ## Conteúdo
 
-- `sql/` — `01_schema.sql` (esquema, incl. o índice de desempenho da Tarefa 7),
-  `02_seed.sql` (dados de teste), `03_consultas.sql` (Q01–Q10),
-  `05_vistas.sql` (4 vistas), `06_roles.sql` (3 ROLE), `07_triggers.sql`
-  (trigger RN05 + trigger opcional de coerência), `04_testes_integridade.sql`
-  (55 testes, Fase 2) e `08_testes_fase3.sql` (26 testes, Fase 3) — **81/81 a
-  passar**.
+- `sql/` — `01_schema.sql` (esquema, incl. o índice de desempenho da Tarefa 7
+  e as colunas das subscrições v3.1), `02_seed.sql` (dados de teste),
+  `03_consultas.sql` (Q01–Q11), `05_vistas.sql` (5 vistas), `06_roles.sql`
+  (3 ROLE), `07_triggers.sql` (trigger RN05, estendido com janela/bloco das
+  subscrições, + trigger opcional de coerência), `04_testes_integridade.sql`
+  (55 testes, Fase 2), `08_testes_fase3.sql` (26 testes, Fase 3) e
+  `09_testes_subscricoes.sql` (23 testes, v3.1) — **104/104 a passar**.
 - `docs/fase1.md` — glossário, requisitos, regras de negócio, atores e
   necessidades (NI01–NI10) e modelo conceptual.
 - `docs/fase2/` — correções à Fase 1, mapeamento relacional, normalização,
