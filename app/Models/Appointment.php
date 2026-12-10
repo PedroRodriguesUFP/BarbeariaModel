@@ -40,6 +40,7 @@ class Appointment extends Model
     {
         return [
             'date' => 'date', // converte para um objeto data laravel
+            'booked_in_bulk' => 'boolean',
             'status' => Status::class, // converte para o enum Status
         ];
     }
@@ -63,6 +64,14 @@ class Appointment extends Model
     }
 
     // Serviço marcado.
+    // Subscrição que cobre a marcação (null = marcação avulsa).
+    // subscription_id e booked_in_bulk não estão no $fillable: só o
+    // SubscriptionBookingService (F3) os define.
+    public function subscription(): BelongsTo
+    {
+        return $this->belongsTo(Subscription::class);
+    }
+
     public function service(): BelongsTo
     {
         return $this->belongsTo(
