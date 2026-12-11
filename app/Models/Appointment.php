@@ -66,7 +66,6 @@ class Appointment extends Model
     );
     }
 
-    // Serviço marcado.
     // Subscrição que cobre a marcação (null = marcação avulsa).
     // subscription_id e booked_in_bulk não estão no $fillable: só o
     // SubscriptionBookingService (F3) os define.
@@ -75,6 +74,7 @@ class Appointment extends Model
         return $this->belongsTo(Subscription::class);
     }
 
+    // Serviço marcado.
     public function service(): BelongsTo
     {
         return $this->belongsTo(
@@ -281,10 +281,18 @@ class Appointment extends Model
     public function canBePaidBy(User $user): bool
     {
         return $this->customer_id !== null
+            && ! $this->isCoveredBySubscription()
             && (int) $this->customer_id === (int) $user->id
             && ! $this->isCancelled()
             && ! $this->isPaid();
     }
+
+    // Coberta por subscrição: não gera pagamento (RN-S09).
+    public function isCoveredBySubscription(): bool
+    {
+        return $this->subscription_id !== null;
+    }
+
     // verifica se o cliente é um walk-in (sem conta)
 
     // ------------------------------------------------------------------
