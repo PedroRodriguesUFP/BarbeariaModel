@@ -263,6 +263,32 @@ CALL pg_temp.t_role('RBAC-barbeiro-sub', 'S20b: barbeiro nao le o catalogo de pl
   $q$SELECT 1 FROM subscription_plans LIMIT 1$q$,
   '42501');
 
+-- ===================== CONFIRMAR/CONCLUIR DEPOIS DE SUSPENDER =====================
+
+CALL pg_temp.t('RN05', 'S21a: confirmar marcacao coberta depois de a subscricao ser suspensa (aceite)',
+  $q$DO $do$
+     BEGIN
+       INSERT INTO appointments (id, customer_id, barber_id, service_id, subscription_id, date, time, status)
+       VALUES (931, 901, 2, 1, 901, (date_trunc('month', CURRENT_DATE))::date + 4, '09:00', 'pending');
+       UPDATE subscriptions SET status = 'suspended' WHERE id = 901;
+       UPDATE appointments SET status = 'confirmed' WHERE id = 931;
+       UPDATE appointments SET status = 'completed' WHERE id = 931;
+     END
+     $do$$q$,
+  'aceite');
+
+CALL pg_temp.t('RN05', 'S21b: reabrir marcacao cancelada com subscricao suspensa (recusado)',
+  $q$DO $do$
+     BEGIN
+       INSERT INTO appointments (id, customer_id, barber_id, service_id, subscription_id, date, time, status)
+       VALUES (932, 901, 2, 1, 901, (date_trunc('month', CURRENT_DATE))::date + 4, '09:00', 'pending');
+       UPDATE appointments SET status = 'cancelled' WHERE id = 932;
+       UPDATE subscriptions SET status = 'suspended' WHERE id = 901;
+       UPDATE appointments SET status = 'pending' WHERE id = 932;
+     END
+     $do$$q$,
+  'BQ002');
+
 \set QUIET off
 
 SELECT n, regra, teste, esperado, observado, CASE WHEN ok THEN 'PASSOU' ELSE 'FALHOU' END AS resultado
