@@ -66,6 +66,17 @@ DECLARE
     v_booking_window integer;
     v_allows_bulk    boolean;
 BEGIN
+    -- Confirmar/concluir (mudança só de estado, sem sair de "cancelled" e
+    -- sem mexer em data nem subscrição) não altera a quota: deixa passar,
+    -- mesmo que entretanto a subscrição tenha expirado ou sido suspensa.
+    IF TG_OP = 'UPDATE'
+       AND OLD.status <> 'cancelled'
+       AND NEW.subscription_id IS NOT DISTINCT FROM OLD.subscription_id
+       AND NEW.date IS NOT DISTINCT FROM OLD.date
+    THEN
+        RETURN NEW;
+    END IF;
+
     -- Serializa as marcações desta subscrição (ver nota acima e C2).
     PERFORM 1 FROM subscriptions WHERE id = NEW.subscription_id FOR UPDATE;
 
