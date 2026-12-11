@@ -78,6 +78,20 @@
                 </div>
                 <div class="value">{{ $kpis['cancelRate'] }}%</div>
             </div>
+            <a class="kpi" href="{{ route('admin.subscriptions.index') }}" data-stagger-item>
+                <div class="kpi-head">
+                    <div class="label">Subscrições ativas</div>
+                    <span class="kpi-icon" aria-hidden="true"><i data-lucide="badge-check" class="icon icon--sm"></i></span>
+                </div>
+                <div class="value">{{ $kpis['subscriptionsActive'] }}</div>
+            </a>
+            <div class="kpi" data-stagger-item>
+                <div class="kpi-head">
+                    <div class="label">Receita de subscrições (mês)</div>
+                    <span class="kpi-icon" aria-hidden="true"><i data-lucide="repeat" class="icon icon--sm"></i></span>
+                </div>
+                <div class="value">{{ number_format($kpis['subscriptionRevenueMonth'], 2, ',', ' ') }} €</div>
+            </div>
         </div>
 
         <div class="charts" data-reveal>
