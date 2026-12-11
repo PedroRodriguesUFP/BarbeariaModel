@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Appointment;
+use App\Models\Subscription;
 use Stripe\Checkout\Session;
 use Stripe\Event;
 use Stripe\HttpClient\CurlClient;
@@ -43,6 +44,45 @@ class StripeGateway
                     ],
                     // A Stripe quer o valor em cêntimos.
                     'unit_amount'  => (int) round($service->price * 100),
+                ],
+                'quantity' => 1,
+            ]],
+
+            'success_url' => $successUrl,
+            'cancel_url'  => $cancelUrl,
+        ]);
+    }
+
+    /**
+     * Sessão de pagamento da compra de uma subscrição (F4, D5).
+     * Pagamento único (mode=payment) com o preço do plano; a subscrição é
+     * identificada por metadata.subscription_id.
+     * A sessão expira em 23 h, antes de o comando subscriptions:expire
+     * limpar as subscrições pending_payment com mais de 24 h.
+     */
+    public function createSubscriptionCheckout(
+        Subscription $subscription,
+        string $successUrl,
+        string $cancelUrl
+    ): Session {
+        $this->configureApiKey();
+
+        $plan = $subscription->plan;
+
+        return Session::create([
+            'client_reference_id' => 'subscription-' . $subscription->id,
+            'mode'                => 'payment',
+            'customer_email'      => $subscription->user?->email,
+            'metadata'            => ['subscription_id' => (string) $subscription->id],
+            'expires_at'          => now()->addHours(23)->getTimestamp(),
+
+            'line_items' => [[
+                'price_data' => [
+                    'currency'     => 'eur',
+                    'product_data' => [
+                        'name' => 'Subscrição ' . $plan->name . ' (' . $plan->billing_period->label() . ')',
+                    ],
+                    'unit_amount'  => (int) round((float) $plan->monthly_price * 100),
                 ],
                 'quantity' => 1,
             ]],
