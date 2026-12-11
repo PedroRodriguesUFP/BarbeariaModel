@@ -78,22 +78,29 @@ Só `pending_payment`, `active` e `suspended` contam para RN-S07 ("viva") —
 
 - `01_schema.sql`, `07_triggers.sql`, `05_vistas.sql`, `03_consultas.sql`
   (Q11), `06_roles.sql`, `02_seed.sql`: concluído e testado.
-- `09_testes_subscricoes.sql` (20 casos do plano, 23 `CALL`): **104/104** a
+- `09_testes_subscricoes.sql` (20 casos do plano + S21a-b, 25 `CALL`): **106/106** a
   passar (`run_all.sh` e `run_all.psql`).
 - `experiencias/concorrencia/C6/`: concluída — ver
   `docs/fase3/05-concorrencia.md` §C6 e `docs/fase3/execucao_concorrencia.txt`.
-- F2–F9 (Laravel: migrations, models, serviço de domínio, Stripe, views,
-  admin, cron, testes Pest): por fazer. Sem acesso a `packagist.org` no
-  ambiente onde este trabalho foi feito, pelo que o código Laravel tem de
-  ser revisto com `composer test` localmente antes do merge.
+- F2–F9 (Laravel): concluídas — ver a secção seguinte.
 
 ## Estado da implementação na aplicação Laravel
 
 | Fase | Conteúdo | Estado |
 |---|---|---|
-| F1 | SQL de referência (`BasedeDados/sql`) | concluída (104/104 testes) |
+| F1 | SQL de referência (`BasedeDados/sql`) | concluída (106/106 testes) |
 | F2 | Migrations, enums, models, factories e seeder | concluída (`2026_12_10_1000NN_*`) |
-| F3 a F9 | Serviço de marcação, Stripe, UI, admin, comandos | por fazer |
+| F3 | `App\Services\SubscriptionBookingService` (quota, janela, bloco, tradução de erros BQ00x) | concluída |
+| F4 | Compra via Stripe Checkout (`mode=payment`), webhook `completed`/`expired`, ativação idempotente | concluída |
+| F5 | `use_subscription` nas marcações (web e API), marcação em bloco, `SubscriptionPolicy` | concluída |
+| F6 | Páginas: planos, a minha subscrição (saldo por mês), toggle na nova marcação, marcação em bloco | concluída |
+| F7 | Admin: CRUD de planos, subscritores (filtro, suspender/reativar), KPIs no painel | concluída |
+| F8 | `subscriptions:expire` e `subscriptions:notify-window`, agendados em `routes/console.php` | concluída |
+| F9 | Documentação (este ficheiro, `README.md`, rastreabilidade) | concluída; Stripe Subscriptions (renovação automática) fica para depois |
+
+Testes Pest: `SubscriptionSchemaTest`, `SubscriptionBookingServiceTest`,
+`SubscriptionPurchaseTest`, `SubscriptionBookingTest`,
+`AdminSubscriptionTest`, `SubscriptionCommandsTest` (58 testes).
 
 Notas da F2:
 
@@ -101,3 +108,12 @@ Notas da F2:
 - O trigger RN05 é carregado de `BasedeDados/sql/07_triggers.sql` (só o bloco "TRIGGER 1"), para existir uma única definição. O trigger de `reviews` não é instalado: o Laravel ainda usa `reviewable` (morph).
 - `payments.payer_id` mantém-se (preenchido com o cliente na compra da subscrição); é dívida técnica já registada em `fase2/04-alteracoes-laravel.md`.
 - `Appointment.subscription_id` e `booked_in_bulk` não estão no `$fillable`: só o serviço da F3 os define.
+
+Notas da F3–F8:
+
+- **Uma só regra de negócio**: só o `SubscriptionBookingService` decide quota, janela, bloco e período; os controllers chamam-no. O trigger RN05 continua a ser a última barreira; os erros `BQ001/2/3/6/7`, `23505` e `23503` são traduzidos para mensagens em português (nunca HTTP 500), inclusive ao editar uma marcação coberta.
+- **Correção ao trigger (F5)**: confirmar/concluir uma marcação coberta (mudança só de estado, fora de `cancelled`) já não volta a validar a subscrição. Antes, o barbeiro recebia `BQ002` ao confirmar uma marcação de uma subscrição entretanto suspensa ou expirada. Testes S21a-b (SQL) e Pest; a migration `2026_12_10_100005` reinstala a função.
+- **Compra (D5)**: `store` cria a subscrição em `pending_payment` (ou retoma a pendente, se existir) e abre a Stripe; o pagamento (webhook ou regresso) grava o `Payment` com `subscription_id` e passa a `active` numa só transação, com o período a contar do dia do pagamento. A sessão expira em 23 h; `checkout.session.expired` e o comando diário apagam pendentes sem pagamento.
+- **Marcações cobertas** não mostram "Pagar" nem aceitam checkout (RN-S09).
+- **Consequência da D3** (mês de calendário): uma subscrição mensal iniciada a meio do mês toca dois meses de calendário e por isso dá quota nos dois (até 4 marcações). É o comportamento do trigger da F1; se não for o pretendido, a regra tem de mudar no SQL e no serviço.
+- **Fuso horário**: `config/app.php` está em UTC e o trigger usa `CURRENT_DATE` do PostgreSQL. Entre as 00:00 e a 01:00 de Lisboa no verão, "hoje" pode diferir um dia entre a app e o barbeiro. Não foi alterado aqui.

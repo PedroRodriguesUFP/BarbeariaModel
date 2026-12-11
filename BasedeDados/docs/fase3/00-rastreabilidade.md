@@ -83,10 +83,11 @@ erros `BQ00x`. Resumo da rastreabilidade:
 | **D1** janela de marcação | `fn_subscription_window_open()` + trigger (`BQ006`) | S08, S09 |
 | **D2** marcação em bloco | `appointments.booked_in_bulk` + trigger (`BQ007`) | S10, S11, S12 |
 | RBAC subscrições | `06_roles.sql` (cliente: planos/vista/INSERT; gestor: já tinha; barbeiro: sem acesso) | S19a-c, S20a-b |
+| Confirmar/concluir marcação coberta depois de suspender/expirar (F5) | `fn_check_subscription_quota()` deixa passar mudanças só de estado fora de `cancelled` | S21a, S21b |
 | Concorrência (regressão pós-D1/D2) | `PERFORM ... FOR UPDATE` em `fn_check_subscription_quota()` (já existia) | `experiencias/concorrencia/C6/` |
 
-Com `09_testes_subscricoes.sql` (20 testes): **104/104 a passar** (55 + 26 +
-23 — note-se que os 20 casos "S0x" do plano deram origem a 23 `CALL`,
-porque S07/S19/S20 foram desdobrados em sub-casos). Ver
+Com `09_testes_subscricoes.sql`: **106/106 a passar** (55 + 26 +
+25 — note-se que os 20 casos "S0x" do plano deram origem a 23 `CALL`,
+porque S07/S19/S20 foram desdobrados em sub-casos; S21a-b foram acrescentados na F5). Ver
 `docs/fase3/execucao_concorrencia.txt` (secção C6) para a experiência de
 concorrência.
