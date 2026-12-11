@@ -4,9 +4,11 @@ namespace App\Http\Requests;
 
 use App\Enums\UserRole;
 use App\Models\Appointment;
+use App\Models\User;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
 
 /**
  * Validação (e autorização) de criar e editar marcações.
@@ -52,7 +54,47 @@ class GuardarMarcacaoRequest extends FormRequest
             ];
         }
 
+        // F5: marcação coberta pela subscrição (só ao criar).
+        if ($this->isMethod('POST')) {
+            $rules['use_subscription'] = ['sometimes', 'boolean'];
+        }
+
         return $rules;
+    }
+
+    /**
+     * Com "use_subscription", o cliente tem de ter uma subscrição ativa.
+     * Quota, janela e período são validados pelo SubscriptionBookingService.
+     */
+    public function after(): array
+    {
+        return [
+            function (Validator $validator) {
+                if (! $this->isMethod('POST') || ! $this->boolean('use_subscription') || $validator->errors()->isNotEmpty()) {
+                    return;
+                }
+
+                $customer = $this->user()->isAdmin()
+                    ? User::find($this->input('customer_id'))
+                    : $this->user();
+
+                if ($customer?->activeSubscription() === null) {
+                    $validator->errors()->add('use_subscription', 'Não existe uma subscrição ativa para usar nesta marcação.');
+                }
+            },
+        ];
+    }
+
+    // O cliente com subscrição ativa a pedir para a usar.
+    public function subscriptionCustomer(): ?User
+    {
+        if (! $this->boolean('use_subscription')) {
+            return null;
+        }
+
+        return $this->user()->isAdmin()
+            ? User::findOrFail($this->input('customer_id'))
+            : $this->user();
     }
 
     public function messages(): array
@@ -67,6 +109,7 @@ class GuardarMarcacaoRequest extends FormRequest
             'service_id.required'  => 'Escolha um serviço.',
             'customer_id.required' => 'Escolha o cliente.',
             'customer_id.exists'   => 'O cliente escolhido não é válido.',
+            'use_subscription.boolean' => 'Indique se quer usar a subscrição.',
         ];
     }
 }

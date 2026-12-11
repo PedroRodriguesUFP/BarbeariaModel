@@ -19,6 +19,8 @@ class AppointmentResource extends JsonResource
             'walk_in_name' => $this->walk_in_name,
             'barber' => new UserResource($this->whenLoaded('barber')),
             'service' => new ServiceResource($this->whenLoaded('service')),
+            'subscription_id' => $this->subscription_id,
+            'booked_in_bulk' => (bool) $this->booked_in_bulk,
             'created_at' => $this->created_at?->toIso8601String(),
         ];
     }
