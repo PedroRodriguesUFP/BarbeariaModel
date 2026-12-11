@@ -50,7 +50,7 @@
                 <tbody>
                     @forelse ($payments as $payment)
                         <tr>
-                            <td class="num">#{{ $payment->appointment_id }}</td>
+                            <td class="num">{{ $payment->subscription_id ? 'Subscrição #'.$payment->subscription_id : '#'.$payment->appointment_id }}</td>
                             <td>{{ $payment->payer?->name ?? '-' }}</td>
                             <td>{{ $payment->appointment?->barber?->name ?? '-' }}</td>
                             <td class="num">{{ $payment->getFormattedAmount() }}</td>
