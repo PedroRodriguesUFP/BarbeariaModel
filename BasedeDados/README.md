@@ -47,7 +47,7 @@ cada uma) e `experiencias/desempenho/` (via `run_desempenho.sh`).
   (3 ROLE), `07_triggers.sql` (trigger RN05, estendido com janela/bloco das
   subscrições, + trigger opcional de coerência), `04_testes_integridade.sql`
   (55 testes, Fase 2), `08_testes_fase3.sql` (26 testes, Fase 3) e
-  `09_testes_subscricoes.sql` (23 testes, v3.1) — **104/104 a passar**.
+  `09_testes_subscricoes.sql` (25 testes, v3.2) — **106/106 a passar**.
 - `docs/fase1.md` — glossário, requisitos, regras de negócio, atores e
   necessidades (NI01–NI10) e modelo conceptual.
 - `docs/fase2/` — correções à Fase 1, mapeamento relacional, normalização,

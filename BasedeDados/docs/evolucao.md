@@ -96,6 +96,6 @@ encontradas entre o plano e o repositório real: `docs/fase3/07-subscricoes.md`.
 
 | Parte | Entregável | Resumo |
 |---|---|---|
-| F1 (SQL, concluída) | `sql/01_schema.sql`, `07_triggers.sql`, `05_vistas.sql` (Q11 + `v_subscription_usage`), `06_roles.sql`, `02_seed.sql`, `09_testes_subscricoes.sql` | `billing_period`, `booking_window_days`, `allows_bulk_booking`, `booked_in_bulk`; trigger RN05 estendido com janela (`BQ006`) e bloco (`BQ007`); 20 testes novos (104/104 no total) |
+| F1 (SQL, concluída) | `sql/01_schema.sql`, `07_triggers.sql`, `05_vistas.sql` (Q11 + `v_subscription_usage`), `06_roles.sql`, `02_seed.sql`, `09_testes_subscricoes.sql` | `billing_period`, `booking_window_days`, `allows_bulk_booking`, `booked_in_bulk`; trigger RN05 estendido com janela (`BQ006`) e bloco (`BQ007`); 20 testes novos (104/104 no total; 106/106 com S21a-b da F5) |
 | F1 (concorrência) | `experiencias/concorrencia/C6/` | Confirma que o `FOR UPDATE` de RN05 continua a serializar a quota depois da extensão D1/D2 |
 | F2–F9 (Laravel) | — | Por fazer: migrations, models, `SubscriptionBookingService`, Stripe Checkout, views Blade, admin, cron (`subscriptions:expire`), testes Pest |
