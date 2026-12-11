@@ -9,6 +9,7 @@ use App\Http\Resources\AppointmentResource;
 use App\Models\Appointment;
 use App\Models\Service;
 use App\Models\User;
+use App\Services\SubscriptionBookingService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
@@ -43,9 +44,21 @@ class AppointmentController extends Controller
         return new AppointmentResource($appointment->load(['customer', 'barber', 'service']));
     }
 
-    public function store(GuardarMarcacaoRequest $request): JsonResponse
+    public function store(GuardarMarcacaoRequest $request, SubscriptionBookingService $bookings): JsonResponse
     {
         $data = $request->validated();
+
+        // F5: coberta pela subscrição (sem pagamento). Regras no serviço.
+        if ($customer = $request->subscriptionCustomer()) {
+            $subscription = $customer->activeSubscription();
+            $this->authorize('book', $subscription);
+
+            $appointment = $bookings->book($subscription, $data);
+
+            return (new AppointmentResource($appointment->load(['customer', 'barber', 'service'])))
+                ->response()
+                ->setStatusCode(201);
+        }
 
         $barber = User::findOrFail($data['barber_id']);
         $service = Service::findOrFail($data['service_id']);
@@ -66,7 +79,7 @@ class AppointmentController extends Controller
             ->setStatusCode(201);
     }
 
-    public function update(GuardarMarcacaoRequest $request, Appointment $appointment): AppointmentResource
+    public function update(GuardarMarcacaoRequest $request, Appointment $appointment, SubscriptionBookingService $bookings): AppointmentResource
     {
         $data = $request->validated();
 
@@ -75,12 +88,12 @@ class AppointmentController extends Controller
 
         $this->ensureBarberIsAvailable($barber, $service, $data['date'], $data['time'], $appointment->id);
 
-        $appointment->update([
+        $bookings->guard(fn () => $appointment->update([
             'date' => $data['date'],
             'time' => $data['time'],
             'service_id' => $service->id,
             'barber_id' => $barber->id,
-        ]);
+        ]));
 
         return new AppointmentResource($appointment->load(['customer', 'barber', 'service']));
     }
