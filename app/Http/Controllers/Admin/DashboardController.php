@@ -7,6 +7,7 @@ use App\Enums\SubscriptionStatus;
 use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Models\Appointment;
+use App\Models\Payment;
 use App\Models\Service;
 use App\Models\User;
 use Carbon\Carbon;
@@ -82,18 +83,8 @@ class DashboardController extends Controller
             ->sum('amount');
 
         $kpis = [
-<<<<<<< HEAD
-            'subscriptionsActive'      => DB::table('subscriptions')->where('status', SubscriptionStatus::Active->value)->count(),
+            'subscriptionsActive' => DB::table('subscriptions')->where('status', SubscriptionStatus::Active->value)->count(),
             'subscriptionRevenueMonth' => (float) $subscriptionRevenueMonth,
-            'revenueMonth'      => (float) $revenueMonth,
-            'revenueTotal'      => (float) $revenueTotal,
-            'appointmentsMonth' => Appointment::where('date', '>=', $monthStart->toDateString())->count(),
-            'appointmentsToday' => Appointment::where('date', $today->toDateString())->count(),
-            'clients'           => User::where('role', UserRole::Client->value)->where('active', true)->count(),
-            'barbers'           => User::where('role', UserRole::Barber->value)->where('active', true)->count(),
-            // Evita divisão por zero caso seja uma plataforma recém-estreada
-            'cancelRate'        => $totalLast30 > 0 ? round(($cancelledLast30 / $totalLast30) * 100) : 0,
-=======
             'revenueMonth' => (float) $paymentMetrics->revenue_month,
             'revenueTotal' => (float) $paymentMetrics->revenue_total,
             'appointmentsMonth' => $appointmentsMonth,
@@ -101,7 +92,6 @@ class DashboardController extends Controller
             'clients' => (int) ($activeUsersByRole[UserRole::Client->value] ?? 0),
             'barbers' => (int) ($activeUsersByRole[UserRole::Barber->value] ?? 0),
             'cancelRate' => $totalLast30 > 0 ? round(($cancelledLast30 / $totalLast30) * 100) : 0,
->>>>>>> origin/main
         ];
 
         $days = [];
