@@ -11,6 +11,10 @@ use App\Http\Controllers\GoogleCalendarController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\ServiceController;
+use App\Http\Controllers\SubscriptionBulkBookingController;
+use App\Http\Controllers\SubscriptionController;
+use App\Http\Controllers\Admin\SubscriptionController as AdminSubscriptionController;
+use App\Http\Controllers\Admin\SubscriptionPlanController as AdminSubscriptionPlanController;
 use App\Models\Service;
 use Illuminate\Support\Facades\Route;
 
@@ -63,6 +67,17 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::resource('payments', PaymentController::class);
     Route::resource('reviews', ReviewController::class);
 
+    // ---------------- CLIENTE: SUBSCRIÇÃO ----------------
+    Route::middleware('role:client')->prefix('subscricao')->name('subscriptions.')->group(function () {
+        Route::get('/', [SubscriptionController::class, 'show'])->name('show');
+        Route::get('/planos', [SubscriptionController::class, 'plans'])->name('plans');
+        Route::post('/', [SubscriptionController::class, 'store'])->name('store');
+        Route::get('/sucesso', [SubscriptionController::class, 'success'])->name('success');
+        Route::get('/cancelado', [SubscriptionController::class, 'cancel'])->name('cancel');
+        Route::get('/marcacoes-em-bloco', [SubscriptionBulkBookingController::class, 'create'])->name('bulk.create');
+        Route::post('/marcacoes-em-bloco', [SubscriptionBulkBookingController::class, 'store'])->name('bulk.store');
+    });
+
     // ---------------- BARBEIRO ----------------
     Route::middleware('role:barber')->group(function () {
         Route::get('/calendar', [CalendarController::class, 'mine'])->name('calendar.mine');
@@ -98,6 +113,14 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
             Route::resource('users', AdminUserController::class)
                 ->only(['index', 'create', 'store', 'update', 'destroy']);
+
+            // Subscrições (F7)
+            Route::resource('subscription-plans', AdminSubscriptionPlanController::class)
+                ->except(['show'])
+                ->parameters(['subscription-plans' => 'plan']);
+            Route::get('/subscriptions', [AdminSubscriptionController::class, 'index'])->name('subscriptions.index');
+            Route::patch('/subscriptions/{subscription}/suspend', [AdminSubscriptionController::class, 'suspend'])->name('subscriptions.suspend');
+            Route::patch('/subscriptions/{subscription}/reactivate', [AdminSubscriptionController::class, 'reactivate'])->name('subscriptions.reactivate');
         });
     });
 });

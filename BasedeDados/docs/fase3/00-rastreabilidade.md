@@ -63,3 +63,31 @@ como pendências escondidas.
 `08_testes_fase3.sql` (26 testes, Fase 3): **81/81 a passar** — ver
 `docs/fase3/execucao_postgres16.txt` (Tarefa 8.4) para a execução completa em
 base limpa.
+
+## 5. Subscrições mensal/anual (v3.1) — RN-S01 a RN-S09
+
+Ver `docs/fase3/07-subscricoes.md` para as decisões D1–D6 e a tabela de
+erros `BQ00x`. Resumo da rastreabilidade:
+
+| Regra | Mecanismo | Testes (`09_testes_subscricoes.sql`) |
+|---|---|---|
+| RN-S01 billing_period (mensal/anual) | `CHECK ck_plans_billing_period` em `subscription_plans` | S16 |
+| RN-S02 quota lida do plano (não fixa) | `fn_check_subscription_quota()` (já existia; lê `p.cuts_per_month`) | S01, S02, S18 |
+| RN-S03 quota por mês, não acumula | idem — `date_trunc('month', ...)` por subscrição | S04, S05 |
+| RN-S04 qualquer barbeiro habilitado | FK composta `fk_appointments_barber_service` (já existia) | S13, S14 |
+| RN-S05 cancelamento liberta quota | idem RN05 (já existia) | S03 |
+| RN-S06 só `active` e dentro do período | `fn_check_subscription_quota()` (já existia: BQ002/BQ003) | S06, S07 |
+| RN-S07 uma só subscrição viva | Índice `uq_subscriptions_one_live_per_user` (estendido a `pending_payment`/`suspended`) | S15 |
+| RN-S08 `payments` XOR origem | `CHECK ck_payments_single_origin` (já existia no SQL) | S17 |
+| RN-S09 marcação coberta não gera pagamento extra | regra de aplicação (Laravel, F5) — nada a impor no SQL puro | — |
+| **D1** janela de marcação | `fn_subscription_window_open()` + trigger (`BQ006`) | S08, S09 |
+| **D2** marcação em bloco | `appointments.booked_in_bulk` + trigger (`BQ007`) | S10, S11, S12 |
+| RBAC subscrições | `06_roles.sql` (cliente: planos/vista/INSERT; gestor: já tinha; barbeiro: sem acesso) | S19a-c, S20a-b |
+| Confirmar/concluir marcação coberta depois de suspender/expirar (F5) | `fn_check_subscription_quota()` deixa passar mudanças só de estado fora de `cancelled` | S21a, S21b |
+| Concorrência (regressão pós-D1/D2) | `PERFORM ... FOR UPDATE` em `fn_check_subscription_quota()` (já existia) | `experiencias/concorrencia/C6/` |
+
+Com `09_testes_subscricoes.sql`: **106/106 a passar** (55 + 26 +
+25 — note-se que os 20 casos "S0x" do plano deram origem a 23 `CALL`,
+porque S07/S19/S20 foram desdobrados em sub-casos; S21a-b foram acrescentados na F5). Ver
+`docs/fase3/execucao_concorrencia.txt` (secção C6) para a experiência de
+concorrência.

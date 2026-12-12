@@ -48,3 +48,45 @@ function something()
 {
     // ..
 }
+
+/*
+|--------------------------------------------------------------------------
+| Subscrições (F3–F8)
+|--------------------------------------------------------------------------
+*/
+
+// Barbeiro ativo que faz $service e trabalha todos os dias das 09:00 às 20:00.
+function subscriptionBarber(\App\Models\Service $service): \App\Models\User
+{
+    $barber = \App\Models\User::factory()->barber()->create();
+    $barber->services()->attach($service->id);
+
+    foreach (range(0, 6) as $day) {
+        $barber->workingHours()->create([
+            'day_of_week' => $day,
+            'start_time' => '09:00:00',
+            'end_time' => '20:00:00',
+        ]);
+    }
+
+    return $barber;
+}
+
+// Sem feriados e sem pedidos à rede.
+function subscriptionFakeExternal(): void
+{
+    \Illuminate\Support\Facades\Cache::flush();
+    \Illuminate\Support\Facades\Http::preventStrayRequests();
+    \Illuminate\Support\Facades\Http::fake(['nagerholidays.com/api/v4/Holidays/*' => \Illuminate\Support\Facades\Http::response([], 200)]);
+}
+
+// Subscrição anual ativa (período longo: dá para marcar vários meses).
+function annualSubscription(array $planState = []): \App\Models\Subscription
+{
+    $plan = \App\Models\SubscriptionPlan::factory()->anual()->create($planState);
+
+    return \App\Models\Subscription::factory()->create([
+        'subscription_plan_id' => $plan->id,
+        'end_date' => $plan->endDateFor(today())->toDateString(),
+    ]);
+}

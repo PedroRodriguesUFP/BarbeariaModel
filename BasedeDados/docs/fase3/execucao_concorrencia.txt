@@ -467,3 +467,60 @@ Time: 1001.258 ms (00:01.001)
 ROLLBACK
 Time: 0.442 ms
 [B] fim
+
+########## C6 — Subscrições: 2.a vs 3.a marcação em simultâneo (RN05 pós-D1/D2) ##########
+--- reset.sql ---
+DELETE 0
+INSERT 0 1
+ usados_mes_corrente
+---------------------
+                   1
+(1 row)
+
+--- Sessão A ---
+Timing is on.
+[A] BEGIN
+BEGIN
+Time: 0.042 ms
+[A] INSERT marcacao coberta pela subscricao 9 (barbeiro 2, mes corrente, 09:30)
+INSERT 0 1
+Time: 3.039 ms
+[A] a segurar a transacao (pg_sleep 3s) antes do COMMIT
+ pg_sleep
+----------
+
+(1 row)
+
+Time: 3003.511 ms (00:03.004)
+[A] COMMIT
+COMMIT
+Time: 1.975 ms
+[A] fim
+--- Sessão B ---
+Timing is on.
+[B] BEGIN
+BEGIN
+Time: 0.054 ms
+[B] INSERT marcacao coberta pela subscricao 9 (barbeiro 3, mes corrente, 10:30)
+psql:sessaoB.sql:9: ERROR:  RN05: a subscricao 9 ja atingiu a quota de 2 corte(s) no mes de 2026-12
+CONTEXT:  PL/pgSQL function fn_check_subscription_quota() line 42 at RAISE
+Time: 2705.525 ms (00:02.706)
+[B] a segurar a transacao (pg_sleep 3s) antes do COMMIT
+psql:sessaoB.sql:11: ERROR:  current transaction is aborted, commands ignored until end of transaction block
+Time: 0.742 ms
+[B] COMMIT
+ROLLBACK
+Time: 0.039 ms
+[B] fim
+--- verificar_quota.sql ---
+--- marcacoes cobertas pela subscricao 9 no mes corrente ---
+ id | barber_id |    date    |   time   | status
+----+-----------+------------+----------+---------
+ 33 |         4 | 2026-12-04 | 09:00:00 | pending
+ 34 |         2 | 2026-12-06 | 09:30:00 | pending
+(2 rows)
+
+ usados | quota | quota_ultrapassada
+--------+-------+--------------------
+      2 |     2 | f
+(1 row)

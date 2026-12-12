@@ -22,7 +22,7 @@
     <header class="page-head">
         <div>
             <h1>Pagamento #{{ $payment->id }}</h1>
-            <p class="sub">Marcação #{{ $payment->appointment_id }}</p>
+            <p class="sub">{{ $payment->subscription_id ? 'Subscrição #'.$payment->subscription_id : 'Marcação #'.$payment->appointment_id }}</p>
         </div>
         <div class="actions">
             @can('update', $payment)
@@ -53,7 +53,7 @@
                 </div>
                 <div class="row">
                     <dt>Marcação</dt>
-                    <dd class="lift">#{{ $payment->appointment_id }}</dd>
+                    <dd class="lift">{{ $payment->subscription_id ? 'Subscrição #'.$payment->subscription_id : '#'.$payment->appointment_id }}</dd>
                 </div>
                 <div class="row">
                     <dt>Utilizador</dt>

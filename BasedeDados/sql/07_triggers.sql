@@ -40,22 +40,50 @@
 -- experiencias/concorrencia/trigger_sem_lock.sql, só para demonstrar a
 -- anomalia (não deve ficar instalada em produção).
 -- -----------------------------------------------------------------------
+-- fn_subscription_window_open (D1): devolve a data a partir da qual se pode
+-- marcar para o mes de "p_data" (abre "p_dias" antes do inicio desse mes).
+CREATE OR REPLACE FUNCTION fn_subscription_window_open(p_data date, p_dias integer)
+RETURNS date
+LANGUAGE sql
+IMMUTABLE
+AS $$
+    SELECT date_trunc('month', p_data)::date - p_dias;
+$$;
+
+COMMENT ON FUNCTION fn_subscription_window_open(date, integer) IS
+  'D1 (janela de marcacao): o mes de p_data so pode receber marcacoes a partir desta data.';
+
 CREATE OR REPLACE FUNCTION fn_check_subscription_quota()
 RETURNS trigger
 LANGUAGE plpgsql
 AS $$
 DECLARE
-    v_status     varchar(20);
-    v_start_date date;
-    v_end_date   date;
-    v_cuts       integer;
-    v_usados     integer;
+    v_status         varchar(20);
+    v_start_date     date;
+    v_end_date       date;
+    v_cuts           integer;
+    v_usados         integer;
+    v_booking_window integer;
+    v_allows_bulk    boolean;
 BEGIN
+    -- Confirmar/concluir (mudança só de estado, sem sair de "cancelled" e
+    -- sem mexer em data nem subscrição) não altera a quota: deixa passar,
+    -- mesmo que entretanto a subscrição tenha expirado ou sido suspensa.
+    IF TG_OP = 'UPDATE'
+       AND OLD.status <> 'cancelled'
+       AND NEW.subscription_id IS NOT DISTINCT FROM OLD.subscription_id
+       AND NEW.date IS NOT DISTINCT FROM OLD.date
+    THEN
+        RETURN NEW;
+    END IF;
+
     -- Serializa as marcações desta subscrição (ver nota acima e C2).
     PERFORM 1 FROM subscriptions WHERE id = NEW.subscription_id FOR UPDATE;
 
-    SELECT s.status, s.start_date, s.end_date, p.cuts_per_month
-      INTO v_status, v_start_date, v_end_date, v_cuts
+    SELECT s.status, s.start_date, s.end_date, p.cuts_per_month,
+           p.booking_window_days, p.allows_bulk_booking
+      INTO v_status, v_start_date, v_end_date, v_cuts,
+           v_booking_window, v_allows_bulk
     FROM subscriptions s
     JOIN subscription_plans p ON p.id = s.subscription_plan_id
     WHERE s.id = NEW.subscription_id;
@@ -83,6 +111,25 @@ BEGIN
         RAISE EXCEPTION 'RN05: a subscricao % ja atingiu a quota de % corte(s) no mes de %',
             NEW.subscription_id, v_cuts, to_char(NEW.date, 'YYYY-MM')
             USING ERRCODE = 'BQ001';
+    END IF;
+
+    -- D2 (bloco): so dispensa a janela D1 se o plano permitir marcacao em bloco.
+    IF NEW.booked_in_bulk AND NOT v_allows_bulk THEN
+        RAISE EXCEPTION 'RN05: o plano da subscricao % nao permite marcacao em bloco',
+            NEW.subscription_id
+            USING ERRCODE = 'BQ007';
+    END IF;
+
+    -- D1 (janela): so se aplica a marcacoes normais (nao em bloco), na insercao
+    -- ou quando a data da marcacao muda.
+    IF NOT NEW.booked_in_bulk
+       AND (TG_OP = 'INSERT' OR (TG_OP = 'UPDATE' AND NEW.date IS DISTINCT FROM OLD.date))
+    THEN
+        IF CURRENT_DATE < fn_subscription_window_open(NEW.date, v_booking_window) THEN
+            RAISE EXCEPTION 'RN05: a janela de marcacao de % so abre em %',
+                to_char(NEW.date, 'YYYY-MM'), fn_subscription_window_open(NEW.date, v_booking_window)
+                USING ERRCODE = 'BQ006';
+        END IF;
     END IF;
 
     RETURN NEW;
