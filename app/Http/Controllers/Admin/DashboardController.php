@@ -42,7 +42,15 @@ class DashboardController extends Controller
         $totalLast30 = (clone $appointmentsLast30Days)->count();
         $cancelledLast30 = (clone $appointmentsLast30Days)->where('status', Status::Cancelled->value)->count();
 
+        // Subscrições (F7): ativas agora e receita de subscrições paga este mês.
+        $subscriptionRevenueMonth = Payment::where('status', 'paid')
+            ->whereNotNull('subscription_id')
+            ->where('paid_at', '>=', $monthStart)
+            ->sum('amount');
+
         $kpis = [
+            'subscriptionsActive'      => DB::table('subscriptions')->where('status', SubscriptionStatus::Active->value)->count(),
+            'subscriptionRevenueMonth' => (float) $subscriptionRevenueMonth,
             'revenueMonth'      => (float) $revenueMonth,
             'revenueTotal'      => (float) $revenueTotal,
             'appointmentsMonth' => Appointment::where('date', '>=', $monthStart->toDateString())->count(),
@@ -52,19 +60,6 @@ class DashboardController extends Controller
             // Evita divisão por zero caso seja uma plataforma recém-estreada
             'cancelRate'        => $totalLast30 > 0 ? round(($cancelledLast30 / $totalLast30) * 100) : 0,
         ];
-
-        // ---------------------------------------------------------
-        // Dados para Gráficos
-        // ---------------------------------------------------------
-
-        // 1. Evolução Diária (Últimos 30 dias)
-        // Agrupamos na base de dados para ser mais rápido (boa prática em BDAD)
-        $perDayRaw = Appointment::where('date', '>=', $thirtyDaysAgo->toDateString())
-            ->where('date', '<=', $today->toDateString())
-            ->select('date', DB::raw('count(*) as total'))
-            ->groupBy('date')
-            ->pluck('total', 'date')
-            ->toArray();
 
         // ---------------------------------------------------------
         // Dados para Gráficos
