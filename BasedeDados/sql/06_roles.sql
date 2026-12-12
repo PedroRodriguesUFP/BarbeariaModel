@@ -77,6 +77,14 @@ GRANT INSERT, UPDATE ON working_hours, schedule_blocks TO barbeiro_role;
 -- =======================================================================
 GRANT SELECT ON v_barbeiros_publico, services, v_saldo_cortes TO cliente_role;
 GRANT INSERT ON appointments, reviews TO cliente_role;
+-- Subscrições (RN-S01..S09): o cliente vê os planos e o seu histórico de
+-- utilização (vista, mesma decisão (b) da nota RLS: a app filtra por
+-- user_id = utilizador autenticado), e cria a sua própria subscrição
+-- (sempre em pending_payment; a app, não o ROLE, impõe esse estado —
+-- mesma decisão de não usar RLS/CREATE POLICY). Sem UPDATE/DELETE
+-- diretos: mudar de estado é sempre via webhook do Stripe ou admin.
+GRANT SELECT ON subscription_plans, v_subscription_usage TO cliente_role;
+GRANT INSERT ON subscriptions TO cliente_role;
 
 -- =======================================================================
 -- Nota RLS (Row Level Security) — "o cliente só vê os SEUS dados"

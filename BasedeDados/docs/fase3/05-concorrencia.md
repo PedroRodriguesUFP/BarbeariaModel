@@ -185,3 +185,35 @@ inversa), ambas a segurar 2 segundos entre os dois passos.
 escolhe sempre uma vítima (aqui, B) ao fim de `deadlock_timeout`; a aplicação
 tem de estar preparada para repetir a transação que falhar com `40P01`,
 exatamente como com `40001` em C2.3/C4.
+
+---
+
+## C6 (Subscrições v3.1) — 2.ª vs. 3.ª marcação em simultâneo, pós-D1/D2
+
+As subscrições acrescentaram duas verificações novas a `fn_check_subscription_quota()`
+(janela D1/`BQ006`, bloco D2/`BQ007`), **depois** do `PERFORM ... FOR UPDATE`
+que já existia para RN05. C6 repete o espírito de C2 — não para descobrir
+uma anomalia nova, mas para confirmar que o lock continua a proteger a
+quota mesmo com a função maior: duas sessões tentam, ao mesmo tempo, o
+**último** corte de uma subscrição com `cuts_per_month = 2` (subscrição 9,
+utilizador 8, plano Anual), já com 1 corte usado no mês corrente — ou seja,
+uma delas vai conseguir a 2.ª marcação e a outra, se tentasse a 3.ª, tem de
+ser recusada. Datas relativas a `CURRENT_DATE` (mês corrente), para a
+experiência não expirar com o tempo nem cair fora do período da subscrição
+nem da janela D1 (o mês corrente tem sempre a janela aberta).
+
+| Passo | Sessão A | Sessão B | Observação |
+|---|---|---|---|
+| t=0,0s | `BEGIN`; `INSERT` (barbeiro 2, 09:30) — a função bloqueia a linha da subscrição 9 (`FOR UPDATE`), conta `usados=1` → `1 < 2` → aceite, em 3,0 ms | `BEGIN`; `INSERT` (barbeiro 3, 10:30) — tenta bloquear a mesma linha da subscrição 9 → **bloqueia**, à espera de A | o lock de RN05 serializa as duas, mesmo com as verificações novas de D1/D2 a meio da função |
+| t=3,0s | `SELECT pg_sleep(3)` a decorrer | (ainda bloqueada, ~2,7s de espera) | |
+| t=3,0s | `COMMIT` | o `INSERT` de B só agora continua: conta `usados=2` (já vê o commit de A) → `2 >= 2` → `ERROR: RN05: ... ja atingiu a quota de 2 corte(s)` (`BQ001`) | B nunca vê uma fotografia desatualizada — o lock força-a a esperar pelo resultado de A antes de contar |
+| final | fim (marcação criada) | `ROLLBACK` (a transação já estava abortada) | `verificar_quota.sql`: 2 usados, quota 2, **quota_ultrapassada = f** |
+
+**Conclusão:** estender `fn_check_subscription_quota()` com a janela (D1) e o
+bloco (D2) não enfraqueceu a proteção de concorrência de RN05 — o
+`PERFORM ... FOR UPDATE` continua a ser a primeira coisa que a função faz,
+antes de qualquer verificação nova, por isso todas elas (incluindo as novas)
+veem sempre o estado já serializado da subscrição. Não foi preciso nenhum
+lock adicional para D1/D2: a janela só depende de `CURRENT_DATE` e de
+colunas do plano (lidas na mesma `SELECT` já bloqueada), nunca de uma
+contagem de linhas de `appointments` que pudesse sofrer a mesma corrida.

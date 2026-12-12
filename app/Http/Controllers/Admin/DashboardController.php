@@ -3,9 +3,11 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Enums\Status;
+use App\Enums\SubscriptionStatus;
 use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Models\Appointment;
+use App\Models\Payment;
 use App\Models\Service;
 use App\Models\User;
 use Carbon\Carbon;
@@ -74,7 +76,15 @@ class DashboardController extends Controller
             ->groupBy('role')
             ->pluck('total', 'role');
 
+        // Subscrições (F7): ativas agora e receita de subscrições paga este mês.
+        $subscriptionRevenueMonth = Payment::where('status', 'paid')
+            ->whereNotNull('subscription_id')
+            ->where('paid_at', '>=', $monthStart)
+            ->sum('amount');
+
         $kpis = [
+            'subscriptionsActive' => DB::table('subscriptions')->where('status', SubscriptionStatus::Active->value)->count(),
+            'subscriptionRevenueMonth' => (float) $subscriptionRevenueMonth,
             'revenueMonth' => (float) $paymentMetrics->revenue_month,
             'revenueTotal' => (float) $paymentMetrics->revenue_total,
             'appointmentsMonth' => $appointmentsMonth,

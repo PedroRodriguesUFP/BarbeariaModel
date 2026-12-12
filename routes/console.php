@@ -67,3 +67,8 @@ Artisan::command('test-verification-mail {email=guilhermetaipa12@gmail.com : Ema
         return 1;
     }
 })->purpose('Testar o e-mail oficial de verificação do site');
+
+// ---------------- Subscrições (F8) ----------------
+// Precisa de "php artisan schedule:run" no cron do servidor (ver README).
+\Illuminate\Support\Facades\Schedule::command('subscriptions:expire')->dailyAt('00:10');
+\Illuminate\Support\Facades\Schedule::command('subscriptions:notify-window')->dailyAt('09:00');

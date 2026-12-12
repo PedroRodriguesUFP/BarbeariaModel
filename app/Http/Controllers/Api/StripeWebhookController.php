@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Enums\SubscriptionStatus;
 use App\Http\Controllers\Controller;
+use App\Models\Subscription;
 use App\Services\StripeGateway;
 use App\Services\StripePaymentRecorder;
 use Illuminate\Http\JsonResponse;
@@ -51,6 +53,19 @@ class StripeWebhookController extends Controller
                     'session' => $session->id ?? null,
                     'reference' => $session->client_reference_id ?? null,
                 ]);
+            }
+        }
+
+        // Checkout de subscrição que expirou sem pagamento: liberta o cliente
+        // para voltar a subscrever (RN-S07). Sem pagamentos, não há nada a perder.
+        if ($event->type === 'checkout.session.expired') {
+            $subscriptionId = StripePaymentRecorder::subscriptionIdOf($event->data->object);
+
+            if ($subscriptionId !== null) {
+                Subscription::whereKey($subscriptionId)
+                    ->where('status', SubscriptionStatus::PendingPayment->value)
+                    ->whereDoesntHave('payments')
+                    ->delete();
             }
         }
 

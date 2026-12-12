@@ -20,7 +20,7 @@ Um utilizador com papel de barbeiro pode também marcar um serviço com outro ba
 ## Organização do repositório
 
 - **`BasedeDados/`** — entregável da UC de Bases de Dados (v3.0: Fases 1+2+3):
-  - `sql/` — `01_schema.sql` (esquema), `02_seed.sql` (dados de teste), `03_consultas.sql` (Q01–Q10), `05_vistas.sql` (vistas), `06_roles.sql` (papéis/privilégios), `07_triggers.sql` (trigger RN05 + opcional), `04_testes_integridade.sql` + `08_testes_fase3.sql` (81 testes de integridade/RBAC)
+  - `sql/` — `01_schema.sql` (esquema), `02_seed.sql` (dados de teste), `03_consultas.sql` (Q01–Q11), `05_vistas.sql` (vistas), `06_roles.sql` (papéis/privilégios), `07_triggers.sql` (trigger RN05 + opcional, com janela/bloco das subscrições), `04_testes_integridade.sql` + `08_testes_fase3.sql` + `09_testes_subscricoes.sql` (106 testes de integridade/RBAC/subscrições)
   - `docs/fase1.md` — glossário, requisitos, regras de negócio, atores/necessidades e modelo conceptual
   - `docs/fase2/` — correções à Fase 1, mapeamento relacional, normalização, dados/consultas, alterações necessárias no Laravel e no diagrama ER
   - `docs/fase3/` — consultas novas, vistas/roles, triggers/testes, transações, concorrência, desempenho e índices (rastreabilidade completa)
@@ -35,7 +35,7 @@ Um utilizador com papel de barbeiro pode também marcar um serviço com outro ba
 ### Base de dados (PostgreSQL 16)
 ```bash
 cd BasedeDados
-./run_all.sh barbearia        # dropdb/createdb + schema + seed + consultas + vistas + roles + trigger + testes (81/81)
+./run_all.sh barbearia        # dropdb/createdb + schema + seed + consultas + vistas + roles + trigger + testes (106/106)
 ./run_desempenho.sh           # BD separada barbearia_perf: dados sintéticos + EXPLAIN + índice de desempenho
 ```
 Ver `BasedeDados/README.md` para correr cada script isoladamente, e
@@ -61,6 +61,14 @@ php artisan config:cache
 php artisan route:cache
 php artisan view:cache
 ``` 
+
+### Subscrições (tarefas agendadas e Stripe)
+- Cron do servidor (uma linha): `* * * * * cd /caminho/da/app && php artisan schedule:run >> /dev/null 2>&1`.
+  Corre `subscriptions:expire` (00:10, expira subscrições e limpa compras pendentes) e
+  `subscriptions:notify-window` (09:00, avisa quando abre a janela de marcação).
+- Webhook da Stripe: `POST /api/stripe/webhook` com os eventos `checkout.session.completed`
+  e `checkout.session.expired`.
+- Planos de arranque: `php artisan db:seed --class=SubscriptionPlanSeeder` (mensal 25 € e anual 250 €).
 
 ### Testes automatizados da aplicação
 Correm na base `barbearia_test` (definida em `phpunit.xml`), nunca na base de desenvolvimento.

@@ -8,6 +8,7 @@ use App\Http\Requests\GuardarMarcacaoRequest;
 use App\Models\Appointment;
 use App\Models\Service;
 use App\Models\User;
+use App\Services\SubscriptionBookingService;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 
@@ -101,17 +102,35 @@ class AppointmentController extends Controller
     // Criar
     // ------------------------------------------------------------------
 
-    public function create()
+    public function create(Request $request, SubscriptionBookingService $bookings)
     {
         $this->authorize('create', Appointment::class);
 
-        return view('appointments.create', $this->formData());
+        // F6: o cliente com subscrição ativa pode marcar coberto por ela.
+        $subscription = $request->user()->isClient() ? $request->user()->activeSubscription() : null;
+
+        return view('appointments.create', $this->formData() + [
+            'subscription' => $subscription?->load('plan'),
+            'subscriptionMonths' => $subscription ? $bookings->remainingByMonth($subscription) : [],
+        ]);
     }
 
     // A validação e a autorização estão em GuardarMarcacaoRequest.
-    public function store(GuardarMarcacaoRequest $request)
+    public function store(GuardarMarcacaoRequest $request, SubscriptionBookingService $bookings)
     {
         $data = $request->validated();
+
+        // F5: coberta pela subscrição. Sem pagamento (RN-S09); as regras estão no serviço.
+        if ($customer = $request->subscriptionCustomer()) {
+            $subscription = $customer->activeSubscription();
+            $this->authorize('book', $subscription);
+
+            $bookings->book($subscription, $data);
+
+            return redirect()
+                ->route('appointments.index')
+                ->with('success', 'Marcação criada. Coberta pela subscrição.');
+        }
 
         $barber = User::findOrFail($data['barber_id']);
         $service = Service::findOrFail($data['service_id']);
@@ -151,7 +170,7 @@ class AppointmentController extends Controller
         );
     }
 
-    public function update(GuardarMarcacaoRequest $request, Appointment $appointment)
+    public function update(GuardarMarcacaoRequest $request, Appointment $appointment, SubscriptionBookingService $bookings)
     {
         $data = $request->validated();
 
@@ -169,12 +188,14 @@ class AppointmentController extends Controller
         );
 
         // O cliente não muda numa edição, só data, hora, serviço e barbeiro.
-        $appointment->update([
+        // Se estiver coberta por subscrição, o trigger RN05 volta a validar
+        // quota/janela/período; o guard traduz esses erros em mensagens.
+        $bookings->guard(fn () => $appointment->update([
             'date' => $data['date'],
             'time' => $data['time'],
             'service_id' => $service->id,
             'barber_id' => $barber->id,
-        ]);
+        ]));
 
         return redirect()
             ->route('appointments.index')
@@ -261,7 +282,7 @@ class AppointmentController extends Controller
         return [
             'barbers' => User::where('role', UserRole::Barber->value)
                 ->where('active', true)
-                ->with('services')
+                ->with(['services', 'workingHours'])
                 ->orderBy('name')
                 ->get(),
 

@@ -87,6 +87,13 @@ INSERT INTO subscription_plans (id, name, description, monthly_price, cuts_per_m
  (2, 'Plano Premium',   'Inclui quatro cortes por mês.',  34.90, 4, TRUE),
  (3, 'Plano Legado',    'Plano descontinuado.',            9.90, 1, FALSE);
 
+-- Planos novos das subscrições mensal/anual (RN-S01, D6: preços de arranque).
+-- billing_period, booking_window_days e allows_bulk_booking já têm DEFAULT
+-- ('monthly', 15, TRUE), por isso os planos 1-3 acima não precisam de UPDATE.
+INSERT INTO subscription_plans (id, name, description, monthly_price, cuts_per_month, billing_period) VALUES
+ (4, 'Plano Mensal',    'Dois cortes por mês, com qualquer barbeiro.', 25.00,  2, 'monthly'),
+ (5, 'Plano Anual',     'Dois cortes por mês, faturados uma vez por ano.', 250.00, 2, 'yearly');
+
 -- ---------------------------------------------------------------------
 -- SUBSCRIPTIONS
 --   1 João   Premium    ativa
@@ -105,6 +112,14 @@ INSERT INTO subscriptions (id, user_id, subscription_plan_id, start_date, end_da
  (5, 8,  1, '2026-06-01', '2026-07-15', 'cancelled'),
  (6, 10, 2, '2026-10-01', NULL,         'suspended'),
  (7, 12, 1, '2026-10-15', NULL,         'active');
+
+-- Subscrições novas (plano Mensal/Anual, D5 v1: um período pago uma vez).
+--   8 Sofia (9)  Mensal  ativa (2026-10-01 a 2026-10-31)
+--   9 Marta (8)  Anual   ativa (2026-11-01 a 2027-10-31) — Marta já não tem
+--                        subscrição viva (a sua anterior está 'cancelled').
+INSERT INTO subscriptions (id, user_id, subscription_plan_id, start_date, end_date, status) VALUES
+ (8, 9, 4, '2026-10-01', '2026-10-31', 'active'),
+ (9, 8, 5, '2026-11-01', '2027-10-31', 'active');
 
 -- ---------------------------------------------------------------------
 -- APPOINTMENTS (um serviço por marcação — Opção A)

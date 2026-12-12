@@ -64,6 +64,7 @@
 
                 if ($u?->isClient()) {
                     $links[] = ['Marcações', route('appointments.index'), 'appointments.*'];
+                    $links[] = ['Subscrição', route('subscriptions.show'), 'subscriptions.*'];
                     $links[] = ['Pagamentos', route('payments.index'), 'payments.*'];
                     $links[] = ['Avaliações', route('reviews.index'), 'reviews.*'];
                 } elseif ($u?->isBarber()) {
@@ -75,6 +76,7 @@
                         ['Barbeiros', route('admin.barbers.index'), 'admin.barbers.*'],
                         ['Contas', route('admin.users.index'), 'admin.users.*'],
                         ['Serviços', route('services.index'), 'services.*'],
+                        ['Subscrições', route('admin.subscriptions.index'), 'admin.subscription*'],
                         ['Marcações', route('appointments.index'), 'appointments.*'],
                         ['Pagamentos', route('payments.index'), 'payments.*'],
                         ['Avaliações', route('reviews.index'), 'reviews.*'],

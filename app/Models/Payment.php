@@ -19,6 +19,7 @@ class Payment extends Model
     protected $fillable = [
         'payer_id',
         'appointment_id',
+        'subscription_id',
         'amount',
         'method',
         'status',
@@ -44,6 +45,12 @@ class Payment extends Model
     public function appointment(): BelongsTo
     {
         return $this->belongsTo(Appointment::class);
+    }
+
+    // Subscrição a que o pagamento diz respeito (RN-S08); nulo se for de uma marcação.
+    public function subscription(): BelongsTo
+    {
+        return $this->belongsTo(Subscription::class);
     }
 
     // ------------------------------------------------------------------

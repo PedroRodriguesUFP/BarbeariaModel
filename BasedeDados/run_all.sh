@@ -12,3 +12,4 @@ psql -d "$DB" -v ON_ERROR_STOP=1 -q -f sql/06_roles.sql
 psql -d "$DB" -v ON_ERROR_STOP=1 -q -f sql/07_triggers.sql
 psql -d "$DB" -v ON_ERROR_STOP=1 -f sql/04_testes_integridade.sql
 psql -d "$DB" -v ON_ERROR_STOP=1 -f sql/08_testes_fase3.sql
+psql -d "$DB" -v ON_ERROR_STOP=1 -f sql/09_testes_subscricoes.sql

@@ -19,3 +19,4 @@
 \i sql/07_triggers.sql
 \i sql/04_testes_integridade.sql
 \i sql/08_testes_fase3.sql
+\i sql/09_testes_subscricoes.sql

@@ -207,6 +207,11 @@ class PaymentController extends Controller
             abort(403, 'Só podes pagar marcações feitas por ti.');
         }
 
+        // RN-S09: marcações cobertas por subscrição não se pagam.
+        if ($appointment->isCoveredBySubscription()) {
+            return back()->with('error', 'Esta marcação está coberta pela subscrição.');
+        }
+
         // Evita cobrar duas vezes a mesma marcação.
         if ($this->isAlreadyPaid($appointment)) {
             return back()->with('error', 'Esta marcação já está paga.');

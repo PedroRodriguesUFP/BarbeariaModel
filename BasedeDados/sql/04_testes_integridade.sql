@@ -160,7 +160,7 @@ CALL pg_temp.t('RD07', 'data de fim anterior ao início',
   '23514 ck_subscriptions_dates');
 CALL pg_temp.t('RN08', '2.ª subscrição ativa do mesmo utilizador',
   $q$INSERT INTO subscriptions (user_id, subscription_plan_id, start_date, status) VALUES (5, 1, '2026-10-01', 'active')$q$,
-  '23505 uq_one_active_subscription_per_user');
+  '23505 uq_subscriptions_one_live_per_user');
 
 -- ===================== RN04 / RD08: pagamentos =====================
 CALL pg_temp.t('RN04', 'pagamento com marcação E subscrição',
