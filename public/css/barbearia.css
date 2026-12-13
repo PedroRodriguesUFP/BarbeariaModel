@@ -2896,3 +2896,23 @@ a { color: inherit; }
 .sub-bulk input, .sub-bulk select { min-width: 8rem; padding: 0.4rem 0.5rem; border: 2px solid var(--ink); border-radius: 0.25rem; background: var(--card); font: inherit; }
 .sub-filter { align-items: center; }
 .sub-filter select { padding: 0.4rem 0.6rem; border: 2px solid var(--ink); border-radius: 0.25rem; font: inherit; }
+
+/* ---------- Popup informativo (estado "por pagar") ---------- */
+.has-tip { cursor: help; outline-offset: 2px; }
+.has-tip::after { content: ' ⓘ'; font-weight: 400; }
+
+.tip-pop {
+    position: fixed;
+    z-index: 50;
+    max-width: 16rem;
+    padding: 0.5rem 0.75rem;
+    border: 2px solid var(--ink);
+    border-radius: 0.25rem;
+    background: var(--card);
+    color: var(--ink);
+    font-size: 0.85rem;
+    line-height: 1.35;
+    box-shadow: 0.25rem 0.25rem 0 var(--line);
+    pointer-events: none;
+}
+.tip-pop[hidden] { display: none; }

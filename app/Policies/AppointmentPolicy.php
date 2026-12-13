@@ -47,6 +47,14 @@ class AppointmentPolicy
             && $appointment->canBeCompleted();
     }
 
+    // Só o barbeiro da marcação (ou o admin, via Gate::before) regista um pagamento
+    // feito no local, e só se a marcação estiver confirmada e por pagar.
+    public function recordPayment(User $user, Appointment $appointment): bool
+    {
+        return $this->isBarberOf($user, $appointment)
+            && $appointment->isAwaitingPayment();
+    }
+
     // O cliente ou o barbeiro cancelam, enquanto estiver em aberto.
     public function cancel(User $user, Appointment $appointment): bool
     {

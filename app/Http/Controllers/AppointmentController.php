@@ -243,6 +243,12 @@ class AppointmentController extends Controller
     {
         $this->authorize('complete', $appointment);
 
+        if ($appointment->isAwaitingPayment()) {
+            return back()->withErrors([
+                'status' => 'Marcação por pagar: o cliente tem de pagar (ou registe o pagamento no local) antes de a concluir.',
+            ]);
+        }
+
         if (! $appointment->canBeCompleted()) {
             return back()->withErrors([
                 'status' => 'Apenas marcações confirmadas podem ser concluídas.',

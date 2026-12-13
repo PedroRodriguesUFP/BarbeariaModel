@@ -99,7 +99,19 @@
                             <td>{{ $appointment->service?->name ?? 'Serviço não encontrado' }}</td>
                             <td>
                                 @if ($estado)
-                                    <span class="badge badge-{{ \Illuminate\Support\Str::slug($estado) }}">{{ $estado }}</span>
+                                    @php
+                                        // Popup só quando a marcação está confirmada e por pagar.
+                                        $dica = null;
+                                        if ($appointment->isAwaitingPayment()) {
+                                            $dica = $appointment->canBePaidBy(auth()->user())
+                                                ? 'Marcação confirmada: tens de pagar até '.$appointment->paymentDeadline()->format('d/m/Y H:i').'. Sem pagamento o serviço não pode ser concluído.'
+                                                : 'Por pagar: só pode ser concluída depois do pagamento.';
+                                        }
+                                    @endphp
+                                    <span
+                                        class="badge badge-{{ \Illuminate\Support\Str::slug($estado) }} {{ $dica ? 'has-tip' : '' }}"
+                                        @if ($dica) tabindex="0" data-tip="{{ $dica }}" @endif
+                                    >{{ $estado }}</span>
                                 @else
                                     -
                                 @endif
@@ -147,3 +159,38 @@
     </div>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+    // Popup dos estados "por pagar": posicionado com JS para não ser cortado pela tabela.
+    (() => {
+        const tip = document.createElement('div');
+        tip.className = 'tip-pop';
+        tip.setAttribute('role', 'tooltip');
+        tip.hidden = true;
+        document.body.appendChild(tip);
+
+        const show = (el) => {
+            tip.textContent = el.dataset.tip;
+            tip.hidden = false;
+            const r = el.getBoundingClientRect();
+            const t = tip.getBoundingClientRect();
+            let top = r.top - t.height - 8;
+            if (top < 4) top = r.bottom + 8;
+            const left = Math.min(Math.max(4, r.left + r.width / 2 - t.width / 2), window.innerWidth - t.width - 4);
+            tip.style.top = top + 'px';
+            tip.style.left = left + 'px';
+        };
+        const hide = () => { tip.hidden = true; };
+
+        document.querySelectorAll('.has-tip').forEach((el) => {
+            el.addEventListener('mouseenter', () => show(el));
+            el.addEventListener('mouseleave', hide);
+            el.addEventListener('focus', () => show(el));
+            el.addEventListener('blur', hide);
+            el.addEventListener('click', () => (tip.hidden ? show(el) : hide())); // ecrãs tácteis
+        });
+        window.addEventListener('scroll', hide, { passive: true });
+    })();
+</script>
+@endpush

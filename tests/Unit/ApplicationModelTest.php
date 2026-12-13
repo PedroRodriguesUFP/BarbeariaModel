@@ -102,10 +102,18 @@ test('appointment state helpers enforce valid transitions and walk-in display na
     $appointment->walk_in_name = null;
     expect($appointment->customerDisplayName())->toBe('Walk-in');
 
+    $appointment->setRelation('payments', collect());
+
     $appointment->shouldReceive('save')->twice()->andReturnTrue();
     $appointment->confirmAppointment();
+
+    // Confirmada mas por pagar: não se pode concluir.
     expect($appointment->isConfirmed())->toBeTrue()
-        ->and($appointment->canBeCompleted())->toBeTrue();
+        ->and($appointment->canBeCompleted())->toBeFalse();
+
+    // Depois de paga, já se pode.
+    $appointment->setRelation('payments', collect([new \App\Models\Payment(['status' => 'paid'])]));
+    expect($appointment->canBeCompleted())->toBeTrue();
 
     $appointment->completeAppointment();
     expect($appointment->isCompleted())->toBeTrue()

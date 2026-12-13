@@ -5,12 +5,29 @@ namespace App\Services;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
+use Throwable;
 use UnexpectedValueException;
 
+/**
+ * Feriados nacionais de Portugal, vindos de um serviço externo.
+ *
+ * Tratamento de falhas (R5):
+ *  - tempos de espera curtos (ligação e resposta) e 2 novas tentativas;
+ *  - qualquer falha (rede, HTTP 4xx/5xx, resposta inválida) é registada e NÃO
+ *    rebenta a marcação: sem dados, assume-se que não há feriado;
+ *  - depois de uma falha o serviço não é chamado outra vez durante alguns
+ *    minutos, para uma API em baixo não atrasar cada pedido;
+ *  - só respostas válidas ficam em cache (30 dias).
+ */
 class HolidayService
 {
+    private const CACHE_DAYS = 30;
+
+    private const FAILURE_PAUSE_MINUTES = 5;
+
     /**
-     * Check whether a date is a public holiday in Portugal.
+     * Get whether a date is a public holiday in Portugal.
      */
     public function isPublicHoliday(string $date): bool
     {
@@ -32,29 +49,62 @@ class HolidayService
     }
 
     /**
-     * Get Portugal's public holidays for a year, cached for 30 days.
+     * Feriados de Portugal num ano. Devolve [] se o serviço externo falhar.
      *
      * @return array<int, array<string, mixed>>
      */
     public function getHolidays(int $year): array
     {
-        return Cache::remember(
-            "holidays_PT_{$year}",
-            now()->addDays(30),
-            function () use ($year) {
-                $response = Http::timeout(10)
-                    ->get("https://nagerholidays.com/api/v4/Holidays/PT/{$year}");
+        $cacheKey = "holidays_PT_{$year}";
+        $failureKey = "{$cacheKey}_failed";
 
-                $response->throw();
+        $cached = Cache::get($cacheKey);
 
-                $holidays = $response->json();
+        if (is_array($cached)) {
+            return $cached;
+        }
 
-                if (! is_array($holidays)) {
-                    throw new UnexpectedValueException('The holiday API returned an invalid response.');
-                }
+        // Serviço em baixo há pouco: não insistir já.
+        if (Cache::has($failureKey)) {
+            return [];
+        }
 
-                return $holidays;
-            }
-        );
+        try {
+            $holidays = $this->fetchHolidays($year);
+        } catch (Throwable $e) {
+            Cache::put($failureKey, true, now()->addMinutes(self::FAILURE_PAUSE_MINUTES));
+
+            Log::warning('Serviço de feriados indisponível: a assumir que não há feriado.', [
+                'year' => $year,
+                'erro' => $e->getMessage(),
+            ]);
+
+            return [];
+        }
+
+        Cache::put($cacheKey, $holidays, now()->addDays(self::CACHE_DAYS));
+
+        return $holidays;
+    }
+
+    /**
+     * @return array<int, array<string, mixed>>
+     */
+    private function fetchHolidays(int $year): array
+    {
+        $response = Http::connectTimeout(3)
+            ->timeout(5)
+            ->retry(2, 200, throw: false)
+            ->get("https://nagerholidays.com/api/v4/Holidays/PT/{$year}");
+
+        $response->throw();
+
+        $holidays = $response->json();
+
+        if (! is_array($holidays)) {
+            throw new UnexpectedValueException('The holiday API returned an invalid response.');
+        }
+
+        return $holidays;
     }
 }

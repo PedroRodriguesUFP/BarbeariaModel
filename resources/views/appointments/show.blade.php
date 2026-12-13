@@ -191,7 +191,7 @@
         {{-- =====================================================
             AÇÕES SOBRE O ESTADO (cada botão segue a AppointmentPolicy)
         ====================================================== --}}
-        @canany(['confirm', 'complete', 'cancel'], $appointment)
+        @canany(['confirm', 'complete', 'cancel', 'recordPayment'], $appointment)
 
             <div class="card barber-status-actions animate-enter" style="margin-top: 2rem;">
 
@@ -215,6 +215,22 @@
                             @method('PATCH')
                             <button type="submit" class="btn small">Concluir serviço</button>
                         </form>
+                    @endcan
+
+                    @can('recordPayment', $appointment)
+                        @if ($appointment->isAwaitingPayment())
+                        <form method="POST" action="{{ route('appointments.on-site-payment', $appointment) }}" class="row-actions">
+                            @csrf
+                            <label for="metodo-local" class="sub">Pago no local:</label>
+                            <select id="metodo-local" name="method" required>
+                                <option value="cash">Dinheiro</option>
+                                <option value="mbway">MB Way</option>
+                                <option value="transfer">Transferência</option>
+                            </select>
+                            <button type="submit" class="btn small">Registar pagamento</button>
+                        </form>
+                        <p class="sub">Por pagar: só depois do pagamento a marcação pode ser concluída.</p>
+                        @endif
                     @endcan
 
                     @can('cancel', $appointment)

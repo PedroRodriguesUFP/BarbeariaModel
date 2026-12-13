@@ -8,6 +8,7 @@ use App\Http\Controllers\Auth\GoogleLoginController;
 use App\Http\Controllers\BarberController;
 use App\Http\Controllers\CalendarController;
 use App\Http\Controllers\GoogleCalendarController;
+use App\Http\Controllers\OnSitePaymentController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\ServiceController;
@@ -58,6 +59,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::patch('/appointments/{appointment}/confirm', [AppointmentController::class, 'confirm'])->name('appointments.confirm');
     Route::patch('/appointments/{appointment}/complete', [AppointmentController::class, 'complete'])->name('appointments.complete');
     Route::patch('/appointments/{appointment}/cancel', [AppointmentController::class, 'cancel'])->name('appointments.cancel');
+    Route::post('/appointments/{appointment}/on-site-payment', OnSitePaymentController::class)->name('appointments.on-site-payment');
     Route::resource('appointments', AppointmentController::class);
 
     Route::post('/payments/{appointment}/checkout', [PaymentController::class, 'checkout'])->name('payments.checkout');

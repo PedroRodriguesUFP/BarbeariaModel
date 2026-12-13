@@ -173,6 +173,16 @@ test('barber of the appointment can confirm and then complete it', function () {
     $this->actingAs($barber)->patch(route('appointments.confirm', $appointment))->assertRedirect();
     expect($appointment->fresh()->status)->toBe(Status::Confirmed);
 
+    // Só se conclui depois de paga.
+    \App\Models\Payment::create([
+        'appointment_id' => $appointment->id,
+        'payer_id' => $appointment->customer_id,
+        'amount' => $service->price,
+        'method' => 'card',
+        'status' => 'paid',
+        'paid_at' => now(),
+    ]);
+
     $this->actingAs($barber)->patch(route('appointments.complete', $appointment))->assertRedirect();
     expect($appointment->fresh()->status)->toBe(Status::Completed);
 });

@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\PaymentStatus;
 use App\Enums\Status;
 use App\Enums\UserRole;
+use Carbon\Carbon;
 use DateTime;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -37,6 +38,26 @@ class Appointment extends Model
         'service_id',
         'barber_id',
     ];
+
+    // Última linha de defesa: seja qual for o caminho (controlador, API, tinker),
+    // uma marcação não passa a "concluída" sem pagamento nem subscrição.
+    // Só vigia a transição; marcações já criadas como concluídas (factories,
+    // importações) não passam por aqui.
+    protected static function booted(): void
+    {
+        static::updating(function (Appointment $appointment): void {
+            if (
+                $appointment->isDirty('status')
+                && $appointment->status === Status::Completed
+                && $appointment->requiresPayment()
+                && ! $appointment->payments()
+                    ->where('status', PaymentStatus::Paid->value)
+                    ->exists()
+            ) {
+                throw new \DomainException('A marcação só pode ser concluída depois de paga.');
+            }
+        });
+    }
 
     //converte os campos date e status  para os tipos corretos
     protected function casts(): array
@@ -211,10 +232,12 @@ class Appointment extends Model
         return $this->isPending();
     }
 
-    // Só se conclui o que está confirmado.
+    // Só se conclui o que está confirmado E pago (ou coberto por subscrição).
+    // Regra de negócio: nunca pode existir uma marcação concluída por pagar.
     public function canBeCompleted(): bool
     {
-        return $this->isConfirmed();
+        return $this->isConfirmed()
+            && (! $this->requiresPayment() || $this->isPaid());
     }
 
     // Só se cancela o que ainda está em aberto.
@@ -277,14 +300,37 @@ class Appointment extends Model
     }
 
     // Este utilizador pode pagar esta marcação agora?
-    // Tem de ser o cliente dela, e ela não pode estar cancelada nem paga.
+    // Tem de ser o cliente dela, e ela não pode estar cancelada, paga nem coberta
+    // por subscrição.
     public function canBePaidBy(User $user): bool
     {
         return $this->customer_id !== null
             && ! $this->isCoveredBySubscription()
             && (int) $this->customer_id === (int) $user->id
-            && ! $this->isCancelled()
             && ! $this->isPaid();
+    }
+
+    // A marcação só se conclui depois de paga, a não ser que a subscrição a cubra.
+    public function requiresPayment(): bool
+    {
+        return ! $this->isCoveredBySubscription();
+    }
+
+    // Confirmada, sem subscrição e por pagar. Nesta situação o cliente pode pagar
+    // online e o barbeiro (ou o admin) pode registar o pagamento feito no local
+    // (dinheiro, MB Way, transferência). Esse registo é o único caminho para
+    // clientes sem conta (walk-in), que não pagam online.
+    public function isAwaitingPayment(): bool
+    {
+        return $this->isConfirmed()
+            && $this->requiresPayment()
+            && ! $this->isPaid();
+    }
+
+    // Prazo para pagar: o início da marcação.
+    public function paymentDeadline(): Carbon
+    {
+        return Carbon::parse($this->date->toDateString().' '.($this->time ?: '00:00:00'));
     }
 
     // Coberta por subscrição: não gera pagamento (RN-S09).
