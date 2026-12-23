@@ -1,0 +1,27 @@
+services:
+  app:
+    build: .
+    ports:
+      - '${APP_PORT:-8080}:80'
+      - '${HTTPS_PORT:-8443}:443'
+    restart: unless-stopped
+    volumes: ['caddy_data:/data', 'caddy_config:/config']
+    env_file: .env
+    depends_on:
+      db: { condition: service_healthy }
+  db:
+    image: postgres:16
+    ports: ['127.0.0.1:5432:5432']
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: barbearia
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?defina DB_PASSWORD no .env}
+    volumes: ['dados:/var/lib/postgresql/data']
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres -d barbearia']
+      interval: 5s
+volumes:
+  dados:
+  caddy_data:
+  caddy_config:
