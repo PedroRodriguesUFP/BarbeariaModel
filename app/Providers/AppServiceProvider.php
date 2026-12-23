@@ -25,7 +25,7 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-                if ($this->app->isProduction()) {
+        if ($this->app->isProduction()) {
             URL::forceScheme('https');
         }
         Appointment::observe(AppointmentObserver::class);
@@ -39,12 +39,12 @@ class AppServiceProvider extends ServiceProvider
 
         // O admin passa em todas as verificações, de todas as policies.
         // Por isso as policies não repetem esta regra.
-       Gate::before(function (User $user, string $ability) {
-       if ($user->role === UserRole::Admin) {
-        return true; // NOSONAR - admin tem acesso total; null delega nas policies
-        }
-  
-         return null;
+        Gate::before(function (User $user, string $ability) {
+            if ($user->role === UserRole::Admin) {
+                return true; // NOSONAR - admin tem acesso total; null delega nas policies
+            }
+
+            return null;
         });
 
         Gate::define('viewBarberCalendar', function (User $user, User $barber) {
@@ -60,13 +60,13 @@ class AppServiceProvider extends ServiceProvider
                 ?? $notifiable->generateEmailVerificationCode();
 
             return (new MailMessage)
-                ->subject("Código de Verificação: {$code} - Barbearia")
-                ->greeting("Olá, {$notifiable->name}!")
-                ->line('Usa o seguinte código de 6 dígitos para confirmar a tua conta na Barbearia:')
+                ->subject(__('Código de Verificação: :code - Barbearia', ['code' => $code]))
+                ->greeting(__('Olá, :name!', ['name' => $notifiable->name]))
+                ->line(__('Usa o seguinte código de 6 dígitos para confirmar a tua conta na Barbearia:'))
                 ->line("# {$code}")
-                ->line('Este código expira em 15 minutos.')
+                ->line(__('Este código expira em 15 minutos.'))
                 ->action('Ou confirma diretamente com este link', $url)
-                ->line('Se não foste tu a criar conta na Barbearia, podes ignorar esta mensagem com segurança.');
+                ->line(__('Se não foste tu a criar conta na Barbearia, podes ignorar esta mensagem com segurança.'));
         });
     }
 }

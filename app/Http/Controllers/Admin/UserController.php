@@ -85,7 +85,7 @@ class UserController extends Controller
 
         return redirect()
             ->route('admin.users.index')
-            ->with('success', 'Conta de utilizador criada com sucesso.');
+            ->with('success', __('Conta de utilizador criada com sucesso.'));
     }
 
     /**
@@ -98,7 +98,7 @@ class UserController extends Controller
         // Proteção contra "tiros no próprio pé"
         if ($user->id === $request->user()->id) {
             return back()->withErrors([
-                'user' => 'Para tua segurança, não podes alterar as permissões da tua própria conta.',
+                'user' => __('Para tua segurança, não podes alterar as permissões da tua própria conta.'),
             ]);
         }
 
@@ -123,7 +123,7 @@ class UserController extends Controller
             $user->update($data);
         }
 
-        return back()->with('success', 'Conta atualizada com sucesso.');
+        return back()->with('success', __('Conta atualizada com sucesso.'));
     }
 
     /**
@@ -134,7 +134,7 @@ class UserController extends Controller
         // Bloqueio de auto-exclusão
         if ($user->id === $request->user()->id) {
             return back()->withErrors([
-                'user' => 'Não podes eliminar a tua própria conta.',
+                'user' => __('Não podes eliminar a tua própria conta.'),
             ]);
         }
 
@@ -146,12 +146,12 @@ class UserController extends Controller
 
         if ($hasAppointments) {
             return back()->withErrors([
-                'user' => 'Esta conta possui um histórico de marcações. Por favor, desativa a conta em vez de a eliminar.',
+                'user' => __('Esta conta possui um histórico de marcações. Por favor, desativa a conta em vez de a eliminar.'),
             ]);
         }
 
         $user->delete();
 
-        return back()->with('success', 'Conta eliminada definitivamente.');
+        return back()->with('success', __('Conta eliminada definitivamente.'));
     }
 }

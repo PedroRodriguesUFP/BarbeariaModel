@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="pt">
+<html lang="{{ app()->getLocale() === 'en' ? 'en' : 'pt' }}" data-locale="{{ app()->getLocale() }}">
 <head>
     <meta charset="utf-8">
 
     <meta
         name="viewport"
-        content="width=device-width, initial-scale=1"
+        content="width=device-width, initial-scale=1, viewport-fit=cover"
     >
 
     <title>
@@ -97,6 +97,11 @@
                     @endforeach
                 </nav>
             @endif
+
+            <div class="language-switch" aria-label="Idioma">
+                <a href="{{ route('locale.switch', 'pt') }}" class="{{ app()->getLocale() === 'pt' ? 'is-active' : '' }}" hreflang="pt" title="Português">PT</a>
+                <a href="{{ route('locale.switch', 'en') }}" class="{{ app()->getLocale() === 'en' ? 'is-active' : '' }}" hreflang="en" title="English">EN</a>
+            </div>
 
 
             {{-- CONTA --}}
@@ -393,6 +398,15 @@
 
     <script
         src="{{ asset('js/carousel3d.js') }}"
+        defer
+    ></script>
+
+    <script>
+        window.BarbeariaTranslations = @json(app('translator')->getLoader()->load('en', '*', '*'));
+    </script>
+
+    <script
+        src="{{ asset('js/site-translator.js') }}"
         defer
     ></script>
 

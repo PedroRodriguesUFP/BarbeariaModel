@@ -37,14 +37,14 @@ class RegisterRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'name.required' => 'Indique o seu nome.',
-            'email.required' => 'Indique o seu email.',
-            'email.email' => 'Indique um email válido.',
-            'email.unique' => 'Já existe uma conta com este email.',
-            'phone.numeric' => 'Indique um número de telemóvel válido.',
-            'phone.digits_between' => 'O número de telemóvel deve ter entre 8 e 20 dígitos.',
-            'password.required' => 'Escolha uma palavra-passe.',
-            'password.confirmed' => 'A confirmação da palavra-passe não coincide.',
+            'name.required' => __('Indique o seu nome.'),
+            'email.required' => __('Indique o seu email.'),
+            'email.email' => __('Indique um email válido.'),
+            'email.unique' => __('Já existe uma conta com este email.'),
+            'phone.numeric' => __('Indique um número de telemóvel válido.'),
+            'phone.digits_between' => __('O número de telemóvel deve ter entre 8 e 20 dígitos.'),
+            'password.required' => __('Escolha uma palavra-passe.'),
+            'password.confirmed' => __('A confirmação da palavra-passe não coincide.'),
         ];
     }
 }

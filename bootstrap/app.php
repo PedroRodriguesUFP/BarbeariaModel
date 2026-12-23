@@ -1,5 +1,9 @@
 <?php
 
+use App\Http\Middleware\AuthenticateApiToken;
+use App\Http\Middleware\ForceJsonResponse;
+use App\Http\Middleware\RoleMiddleware;
+use App\Http\Middleware\SetLocale;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -16,19 +20,21 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
 
-    // Utilizador já autenticado que abre /login vai para a sua área.
-    $middleware->redirectUsersTo(
-        fn (Request $request) => route($request->user()->homeRoute())
-    );
+        $middleware->appendToGroup('web', SetLocale::class);
 
-    $middleware->alias([
-        'role' => \App\Http\Middleware\RoleMiddleware::class,
-        'auth.token' => \App\Http\Middleware\AuthenticateApiToken::class,
-    ]);
-    $middleware->trustProxies(at: '*');
+        // Utilizador já autenticado que abre /login vai para a sua área.
+        $middleware->redirectUsersTo(
+            fn (Request $request) => route($request->user()->homeRoute())
+        );
 
-    // API: respostas sempre em JSON.
-    $middleware->api(prepend: [\App\Http\Middleware\ForceJsonResponse::class]);
+        $middleware->alias([
+            'role' => RoleMiddleware::class,
+            'auth.token' => AuthenticateApiToken::class,
+        ]);
+        $middleware->trustProxies(at: '*');
+
+        // API: respostas sempre em JSON.
+        $middleware->api(prepend: [ForceJsonResponse::class]);
 
     })
     ->withExceptions(function (Exceptions $exceptions): void {
@@ -42,9 +48,9 @@ return Application::configure(basePath: dirname(__DIR__))
             if ($e->getStatusCode() === 403 && $request->user()) {
                 Log::channel('auth')->notice('Acesso recusado', [
                     'user_id' => $request->user()->id,
-                    'metodo'  => $request->method(),
-                    'url'     => $request->path(),
-                    'ip'      => $request->ip(),
+                    'metodo' => $request->method(),
+                    'url' => $request->path(),
+                    'ip' => $request->ip(),
                 ]);
             }
 

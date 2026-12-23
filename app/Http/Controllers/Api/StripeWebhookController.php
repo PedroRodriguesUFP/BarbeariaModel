@@ -39,9 +39,9 @@ class StripeWebhookController extends Controller
                 $request->header('Stripe-Signature')
             );
         } catch (\Exception $e) {
-            Log::error('Erro no Webhook Stripe: ' . $e->getMessage());
+            Log::error('Erro no Webhook Stripe: '.$e->getMessage());
 
-            return response()->json(['error' => 'Assinatura inválida'], 400);
+            return response()->json(['error' => __('Assinatura inválida')], 400);
         }
 
         if (in_array($event->type, self::PAID_EVENTS, true)) {

@@ -129,7 +129,7 @@ class AppointmentController extends Controller
 
             return redirect()
                 ->route('appointments.index')
-                ->with('success', 'Marcação criada. Coberta pela subscrição.');
+                ->with('success', __('Marcação criada. Coberta pela subscrição.'));
         }
 
         $barber = User::findOrFail($data['barber_id']);
@@ -153,7 +153,7 @@ class AppointmentController extends Controller
 
         return redirect()
             ->route('appointments.index')
-            ->with('success', 'Marcação criada com sucesso.');
+            ->with('success', __('Marcação criada com sucesso.'));
     }
 
     // ------------------------------------------------------------------
@@ -199,7 +199,7 @@ class AppointmentController extends Controller
 
         return redirect()
             ->route('appointments.index')
-            ->with('success', 'Marcação atualizada com sucesso.');
+            ->with('success', __('Marcação atualizada com sucesso.'));
     }
 
     // ------------------------------------------------------------------
@@ -214,7 +214,7 @@ class AppointmentController extends Controller
 
         return redirect()
             ->route('appointments.index')
-            ->with('success', 'Marcação eliminada com sucesso.');
+            ->with('success', __('Marcação eliminada com sucesso.'));
     }
 
     // ------------------------------------------------------------------
@@ -230,13 +230,13 @@ class AppointmentController extends Controller
         // O admin passa sempre na policy, por isso o estado vê-se aqui também.
         if (! $appointment->canBeConfirmed()) {
             return back()->withErrors([
-                'status' => 'Apenas marcações pendentes podem ser confirmadas.',
+                'status' => __('Apenas marcações pendentes podem ser confirmadas.'),
             ]);
         }
 
         $appointment->confirmAppointment();
 
-        return back()->with('success', 'Marcação confirmada.');
+        return back()->with('success', __('Marcação confirmada.'));
     }
 
     public function complete(Appointment $appointment)
@@ -245,13 +245,13 @@ class AppointmentController extends Controller
 
         if (! $appointment->canBeCompleted()) {
             return back()->withErrors([
-                'status' => 'Apenas marcações confirmadas podem ser concluídas.',
+                'status' => __('Apenas marcações confirmadas podem ser concluídas.'),
             ]);
         }
 
         $appointment->completeAppointment();
 
-        return back()->with('success', 'Marcação concluída.');
+        return back()->with('success', __('Marcação concluída.'));
     }
 
     public function cancel(Appointment $appointment)
@@ -260,13 +260,13 @@ class AppointmentController extends Controller
 
         if (! $appointment->canBeCancelled()) {
             return back()->withErrors([
-                'status' => 'Esta marcação já não pode ser cancelada.',
+                'status' => __('Esta marcação já não pode ser cancelada.'),
             ]);
         }
 
         $appointment->cancelAppointment();
 
-        return back()->with('success', 'Marcação cancelada.');
+        return back()->with('success', __('Marcação cancelada.'));
     }
 
     // ------------------------------------------------------------------

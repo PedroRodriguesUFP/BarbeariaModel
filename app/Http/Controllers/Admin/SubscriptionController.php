@@ -41,12 +41,12 @@ class SubscriptionController extends Controller
         $this->authorize('update', $subscription);
 
         if (! $subscription->isActive()) {
-            return back()->with('error', 'Só uma subscrição ativa pode ser suspensa.');
+            return back()->with('error', __('Só uma subscrição ativa pode ser suspensa.'));
         }
 
         $subscription->forceFill(['status' => SubscriptionStatus::Suspended->value])->save();
 
-        return back()->with('success', 'Subscrição suspensa.');
+        return back()->with('success', __('Subscrição suspensa.'));
     }
 
     public function reactivate(Subscription $subscription)
@@ -54,15 +54,15 @@ class SubscriptionController extends Controller
         $this->authorize('update', $subscription);
 
         if ($subscription->status !== SubscriptionStatus::Suspended) {
-            return back()->with('error', 'Só uma subscrição suspensa pode ser reativada.');
+            return back()->with('error', __('Só uma subscrição suspensa pode ser reativada.'));
         }
 
         if ($subscription->end_date !== null && $subscription->end_date->lt(today())) {
-            return back()->with('error', 'O período desta subscrição já terminou: não pode ser reativada.');
+            return back()->with('error', __('O período desta subscrição já terminou: não pode ser reativada.'));
         }
 
         $subscription->forceFill(['status' => SubscriptionStatus::Active->value])->save();
 
-        return back()->with('success', 'Subscrição reativada.');
+        return back()->with('success', __('Subscrição reativada.'));
     }
 }

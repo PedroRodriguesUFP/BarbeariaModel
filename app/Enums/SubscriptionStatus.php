@@ -12,19 +12,19 @@ namespace App\Enums;
 enum SubscriptionStatus: string
 {
     case PendingPayment = 'pending_payment';
-    case Active         = 'active';
-    case Suspended      = 'suspended';
-    case Cancelled      = 'cancelled';
-    case Expired        = 'expired';
+    case Active = 'active';
+    case Suspended = 'suspended';
+    case Cancelled = 'cancelled';
+    case Expired = 'expired';
 
     public function label(): string
     {
         return match ($this) {
-            self::PendingPayment => 'Pagamento pendente',
-            self::Active         => 'Ativa',
-            self::Suspended      => 'Suspensa',
-            self::Cancelled      => 'Cancelada',
-            self::Expired        => 'Expirada',
+            self::PendingPayment => __('Pagamento pendente'),
+            self::Active => __('Ativa'),
+            self::Suspended => __('Suspensa'),
+            self::Cancelled => __('Cancelada'),
+            self::Expired => __('Expirada'),
         };
     }
 

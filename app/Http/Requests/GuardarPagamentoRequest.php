@@ -33,13 +33,13 @@ class GuardarPagamentoRequest extends FormRequest
     {
         $rules = [
             'appointment_id' => ['required', 'exists:appointments,id'],
-            'method'         => ['required', Rule::enum(PaymentMethod::class)],
+            'method' => ['required', Rule::enum(PaymentMethod::class)],
         ];
 
         if ($this->user()->isAdmin()) {
             $rules += [
-                'amount'  => ['required', 'numeric', 'min:0'],
-                'status'  => ['required', Rule::enum(PaymentStatus::class)],
+                'amount' => ['required', 'numeric', 'min:0'],
+                'status' => ['required', Rule::enum(PaymentStatus::class)],
                 'paid_at' => ['nullable', 'date'],
             ];
         }
@@ -50,12 +50,12 @@ class GuardarPagamentoRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'appointment_id.required' => 'Indique a marcação.',
-            'appointment_id.exists'   => 'A marcação indicada não existe.',
-            'method.required'         => 'Escolha a forma de pagamento.',
-            'amount.required'         => 'Indique o valor.',
-            'amount.min'              => 'O valor não pode ser negativo.',
-            'status.required'         => 'Indique o estado.',
+            'appointment_id.required' => __('Indique a marcação.'),
+            'appointment_id.exists' => __('A marcação indicada não existe.'),
+            'method.required' => __('Escolha a forma de pagamento.'),
+            'amount.required' => __('Indique o valor.'),
+            'amount.min' => __('O valor não pode ser negativo.'),
+            'status.required' => __('Indique o estado.'),
         ];
     }
 }

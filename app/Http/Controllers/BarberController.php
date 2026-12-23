@@ -139,7 +139,7 @@ class BarberController extends Controller
         }
 
         return redirect()->route('barber.availability')
-            ->with('success', 'Horário semanal atualizado com sucesso.');
+            ->with('success', __('Horário semanal atualizado com sucesso.'));
     }
 
     public function storeBlock(Request $request)
@@ -175,7 +175,7 @@ class BarberController extends Controller
         ]);
 
         return redirect()->route('barber.availability')
-            ->with('success', 'Bloqueio registado na agenda.');
+            ->with('success', __('Bloqueio registado na agenda.'));
     }
     // funcao ser
 
@@ -184,13 +184,13 @@ class BarberController extends Controller
         $barber = $request->user();
 
         if ($block->user_id !== $barber->id) {
-            abort(403, 'Não tens permissão para remover este bloqueio.');
+            abort(403, __('Não tens permissão para remover este bloqueio.'));
         }
 
         $block->delete();
 
         return redirect()->route('barber.availability')
-            ->with('success', 'Bloqueio removido.');
+            ->with('success', __('Bloqueio removido.'));
     }
 
     public function services(Request $request)

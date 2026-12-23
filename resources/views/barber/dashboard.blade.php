@@ -8,7 +8,7 @@
 
     <header class="page-head barber-dash-head animate-enter">
         <div>
-            <p class="eyebrow">ÁREA DE TRABALHO · {{ now()->translatedFormat('d \d\e F, Y') }}</p>
+            <p class="eyebrow">ÁREA DE TRABALHO · {{ now()->locale(app()->getLocale())->translatedFormat(app()->getLocale() === 'pt' ? 'd \d\e F, Y' : 'F j, Y') }}</p>
             <h1>{{ $greeting }}, {{ $barber->name }}</h1>
             <p class="muted">Aqui tens a tua agenda e o estado do dia.</p>
         </div>

@@ -30,11 +30,13 @@ class SubscriptionWindowOpened extends Notification implements ShouldQueue
         $mes = SubscriptionBookingService::monthLabel($this->month);
 
         return (new MailMessage)
-            ->subject('Já pode marcar os cortes de '.$mes)
-            ->greeting('Olá '.$notifiable->name.'!')
-            ->line('Abriu hoje a marcação para '.$mes.'.')
-            ->line('A sua subscrição inclui '.$this->subscription->plan->cuts_per_month.' marcações nesse mês.')
-            ->action('Marcar agora', route('appointments.create', ['use_subscription' => 1]))
-            ->line('As marcações não usadas num mês não passam para o seguinte.');
+            ->subject(__('Já pode marcar os cortes de :month', ['month' => $mes]))
+            ->greeting(__('Olá :name!', ['name' => $notifiable->name]))
+            ->line(__('Abriu hoje a marcação para :month.', ['month' => $mes]))
+            ->line(__('A sua subscrição inclui :count marcações nesse mês.', [
+                'count' => $this->subscription->plan->cuts_per_month,
+            ]))
+            ->action(__('Marcar agora'), route('appointments.create', ['use_subscription' => 1]))
+            ->line(__('As marcações não usadas num mês não passam para o seguinte.'));
     }
 }

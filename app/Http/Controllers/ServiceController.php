@@ -70,7 +70,7 @@ class ServiceController extends Controller
 
         return redirect()
             ->route('services.index')
-            ->with('success', 'Service created successfully.');
+            ->with('success', __('Service created successfully.'));
     }
 
     // Apresenta um serviço específico.
@@ -96,7 +96,7 @@ class ServiceController extends Controller
 
         return redirect()
             ->route('services.index')
-            ->with('success', 'Service updated successfully.');
+            ->with('success', __('Service updated successfully.'));
     }
 
     // Apaga um serviço.
@@ -108,6 +108,6 @@ class ServiceController extends Controller
 
         return redirect()
             ->route('services.index')
-            ->with('success', 'Service deleted successfully.');
+            ->with('success', __('Service deleted successfully.'));
     }
 }

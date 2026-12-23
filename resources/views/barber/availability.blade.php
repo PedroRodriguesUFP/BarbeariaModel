@@ -267,7 +267,7 @@
                             <article class="block-item">
                                 <div class="block-item__date" aria-hidden="true">
                                     <strong>{{ $blockDate->format('d') }}</strong>
-                                    <span>{{ $blockDate->translatedFormat('M') }}</span>
+                                    <span>{{ $blockDate->locale(app()->getLocale())->translatedFormat('M') }}</span>
                                 </div>
                                 <div class="block-item__body">
                                     <p class="block-item__reason">{{ $block->reason ?: 'Indisponibilidade' }}</p>

@@ -44,6 +44,6 @@ class ProfileController extends Controller
                 ->with('status', 'verification-link-sent');
         }
 
-        return Redirect::route('profile.edit')->with('success', 'Dados da conta atualizados.');
+        return Redirect::route('profile.edit')->with('success', __('Dados da conta atualizados.'));
     }
 }

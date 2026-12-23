@@ -21,7 +21,7 @@ class SubscriptionBulkBookingController extends Controller
         if ($subscription === null) {
             return redirect()
                 ->route('subscriptions.plans')
-                ->with('error', 'Precisa de uma subscrição ativa para marcar em bloco.');
+                ->with('error', __('Precisa de uma subscrição ativa para marcar em bloco.'));
         }
 
         $this->authorize('book', $subscription);
@@ -47,7 +47,7 @@ class SubscriptionBulkBookingController extends Controller
         if ($subscription === null) {
             return redirect()
                 ->route('subscriptions.plans')
-                ->with('error', 'Precisa de uma subscrição ativa para marcar em bloco.');
+                ->with('error', __('Precisa de uma subscrição ativa para marcar em bloco.'));
         }
 
         $this->authorize('book', $subscription);
@@ -72,6 +72,6 @@ class SubscriptionBulkBookingController extends Controller
 
         return redirect()
             ->route('subscriptions.show')
-            ->with('success', $created->count().' marcações criadas. Cobertas pela subscrição.');
+            ->with('success', __(':count marcações criadas. Cobertas pela subscrição.', ['count' => $created->count()]));
     }
 }

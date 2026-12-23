@@ -311,7 +311,7 @@ class SubscriptionBookingService
             $code = $this->sqlState($e);
 
             if ($code !== null && isset(self::DB_ERRORS[$code])) {
-                throw ValidationException::withMessages([$field => self::DB_ERRORS[$code]]);
+                throw ValidationException::withMessages([$field => __(self::DB_ERRORS[$code])]);
             }
 
             throw $e;
@@ -320,10 +320,11 @@ class SubscriptionBookingService
 
     public static function monthLabel(CarbonInterface $m): string
     {
-        $nomes = [1 => 'janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho',
-            'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+        $month = CarbonImmutable::instance($m)->locale(app()->getLocale());
 
-        return $nomes[(int) $m->format('n')].' de '.$m->format('Y');
+        return app()->getLocale() === 'pt'
+            ? $month->translatedFormat('F \\d\\e Y')
+            : $month->translatedFormat('F Y');
     }
 
     // ------------------------------------------------------------------
@@ -369,8 +370,10 @@ class SubscriptionBookingService
         $end = $s->end_date ? CarbonImmutable::instance($s->end_date)->startOfDay() : null;
 
         if ($date->lt($start) || ($end !== null && $date->gt($end))) {
-            $this->fail($field, $this->prefix($line).'a data tem de estar entre '
-                .$start->format('d/m/Y').' e '.($end?->format('d/m/Y') ?? '—').' (período da subscrição).');
+            $this->fail($field, __('A data tem de estar entre :start e :end (período da subscrição).', [
+                'start' => $start->format('d/m/Y'),
+                'end' => $end?->format('d/m/Y') ?? '—',
+            ]));
         }
     }
 
@@ -403,20 +406,25 @@ class SubscriptionBookingService
 
     private function windowMessage(Subscription $s, CarbonImmutable $date): string
     {
-        return 'A marcação para '.self::monthLabel($date).' só abre a '
-            .$this->windowOpensOn($s, $date)->format('d/m/Y').'.';
+        return __('A marcação para :month só abre a :date.', [
+            'month' => self::monthLabel($date),
+            'date' => $this->windowOpensOn($s, $date)->format('d/m/Y'),
+        ]);
     }
 
     private function quotaMessage(Subscription $s, CarbonImmutable $date): string
     {
         $quota = $this->quotaForMonth($s, $date);
 
-        return 'Já usou as '.$quota.' marcações de '.self::monthLabel($date).' incluídas na subscrição.';
+        return __('Já usou as :quota marcações de :month incluídas na subscrição.', [
+            'quota' => $quota,
+            'month' => self::monthLabel($date),
+        ]);
     }
 
     private function prefix(?int $line): string
     {
-        return $line === null ? '' : 'Linha '.($line + 1).': ';
+        return $line === null ? '' : __('Linha :number: ', ['number' => $line + 1]);
     }
 
     private function minutes(string $hhmm): int
@@ -446,6 +454,19 @@ class SubscriptionBookingService
      */
     private function fail(string $field, string $message): void
     {
-        throw ValidationException::withMessages([$field => ucfirst($message)]);
+        $message = ucfirst($message);
+
+        if (app()->getLocale() === 'en') {
+            $translations = app('translator')->getLoader()->load('en', '*', '*');
+            uksort($translations, fn (string $first, string $second): int => strlen($second) <=> strlen($first));
+
+            foreach ($translations as $source => $translation) {
+                if (str_contains($source, ' ') && stripos($message, $source) !== false) {
+                    $message = str_ireplace($source, $translation, $message);
+                }
+            }
+        }
+
+        throw ValidationException::withMessages([$field => __($message)]);
     }
 }

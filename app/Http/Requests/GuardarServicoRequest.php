@@ -40,18 +40,18 @@ class GuardarServicoRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'name.required' => 'Indique o nome do serviço.',
-            'name.string' => 'O nome do serviço tem de ser texto.',
-            'name.max' => 'O nome do serviço não pode exceder 255 caracteres.',
-            'description.string' => 'A descrição tem de ser texto.',
-            'price.required' => 'Indique o preço.',
-            'price.numeric' => 'O preço tem de ser um número válido.',
-            'price.min' => 'O preço não pode ser negativo.',
-            'duration_minutes.required' => 'Indique a duração em minutos.',
-            'duration_minutes.integer' => 'A duração tem de ser um número inteiro de minutos.',
-            'duration_minutes.min' => 'A duração tem de ser de pelo menos 1 minuto.',
-            'category.required' => 'Escolha a categoria.',
-            'category.enum' => 'A categoria selecionada não é válida.',
+            'name.required' => __('Indique o nome do serviço.'),
+            'name.string' => __('O nome do serviço tem de ser texto.'),
+            'name.max' => __('O nome do serviço não pode exceder 255 caracteres.'),
+            'description.string' => __('A descrição tem de ser texto.'),
+            'price.required' => __('Indique o preço.'),
+            'price.numeric' => __('O preço tem de ser um número válido.'),
+            'price.min' => __('O preço não pode ser negativo.'),
+            'duration_minutes.required' => __('Indique a duração em minutos.'),
+            'duration_minutes.integer' => __('A duração tem de ser um número inteiro de minutos.'),
+            'duration_minutes.min' => __('A duração tem de ser de pelo menos 1 minuto.'),
+            'category.required' => __('Escolha a categoria.'),
+            'category.enum' => __('A categoria selecionada não é válida.'),
         ];
     }
 }

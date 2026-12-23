@@ -44,25 +44,25 @@ class BarberController extends Controller
     {
         // 1. Validar os dados recebidos do formulário
         $data = $request->validate([
-            'name'          => ['required', 'string', 'max:255'],
-            'email'         => ['required', 'email', 'max:255', 'unique:users,email'],
-            'phone'         => ['nullable', 'string', 'max:30'],
-            'bio'           => ['nullable', 'string', 'max:2000'],
-            'password'      => ['required', 'confirmed', Password::min(8)],
-            'services'      => ['nullable', 'array'],
-            'services.*'    => ['exists:services,id'],
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'email', 'max:255', 'unique:users,email'],
+            'phone' => ['nullable', 'string', 'max:30'],
+            'bio' => ['nullable', 'string', 'max:2000'],
+            'password' => ['required', 'confirmed', Password::min(8)],
+            'services' => ['nullable', 'array'],
+            'services.*' => ['exists:services,id'],
             'default_hours' => ['nullable', 'boolean'],
         ]);
 
         // 2. Criar o utilizador e, à parte, atribuir-lhe a permissão (role) de barbeiro
         // ('role' não está no $fillable: nunca pode vir de mass assignment)
         $barber = User::create([
-            'name'     => $data['name'],
-            'email'    => $data['email'],
-            'phone'    => $data['phone'] ?? null,
-            'bio'      => $data['bio'] ?? null,
+            'name' => $data['name'],
+            'email' => $data['email'],
+            'phone' => $data['phone'] ?? null,
+            'bio' => $data['bio'] ?? null,
             'password' => $data['password'], // Assume-se que o model User faz o cast 'hashed'
-            'active'   => true,
+            'active' => true,
         ]);
         $barber->changeRole(UserRole::Barber);
 
@@ -76,7 +76,7 @@ class BarberController extends Controller
 
         return redirect()
             ->route('admin.barbers.index')
-            ->with('success', 'Barbeiro criado com sucesso.');
+            ->with('success', __('Barbeiro criado com sucesso.'));
     }
 
     /**
@@ -88,7 +88,7 @@ class BarberController extends Controller
 
         return view('admin.barbers.edit', [
             // O "load" garante que já enviamos os serviços atuais do barbeiro para a vista
-            'barber'   => $barber->load('services'),
+            'barber' => $barber->load('services'),
             'services' => Service::orderBy('name')->get(),
         ]);
     }
@@ -101,28 +101,28 @@ class BarberController extends Controller
         $this->ensureBarber($barber);
 
         $data = $request->validate([
-            'name'       => ['required', 'string', 'max:255'],
+            'name' => ['required', 'string', 'max:255'],
             // Permite manter o mesmo email ignorando a regra 'unique' para o próprio ID
-            'email'      => ['required', 'email', 'max:255', Rule::unique('users')->ignore($barber->id)],
-            'phone'      => ['nullable', 'string', 'max:30'],
-            'bio'        => ['nullable', 'string', 'max:2000'],
-            'password'   => ['nullable', 'confirmed', Password::min(8)],
-            'services'   => ['nullable', 'array'],
+            'email' => ['required', 'email', 'max:255', Rule::unique('users')->ignore($barber->id)],
+            'phone' => ['nullable', 'string', 'max:30'],
+            'bio' => ['nullable', 'string', 'max:2000'],
+            'password' => ['nullable', 'confirmed', Password::min(8)],
+            'services' => ['nullable', 'array'],
             'services.*' => ['exists:services,id'],
-            'active'     => ['nullable', 'boolean'],
+            'active' => ['nullable', 'boolean'],
         ]);
 
         // Atualizar dados base
         $barber->fill([
-            'name'   => $data['name'],
-            'email'  => $data['email'],
-            'phone'  => $data['phone'] ?? null,
-            'bio'    => $data['bio'] ?? null,
+            'name' => $data['name'],
+            'email' => $data['email'],
+            'phone' => $data['phone'] ?? null,
+            'bio' => $data['bio'] ?? null,
             'active' => $request->boolean('active'),
         ]);
 
         // Atualizar password apenas se o administrador preencheu esse campo
-        if (!empty($data['password'])) {
+        if (! empty($data['password'])) {
             $barber->password = $data['password'];
         }
 
@@ -131,7 +131,7 @@ class BarberController extends Controller
 
         return redirect()
             ->route('admin.barbers.index')
-            ->with('success', 'Barbeiro atualizado com sucesso.');
+            ->with('success', __('Barbeiro atualizado com sucesso.'));
     }
 
     /**
@@ -145,7 +145,7 @@ class BarberController extends Controller
         // Apagar forçaria a exclusão em cascata de pagamentos/marcações, arruinando a faturação e o histórico.
         if ($barber->appointmentsAsBarber()->exists()) {
             return back()->withErrors([
-                'barber' => 'Este barbeiro já possui histórico de marcações. Por favor, desativa a conta em vez de a eliminar.',
+                'barber' => __('Este barbeiro já possui histórico de marcações. Por favor, desativa a conta em vez de a eliminar.'),
             ]);
         }
 
@@ -153,7 +153,7 @@ class BarberController extends Controller
 
         return redirect()
             ->route('admin.barbers.index')
-            ->with('success', 'Barbeiro eliminado definitivamente.');
+            ->with('success', __('Barbeiro eliminado definitivamente.'));
     }
 
     /**
@@ -180,9 +180,9 @@ class BarberController extends Controller
 
         // Dia 6 (Sábado) apenas manhãs
         $barber->workingHours()->create([
-            'day_of_week' => 6, 
-            'start_time'  => '09:00', 
-            'end_time'    => '13:00'
+            'day_of_week' => 6,
+            'start_time' => '09:00',
+            'end_time' => '13:00',
         ]);
     }
 }

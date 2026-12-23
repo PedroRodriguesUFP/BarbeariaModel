@@ -56,7 +56,7 @@ Route::middleware('auth')->group(function () {
 
         return redirect()
             ->route('appointments.index')
-            ->with('success', 'Email verificado com sucesso.');
+            ->with('success', __('Email verificado com sucesso.'));
     })->middleware(['signed', 'throttle:6,1'])->name('verification.verify');
 
     Route::post('/email/verification-notification', function (Request $request) {

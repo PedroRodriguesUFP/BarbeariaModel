@@ -9,13 +9,13 @@ namespace App\Enums;
 enum BillingPeriod: string
 {
     case Monthly = 'monthly';
-    case Yearly  = 'yearly';
+    case Yearly = 'yearly';
 
     public function label(): string
     {
         return match ($this) {
-            self::Monthly => 'Mensal',
-            self::Yearly  => 'Anual',
+            self::Monthly => __('Mensal'),
+            self::Yearly => __('Anual'),
         };
     }
 }

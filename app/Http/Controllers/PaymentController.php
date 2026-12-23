@@ -133,7 +133,7 @@ class PaymentController extends Controller
 
         return redirect()
             ->route('payments.index')
-            ->with('success', 'Pagamento criado com sucesso.');
+            ->with('success', __('Pagamento criado com sucesso.'));
     }
 
     // ------------------------------------------------------------------
@@ -172,7 +172,7 @@ class PaymentController extends Controller
 
         return redirect()
             ->route('payments.index')
-            ->with('success', 'Pagamento atualizado com sucesso.');
+            ->with('success', __('Pagamento atualizado com sucesso.'));
     }
 
     // ------------------------------------------------------------------
@@ -187,7 +187,7 @@ class PaymentController extends Controller
 
         return redirect()
             ->route('payments.index')
-            ->with('success', 'Pagamento eliminado com sucesso.');
+            ->with('success', __('Pagamento eliminado com sucesso.'));
     }
 
     // ------------------------------------------------------------------
@@ -204,17 +204,17 @@ class PaymentController extends Controller
 
         // Só quem fez a marcação a pode pagar (ver a marcação não chega).
         if ((int) $appointment->customer_id !== (int) auth()->id()) {
-            abort(403, 'Só podes pagar marcações feitas por ti.');
+            abort(403, __('Só podes pagar marcações feitas por ti.'));
         }
 
         // RN-S09: marcações cobertas por subscrição não se pagam.
         if ($appointment->isCoveredBySubscription()) {
-            return back()->with('error', 'Esta marcação está coberta pela subscrição.');
+            return back()->with('error', __('Esta marcação está coberta pela subscrição.'));
         }
 
         // Evita cobrar duas vezes a mesma marcação.
         if ($this->isAlreadyPaid($appointment)) {
-            return back()->with('error', 'Esta marcação já está paga.');
+            return back()->with('error', __('Esta marcação já está paga.'));
         }
 
         try {
@@ -231,12 +231,12 @@ class PaymentController extends Controller
             // Timeout ou falha de rede, mesmo depois das tentativas automáticas.
             Log::warning('Stripe sem resposta (checkout): '.$e->getMessage());
 
-            return back()->with('error', 'O serviço de pagamento demorou demasiado a responder. Tenta novamente daqui a pouco.');
+            return back()->with('error', __('O serviço de pagamento demorou demasiado a responder. Tenta novamente daqui a pouco.'));
         } catch (\Exception $e) {
             // O detalhe técnico vai para o log; o cliente vê só uma mensagem simples.
             Log::error('Erro Stripe: '.$e->getMessage());
 
-            return back()->with('error', 'Serviço de pagamento indisponível.');
+            return back()->with('error', __('Serviço de pagamento indisponível.'));
         }
     }
 
@@ -301,7 +301,7 @@ class PaymentController extends Controller
 
         return redirect()
             ->route('payments.index')
-            ->with('success', 'Pagamento concluído com sucesso!');
+            ->with('success', __('Pagamento concluído com sucesso!'));
     }
 
     /**
@@ -311,7 +311,7 @@ class PaymentController extends Controller
     {
         return redirect()
             ->route('payments.index')
-            ->with('error', 'O pagamento foi cancelado.');
+            ->with('error', __('O pagamento foi cancelado.'));
     }
 
     // ------------------------------------------------------------------
@@ -322,7 +322,7 @@ class PaymentController extends Controller
     {
         return redirect()
             ->route('payments.index')
-            ->with('error', 'Não foi possível confirmar o pagamento.');
+            ->with('error', __('Não foi possível confirmar o pagamento.'));
     }
 
     // A marcação já tem algum pagamento com estado "paid"?

@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\Admin\BarberController as AdminBarberController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Admin\SubscriptionController as AdminSubscriptionController;
+use App\Http\Controllers\Admin\SubscriptionPlanController as AdminSubscriptionPlanController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\AppointmentController;
 use App\Http\Controllers\Auth\GoogleLoginController;
@@ -13,10 +15,20 @@ use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\ServiceController;
 use App\Http\Controllers\SubscriptionBulkBookingController;
 use App\Http\Controllers\SubscriptionController;
-use App\Http\Controllers\Admin\SubscriptionController as AdminSubscriptionController;
-use App\Http\Controllers\Admin\SubscriptionPlanController as AdminSubscriptionPlanController;
 use App\Models\Service;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+
+Route::get('/locale/{locale}', function (Request $request, string $locale) {
+    if (! in_array($locale, ['pt', 'en'], true)) {
+        abort(404);
+    }
+
+    $request->session()->put('locale', $locale);
+    app()->setLocale($locale);
+
+    return redirect()->to(url()->previous() ?: route('home'));
+})->name('locale.switch');
 
 // ======================================================
 // PÚBLICO

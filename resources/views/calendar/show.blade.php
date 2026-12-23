@@ -18,7 +18,7 @@
     <header class="page-head animate-enter">
         <div>
             <p class="eyebrow">AGENDA MENSAL · BARBEIRO</p>
-            <h1>{{ $barber->name }} — {{ ucfirst($month->translatedFormat('F Y')) }}</h1>
+            <h1>{{ $barber->name }} — {{ ucfirst($month->locale(app()->getLocale())->translatedFormat('F Y')) }}</h1>
         </div>
         <div class="actions">
             <a href="{{ $calendarUrl }}?month={{ $prevMonth }}" class="btn">← Mês anterior</a>
@@ -70,7 +70,7 @@
 
                     <div class="{{ $cellClass }}">
                         <div class="calendar-cell__header">
-                            <span class="calendar-cell__dayname">{{ $day['date']->translatedFormat('D') }}</span>
+                            <span class="calendar-cell__dayname">{{ $day['date']->locale(app()->getLocale())->translatedFormat('D') }}</span>
                             <span class="calendar-cell__number">
                                 {{ $day['date']->format('d') }}
                                 @if($day['isToday'])

@@ -164,8 +164,7 @@ class CalendarController extends Controller
                 ],
             ],
             [
-                'service_id.in' =>
-                    'Este barbeiro não realiza o serviço selecionado.',
+                'service_id.in' => 'Este barbeiro não realiza o serviço selecionado.',
             ]
         );
 
@@ -179,36 +178,28 @@ class CalendarController extends Controller
             $data['time']
         )) {
             throw ValidationException::withMessages([
-                'time' =>
-                    'Já tens outra marcação, bloqueio ou indisponibilidade nesse horário.',
+                'time' => 'Já tens outra marcação, bloqueio ou indisponibilidade nesse horário.',
             ]);
         }
 
         Appointment::create([
-            'date' =>
-                $data['date'],
+            'date' => $data['date'],
 
-            'time' =>
-                $data['time'],
+            'time' => $data['time'],
 
-            'service_id' =>
-                $service->id,
+            'service_id' => $service->id,
 
-            'barber_id' =>
-                $barber->id,
+            'barber_id' => $barber->id,
 
-            'customer_id' =>
-                $data['client_type'] === 'existing'
+            'customer_id' => $data['client_type'] === 'existing'
                     ? $data['customer_id']
                     : null,
 
-            'walk_in_name' =>
-                $data['client_type'] === 'walk_in'
+            'walk_in_name' => $data['client_type'] === 'walk_in'
                     ? $data['walk_in_name']
                     : null,
 
-            'walk_in_phone' =>
-                $data['client_type'] === 'walk_in'
+            'walk_in_phone' => $data['client_type'] === 'walk_in'
                     ? ($data['walk_in_phone'] ?? null)
                     : null,
         ]);
@@ -217,7 +208,7 @@ class CalendarController extends Controller
             ->route('calendar.mine')
             ->with(
                 'success',
-                'Marcação adicionada à agenda.'
+                __('Marcação adicionada à agenda.')
             );
     }
 
@@ -272,9 +263,8 @@ class CalendarController extends Controller
             ->orderBy('time')
             ->get()
             ->groupBy(
-                fn (Appointment $appointment) =>
-                    $appointment->date
-                        ->format('Y-m-d')
+                fn (Appointment $appointment) => $appointment->date
+                    ->format('Y-m-d')
             );
 
         $googleEvents = $calendar->busyEventsForCalendar(
@@ -291,29 +281,24 @@ class CalendarController extends Controller
 
             for ($i = 0; $i < 7; $i++) {
                 $week[] = [
-                    'date' =>
-                        $cursor->copy(),
+                    'date' => $cursor->copy(),
 
-                    'inMonth' =>
-                        $cursor->month ===
+                    'inMonth' => $cursor->month ===
                         $month->month,
 
-                    'isToday' =>
-                        $cursor->isToday(),
+                    'isToday' => $cursor->isToday(),
 
-                    'appointments' =>
-                        $appointments->get(
-                            $cursor->format(
-                                'Y-m-d'
-                            ),
-                            collect()
+                    'appointments' => $appointments->get(
+                        $cursor->format(
+                            'Y-m-d'
                         ),
+                        collect()
+                    ),
 
-                    'googleEvents' =>
-                        collect($googleEvents)->get(
-                            $cursor->format('Y-m-d'),
-                            []
-                        ),
+                    'googleEvents' => collect($googleEvents)->get(
+                        $cursor->format('Y-m-d'),
+                        []
+                    ),
                 ];
 
                 $cursor->addDay();
@@ -323,29 +308,23 @@ class CalendarController extends Controller
         }
 
         return [
-            'barber' =>
-                $barber,
+            'barber' => $barber,
 
-            'month' =>
-                $month,
+            'month' => $month,
 
-            'weeks' =>
-                $weeks,
+            'weeks' => $weeks,
 
-            'prevMonth' =>
-                $month
-                    ->copy()
-                    ->subMonth()
-                    ->format('Y-m'),
+            'prevMonth' => $month
+                ->copy()
+                ->subMonth()
+                ->format('Y-m'),
 
-            'nextMonth' =>
-                $month
-                    ->copy()
-                    ->addMonth()
-                    ->format('Y-m'),
+            'nextMonth' => $month
+                ->copy()
+                ->addMonth()
+                ->format('Y-m'),
 
-            'readOnly' =>
-                $readOnly,
+            'readOnly' => $readOnly,
         ];
     }
 }

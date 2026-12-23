@@ -60,7 +60,7 @@ class GoogleLoginController extends Controller
             return redirect()
                 ->route('login')
                 ->withErrors([
-                    'email' => 'Esta conta encontra-se desativada.',
+                    'email' => __('Esta conta encontra-se desativada.'),
                 ]);
         }
 
@@ -77,4 +77,3 @@ class GoogleLoginController extends Controller
         );
     }
 }
-

@@ -41,7 +41,7 @@ class SubscriptionPlanController extends Controller
 
         return redirect()
             ->route('admin.subscription-plans.index')
-            ->with('success', 'Plano criado.');
+            ->with('success', __('Plano criado.'));
     }
 
     public function edit(SubscriptionPlan $plan)
@@ -59,7 +59,7 @@ class SubscriptionPlanController extends Controller
 
         return redirect()
             ->route('admin.subscription-plans.index')
-            ->with('success', 'Plano atualizado.');
+            ->with('success', __('Plano atualizado.'));
     }
 
     public function destroy(SubscriptionPlan $plan)
@@ -71,14 +71,14 @@ class SubscriptionPlanController extends Controller
 
             return redirect()
                 ->route('admin.subscription-plans.index')
-                ->with('success', 'O plano tem subscrições, por isso foi desativado em vez de apagado.');
+                ->with('success', __('O plano tem subscrições, por isso foi desativado em vez de apagado.'));
         }
 
         $plan->delete();
 
         return redirect()
             ->route('admin.subscription-plans.index')
-            ->with('success', 'Plano eliminado.');
+            ->with('success', __('Plano eliminado.'));
     }
 
     private function validated(Request $request, ?SubscriptionPlan $plan = null): array

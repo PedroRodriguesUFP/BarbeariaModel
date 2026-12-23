@@ -41,7 +41,7 @@ class GoogleCalendarController extends Controller
             ]);
 
             return $this->availabilityRedirect()->withErrors([
-                'google_calendar' => 'Nao foi possivel ligar a conta Google. Tenta novamente.',
+                'google_calendar' => __('Nao foi possivel ligar a conta Google. Tenta novamente.'),
             ]);
         }
 
@@ -52,7 +52,7 @@ class GoogleCalendarController extends Controller
 
         if ($alreadyConnected) {
             return $this->availabilityRedirect()->withErrors([
-                'google_calendar' => 'Esta conta Google ja esta ligada a outro barbeiro.',
+                'google_calendar' => __('Esta conta Google ja esta ligada a outro barbeiro.'),
             ]);
         }
 
@@ -60,7 +60,7 @@ class GoogleCalendarController extends Controller
 
         if (! $refreshToken && $barber->google_calendar_google_id !== $googleAccount->getId()) {
             return $this->availabilityRedirect()->withErrors([
-                'google_calendar' => 'O Google nao devolveu permissao offline. Volta a tentar a ligacao.',
+                'google_calendar' => __('O Google nao devolveu permissao offline. Volta a tentar a ligacao.'),
             ]);
         }
 
@@ -81,7 +81,7 @@ class GoogleCalendarController extends Controller
                 }
             });
 
-        return $this->availabilityRedirect()->with('success', 'Google Calendar ligado. As marcacoes confirmadas serao sincronizadas.');
+        return $this->availabilityRedirect()->with('success', __('Google Calendar ligado. As marcacoes confirmadas serao sincronizadas.'));
     }
 
     public function disconnect(Request $request, GoogleCalendarService $calendar): RedirectResponse
@@ -110,11 +110,11 @@ class GoogleCalendarController extends Controller
 
         $response = $this->availabilityRedirect()->with(
             'success',
-            'Google Calendar desligado. Os eventos ja criados continuam no calendario Google.'
+            __('Google Calendar desligado. Os eventos ja criados continuam no calendario Google.')
         );
 
         if ($revocationFailed) {
-            $response->with('warning', 'Nao foi possivel revogar o acesso junto da Google. Remove a aplicacao nas definicoes da tua conta Google.');
+            $response->with('warning', __('Nao foi possivel revogar o acesso junto da Google. Remove a aplicacao nas definicoes da tua conta Google.'));
         }
 
         return $response;
@@ -126,7 +126,7 @@ class GoogleCalendarController extends Controller
 
         if (! $barber->hasGoogleCalendarConnection()) {
             return $this->availabilityRedirect()->withErrors([
-                'google_calendar' => 'Liga primeiro uma conta Google Calendar.',
+                'google_calendar' => __('Liga primeiro uma conta Google Calendar.'),
             ]);
         }
 
@@ -138,7 +138,7 @@ class GoogleCalendarController extends Controller
                 }
             });
 
-        return $this->availabilityRedirect()->with('success', 'As sincronizacoes com erro foram colocadas novamente na fila.');
+        return $this->availabilityRedirect()->with('success', __('As sincronizacoes com erro foram colocadas novamente na fila.'));
     }
 
     private function provider(): GoogleProvider

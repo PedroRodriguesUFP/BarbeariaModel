@@ -23,14 +23,28 @@ return [
     | Database Connections
     |--------------------------------------------------------------------------
     |
-    | O projeto usa só PostgreSQL (BDAD e PWLS partilham a mesma base de dados).
-    | O esquema em BasedeDados/sql usa recursos próprios do PostgreSQL
-    | (índices parciais, colunas geradas, num_nonnulls), por isso não há
-    | outras ligações configuradas.
+    | PostgreSQL continua a ser o destino principal do projeto. SQLite está
+    | disponível apenas como alternativa local quando o ambiente não dispõe
+    | de PostgreSQL ou Docker.
     |
     */
 
     'connections' => [
+
+        'sqlite' => [
+            'driver' => 'sqlite',
+            'url' => env('DB_URL'),
+            'database' => env('DB_DATABASE', database_path('database.sqlite')),
+            'prefix' => '',
+            'prefix_indexes' => null,
+            'mask_bindings_in_exception_messages' => env('DB_MASK_BINDINGS', false),
+            'foreign_key_constraints' => env('DB_FOREIGN_KEYS', true),
+            'busy_timeout' => null,
+            'journal_mode' => null,
+            'synchronous' => null,
+            'transaction_mode' => 'DEFERRED',
+            'pragmas' => [],
+        ],
 
         'pgsql' => [
             'driver' => 'pgsql',

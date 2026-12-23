@@ -176,3 +176,72 @@
 @media (prefers-reduced-motion: reduce) {
     .kpi, .chart-card { transition: none; transform: none; }
 }
+
+@media (max-width: 40rem) {
+    .kpis {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.75rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .kpi {
+        min-width: 0;
+        padding: 0.85rem;
+        box-shadow: 0.25rem 0.25rem 0 var(--ink);
+    }
+
+    .kpi .value {
+        font-size: clamp(1.25rem, 6vw, 1.8rem);
+        overflow-wrap: anywhere;
+    }
+
+    .kpi .label {
+        font-size: 0.78rem;
+        line-height: 1.25;
+    }
+
+    .kpi-icon {
+        width: 1.75rem;
+        height: 1.75rem;
+    }
+
+    .charts {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1rem;
+    }
+
+    .chart-card {
+        padding: 0.9rem;
+    }
+
+    .chart-box,
+    .chart-card.wide .chart-box {
+        height: 13rem;
+    }
+
+    .filters {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        padding: 0.85rem;
+    }
+
+    .filters .field {
+        min-width: 0;
+        width: 100%;
+    }
+
+    .checks {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .section-title {
+        align-items: flex-start;
+        font-size: 1.2rem;
+    }
+}
+
+@media (max-width: 22.5rem) {
+    .kpis {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

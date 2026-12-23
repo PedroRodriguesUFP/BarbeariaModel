@@ -90,7 +90,7 @@ class ReviewController extends Controller
 
         return redirect()
             ->route('reviews.index')
-            ->with('success', 'Avaliações criadas com sucesso.');
+            ->with('success', __('Avaliações criadas com sucesso.'));
     }
 
     public function show(Review $review)
@@ -126,7 +126,7 @@ class ReviewController extends Controller
 
         return redirect()
             ->route('reviews.index')
-            ->with('success', 'Avaliação atualizada com sucesso.');
+            ->with('success', __('Avaliação atualizada com sucesso.'));
     }
 
     public function destroy(Review $review)
@@ -139,7 +139,7 @@ class ReviewController extends Controller
             ->route('reviews.index')
             ->with(
                 'success',
-                'Avaliação eliminada com sucesso.'
+                __('Avaliação eliminada com sucesso.')
             );
     }
 }

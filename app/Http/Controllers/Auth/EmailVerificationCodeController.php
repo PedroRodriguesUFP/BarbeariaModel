@@ -28,15 +28,15 @@ class EmailVerificationCodeController extends Controller
         if ($user->hasVerifiedEmail()) {
             return redirect()->intended(route($user->homeRoute()));
         }
-            
+
         if (! $user->verifyEmailCode($request->string('code')->toString())) {
             return back()->withErrors([
-                'code' => 'O código introduzido é inválido ou já expirou. Clica em "Reenviar código" para receber um novo.',
+                'code' => __('O código introduzido é inválido ou já expirou. Clica em "Reenviar código" para receber um novo.'),
             ]);
         }
 
         return redirect()
             ->route('appointments.index')
-            ->with('success', 'Email verificado com sucesso! A tua conta está ativa.');
+            ->with('success', __('Email verificado com sucesso! A tua conta está ativa.'));
     }
 }

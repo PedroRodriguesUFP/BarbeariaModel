@@ -108,7 +108,7 @@ class SubscriptionController extends Controller
         if ($subscription === null) {
             return redirect()
                 ->route('subscriptions.show')
-                ->with('error', 'Já tem uma subscrição. Só pode ter uma de cada vez.');
+                ->with('error', __('Já tem uma subscrição. Só pode ter uma de cada vez.'));
         }
 
         $subscription->load(['plan', 'user']);
@@ -124,11 +124,11 @@ class SubscriptionController extends Controller
         } catch (ApiConnectionException $e) {
             Log::warning('Stripe sem resposta (subscrição): '.$e->getMessage());
 
-            return back()->with('error', 'O serviço de pagamento demorou demasiado a responder. Tente novamente daqui a pouco.');
+            return back()->with('error', __('O serviço de pagamento demorou demasiado a responder. Tente novamente daqui a pouco.'));
         } catch (\Exception $e) {
             Log::error('Erro Stripe (subscrição): '.$e->getMessage());
 
-            return back()->with('error', 'Serviço de pagamento indisponível.');
+            return back()->with('error', __('Serviço de pagamento indisponível.'));
         }
     }
 
@@ -165,7 +165,7 @@ class SubscriptionController extends Controller
 
         return redirect()
             ->route('subscriptions.show')
-            ->with('success', 'Subscrição ativa. Já pode marcar.');
+            ->with('success', __('Subscrição ativa. Já pode marcar.'));
     }
 
     // O cliente desistiu na Stripe: a subscrição fica pendente e pode retomar a compra.
@@ -173,13 +173,13 @@ class SubscriptionController extends Controller
     {
         return redirect()
             ->route('subscriptions.plans')
-            ->with('error', 'O pagamento foi cancelado. Pode tentar de novo quando quiser.');
+            ->with('error', __('O pagamento foi cancelado. Pode tentar de novo quando quiser.'));
     }
 
     private function notConfirmed()
     {
         return redirect()
             ->route('subscriptions.plans')
-            ->with('error', 'Ainda não foi possível confirmar o pagamento. Se pagou, a subscrição fica ativa dentro de momentos.');
+            ->with('error', __('Ainda não foi possível confirmar o pagamento. Se pagou, a subscrição fica ativa dentro de momentos.'));
     }
 }

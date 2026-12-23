@@ -79,7 +79,7 @@ class GuardarMarcacaoRequest extends FormRequest
                     : $this->user();
 
                 if ($customer?->activeSubscription() === null) {
-                    $validator->errors()->add('use_subscription', 'Não existe uma subscrição ativa para usar nesta marcação.');
+                    $validator->errors()->add('use_subscription', __('Não existe uma subscrição ativa para usar nesta marcação.'));
                 }
             },
         ];
@@ -100,16 +100,16 @@ class GuardarMarcacaoRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'date.required'        => 'Indique a data.',
-            'date.after_or_equal'  => 'A data não pode ser anterior a hoje.',
-            'time.required'        => 'Indique a hora.',
-            'time.date_format'     => 'A hora tem de estar no formato HH:MM.',
-            'barber_id.required'   => 'Escolha um barbeiro.',
-            'barber_id.exists'     => 'O barbeiro escolhido não é válido.',
-            'service_id.required'  => 'Escolha um serviço.',
-            'customer_id.required' => 'Escolha o cliente.',
-            'customer_id.exists'   => 'O cliente escolhido não é válido.',
-            'use_subscription.boolean' => 'Indique se quer usar a subscrição.',
+            'date.required' => __('Indique a data.'),
+            'date.after_or_equal' => __('A data não pode ser anterior a hoje.'),
+            'time.required' => __('Indique a hora.'),
+            'time.date_format' => __('A hora tem de estar no formato HH:MM.'),
+            'barber_id.required' => __('Escolha um barbeiro.'),
+            'barber_id.exists' => __('O barbeiro escolhido não é válido.'),
+            'service_id.required' => __('Escolha um serviço.'),
+            'customer_id.required' => __('Escolha o cliente.'),
+            'customer_id.exists' => __('O cliente escolhido não é válido.'),
+            'use_subscription.boolean' => __('Indique se quer usar a subscrição.'),
         ];
     }
 }

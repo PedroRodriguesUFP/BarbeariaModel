@@ -36,7 +36,7 @@ class PasswordResetLinkController extends Controller
 
         return back()->with(
             'success',
-            'Se existir uma conta com esse email, vai receber instruções para repor a password.'
+            __('Se existir uma conta com esse email, vai receber instruções para repor a password.')
         );
     }
 }
