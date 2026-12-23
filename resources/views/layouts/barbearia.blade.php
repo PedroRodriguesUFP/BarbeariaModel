@@ -344,6 +344,10 @@
 
             @endauth
 
+            <a href="{{ route('privacidade') }}">
+                Política de Privacidade
+            </a>
+
         </div>
 
     </footer>

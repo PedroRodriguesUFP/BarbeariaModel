@@ -25,7 +25,8 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        if ($this->app->isProduction()) {
+        // Só força HTTPS quando o endereço público configurado é HTTPS.
+        if (str_starts_with(config('app.url'), 'https://')) {
             URL::forceScheme('https');
         }
         Appointment::observe(AppointmentObserver::class);
