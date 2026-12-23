@@ -1,13 +1,18 @@
 services:
   app:
     build: .
-    ports: ['8080:80']
+    ports:
+      - '${APP_PORT:-8080}:80'
+      - '${HTTPS_PORT:-8443}:443'
+    restart: unless-stopped
+    volumes: ['caddy_data:/data', 'caddy_config:/config']
     env_file: .env
     depends_on:
       db: { condition: service_healthy }
   db:
     image: postgres:16
-    ports: ['5432:5432']   
+    ports: ['127.0.0.1:5432:5432']
+    restart: unless-stopped
     environment:
       POSTGRES_DB: barbearia
       POSTGRES_USER: postgres
@@ -18,3 +23,5 @@ services:
       interval: 5s
 volumes:
   dados:
+  caddy_data:
+  caddy_config:

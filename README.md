@@ -93,11 +93,44 @@ A aplicação fica em http://localhost:8080
 |---|---|---|
 | Administrador | admin@example.com | password |
 | Cliente | client@example.com | password |
-| Barbeiro | barber@example.com | password |
+| Barbeiro | rui.martins@example.com | password |
 
 ## Aplicação publicada
 
-<URL público>
+https://92-5-13-12.sslip.io
+
+### Instalação no servidor (Ubuntu na Oracle Cloud, com Docker)
+
+Requisitos: Docker, Docker Compose, Git e as portas 80 e 443 (TCP) abertas na Oracle Cloud.
+
+```bash
+git clone https://github.com/PedroRodriguesUFP/BarbeariaModel.git
+cd BarbeariaModel
+cp .env.example .env
+```
+
+Definir no `.env`:
+
+```
+APP_ENV=production
+APP_DEBUG=false
+APP_URL=https://92-5-13-12.sslip.io
+SITE_ADDRESS=92-5-13-12.sslip.io
+APP_PORT=80
+HTTPS_PORT=443
+SESSION_SECURE_COOKIE=true
+DB_HOST=db
+DB_PASSWORD=<palavra-passe forte>
+```
+
+```bash
+docker compose build
+docker compose run --rm --no-deps app php artisan key:generate --show   # colar em APP_KEY no .env
+docker compose up -d
+docker compose exec app php artisan migrate --force --seed
+```
+
+O certificado HTTPS é pedido e renovado automaticamente pelo Caddy.
 
 ## Testes
 

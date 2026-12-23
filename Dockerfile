@@ -57,4 +57,5 @@ ENV PORT=80 \
 
 USER www-data
 
-CMD ["frankenphp", "run", "--config", "/etc/frankenphp/Caddyfile"]
+# SITE_ADDRESS com um domínio ativa o HTTPS automático; sem ele serve HTTP em $PORT.
+CMD ["sh", "-c", "SITE_ADDRESS=\"${SITE_ADDRESS:-:$PORT}\" exec frankenphp run --config /etc/frankenphp/Caddyfile"]
