@@ -28,6 +28,8 @@ Route::get('/', function () {
     return view('welcome', compact('services'));
 })->name('home');
 
+Route::view('/privacidade', 'privacidade')->name('privacidade');
+
 // Consulta pública dos serviços.
 // A administração (create/edit/...) está mais abaixo e tem de vir antes de /services/{service}.
 Route::middleware(['auth', 'verified', 'role:admin'])->group(function () {
