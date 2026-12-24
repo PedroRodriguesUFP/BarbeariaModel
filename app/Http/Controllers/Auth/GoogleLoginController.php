@@ -17,9 +17,8 @@ class GoogleLoginController extends Controller
 
     public function callback()
     {
-        $googleUser = Socialite::driver('google')
-            ->stateless() // serve para evitar problemas com cookies e sessões em testes
-            ->user();
+        // Sem stateless(): mantém a proteção "state" contra CSRF no fluxo OAuth.
+        $googleUser = Socialite::driver('google')->user();
 
         // Procura primeiro pelo Google ID.
         $user = User::where(
@@ -27,19 +26,16 @@ class GoogleLoginController extends Controller
             $googleUser->getId()
         )->first();
 
-        // Se já existir uma conta com o mesmo email,
-        // associa essa conta ao Google.
-        if (! $user) {
-            $user = User::where(
-                'email',
-                $googleUser->getEmail()
-            )->first();
-
-            if ($user) {
-                $user->update([
-                    'google_id' => $googleUser->getId(),
+        // Já existe uma conta com este email, mas ainda não ligada ao Google?
+        // Não ligamos automaticamente: quem se registou primeiro com o email
+        // de outra pessoa não pode ficar com a conta assim que a vítima tentar
+        // entrar com Google. A ligação só se confirma a pedir login normal.
+        if (! $user && User::where('email', $googleUser->getEmail())->exists()) {
+            return redirect()
+                ->route('login')
+                ->withErrors([
+                    'email' => __('Já existe uma conta com este email. Inicie sessão com a password para a associar ao Google.'),
                 ]);
-            }
         }
 
         // Se não existir conta, cria um cliente novo.

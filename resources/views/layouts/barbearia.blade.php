@@ -405,14 +405,16 @@
         defer
     ></script>
 
-    <script>
-        window.BarbeariaTranslations = @json(app('translator')->getLoader()->load('en', '*', '*'));
-    </script>
+    @if (app()->getLocale() === 'en')
+        <script>
+            window.BarbeariaTranslations = @json(app('translator')->getLoader()->load('en', '*', '*'));
+        </script>
 
-    <script
-        src="{{ asset('js/site-translator.js') }}"
-        defer
-    ></script>
+        <script
+            src="{{ asset('js/site-translator.js') }}"
+            defer
+        ></script>
+    @endif
 
     @stack('scripts')
 

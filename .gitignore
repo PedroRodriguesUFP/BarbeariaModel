@@ -35,3 +35,10 @@ BasedeDados/experiencias/concorrencia/*/out*.txt
 # Binários e patches acidentais — nunca versionar
 *.phar
 *.patch
+
+# Configuracao de ferramentas de IA (mantida localmente, fora do repositorio)
+AGENTS.md
+CLAUDE.md
+.mcp.json
+boost.json
+.claude/

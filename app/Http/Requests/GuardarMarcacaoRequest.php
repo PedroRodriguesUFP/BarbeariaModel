@@ -5,6 +5,7 @@ namespace App\Http\Requests;
 use App\Enums\UserRole;
 use App\Models\Appointment;
 use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -80,6 +81,23 @@ class GuardarMarcacaoRequest extends FormRequest
 
                 if ($customer?->activeSubscription() === null) {
                     $validator->errors()->add('use_subscription', __('Não existe uma subscrição ativa para usar nesta marcação.'));
+                }
+            },
+
+            // O "date => after_or_equal:today" sozinho deixa passar qualquer
+            // hora de hoje, mesmo já passada. O picker de horários só pinta
+            // isso a cinzento em JavaScript; o campo "time" continua editável
+            // à mão, por isso o bloqueio tem de estar aqui também.
+            function (Validator $validator) {
+                $date = $this->input('date');
+                $time = $this->input('time');
+
+                if (! $date || ! $time || $validator->errors()->hasAny(['date', 'time'])) {
+                    return;
+                }
+
+                if (Carbon::parse($date.' '.$time)->isPast()) {
+                    $validator->errors()->add('time', __('Não é possível marcar para uma hora que já passou.'));
                 }
             },
         ];

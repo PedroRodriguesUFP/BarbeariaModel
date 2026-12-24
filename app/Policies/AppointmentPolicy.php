@@ -54,15 +54,17 @@ class AppointmentPolicy
             && $appointment->canBeCancelled();
     }
 
-    // Editar e apagar seguem a regra de cancelar.
+    // Editar e apagar seguem a regra de cancelar, mas nunca numa marcação já
+    // paga: apagar fazia o pagamento desaparecer em cascata, e editar deixava
+    // trocar para um serviço mais caro sem voltar a cobrar, continuando "paga".
     public function update(User $user, Appointment $appointment): bool
     {
-        return $this->cancel($user, $appointment);
+        return $this->cancel($user, $appointment) && ! $appointment->isPaid();
     }
 
     public function delete(User $user, Appointment $appointment): bool
     {
-        return $this->cancel($user, $appointment);
+        return $this->cancel($user, $appointment) && ! $appointment->isPaid();
     }
 
     private function isCustomerOf(User $user, Appointment $appointment): bool

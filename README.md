@@ -1,107 +1,106 @@
-# BarbeariaModel — BDAD 2026/27 (UFP)
+# Barbearia
 
-Projeto prático da UC de Bases de Dados (Engenharia Informática, UFP, 3º ano, 1º semestre): modelação e implementação de uma base de dados relacional para a gestão de uma barbearia, com uma aplicação Laravel a consumir esse modelo.
+A full-stack web application for managing a barbershop with multiple barbers:
+service booking, barber scheduling, online payments and subscriptions. Built
+with Laravel for the PWLS (Programação Web do lado do Servidor) course project,
+University Fernando Pessoa — 2026/27.
 
-## Contexto escolhido
-
-O enunciado da UC disponibiliza três contextos (Alojamento, Transportes, Loja online); o grupo desenvolveu, com aceitação prévia do docente, o contexto **Barbearia**: gestão de utilizadores (clientes, barbeiros, administradores), serviços, habilitações dos barbeiros, horários e exceções de agenda, marcações (com ou sem conta), subscrições mensais, pagamentos e avaliações.
-
-## Elementos do grupo
+## Team
 
 - Pedro Rodrigues — nº 2024114929
 - Guilherme Taipa — nº 2024118263
 
-## Objetivo e âmbito
+## Features
 
-Representar, do nível conceptual (EA) ao relacional, os dados e regras necessários para gerir uma barbearia, implementar esse modelo em PostgreSQL com restrições declarativas e testes de integridade, e alinhar a aplicação Laravel (nomes, enums, colunas) com o SQL final.
+- **Authentication** — email/password and Google (Socialite); roles: client,
+  barber, admin.
+- **Services** — managed by the admin (name, price, duration, category).
+- **Appointments** — booking, listing, editing and cancellation, validated
+  against barber availability, working hours, schedule blocks and public
+  holidays.
+- **Payments** — Stripe Checkout (card) or cash/manual, recorded with a
+  webhook as a safety net for interrupted sessions.
+- **Subscriptions** — recurring plans with a quota of included appointments,
+  plus bulk booking.
+- **Reviews** — clients can review completed appointments.
+- **Google Calendar sync** — a barber's confirmed appointments sync to their
+  own calendar.
+- **REST API (v1)** — token-based, documented in [`docs/api.md`](docs/api.md).
+- **Internationalization** — Portuguese and English.
 
-Um utilizador com papel de barbeiro pode também marcar um serviço com outro barbeiro; nessa situação atua como cliente e a marcação ocupa a sua disponibilidade como qualquer outra.
+## Tech stack
 
-## Organização do repositório
+- Laravel 13, PHP 8.4
+- PostgreSQL 16
+- Stripe, Google OAuth / Calendar API, Nager.Date (public holidays)
+- Docker Compose (FrankenPHP/Caddy + PostgreSQL)
+- Pest for testing
 
-- **`BasedeDados/`** — entregável da UC de Bases de Dados (v3.0: Fases 1+2+3):
-  - `sql/` — `01_schema.sql` (esquema), `02_seed.sql` (dados de teste), `03_consultas.sql` (Q01–Q11), `05_vistas.sql` (vistas), `06_roles.sql` (papéis/privilégios), `07_triggers.sql` (trigger RN05 + opcional, com janela/bloco das subscrições), `04_testes_integridade.sql` + `08_testes_fase3.sql` + `09_testes_subscricoes.sql` (106 testes de integridade/RBAC/subscrições)
-  - `docs/fase1.md` — glossário, requisitos, regras de negócio, atores/necessidades e modelo conceptual
-  - `docs/fase2/` — correções à Fase 1, mapeamento relacional, normalização, dados/consultas, alterações necessárias no Laravel e no diagrama ER
-  - `docs/fase3/` — consultas novas, vistas/roles, triggers/testes, transações, concorrência, desempenho e índices (rastreabilidade completa)
-  - `docs/evolucao.md` — histórico v1.0 → v2.0 → v3.0
-  - `experiencias/` — transações, concorrência (duas sessões coordenadas) e desempenho (dados sintéticos + EXPLAIN)
-  - `modelo/` — diagramas (Chen — modelo final —, UML, antigos)
-  - `run_all.sh` / `run_desempenho.sh` — recriam a base de dados do zero e correm tudo
-- **Restante repositório** — a aplicação Laravel (`app/`, `resources/`, `routes/`, `database/migrations`, `tests/`) que implementa a barbearia sobre (uma versão evolutiva d)o mesmo modelo de dados.
+## Running locally with Docker
 
-## Como reproduzir
-
-### Base de dados (PostgreSQL 16)
 ```bash
-cd BasedeDados
-./run_all.sh barbearia        # dropdb/createdb + schema + seed + consultas + vistas + roles + trigger + testes (106/106)
-./run_desempenho.sh           # BD separada barbearia_perf: dados sintéticos + EXPLAIN + índice de desempenho
+git clone https://github.com/PedroRodriguesUFP/BarbeariaModel.git
+cd BarbeariaModel
+cp .env.example .env
+php artisan key:generate --show   # paste the result into APP_KEY in .env
+docker compose up -d --build
+docker compose exec db createdb -U postgres barbearia_test
+docker compose exec app php artisan migrate --seed
 ```
-Ver `BasedeDados/README.md` para correr cada script isoladamente, e
-`BasedeDados/docs/fase3/` para a análise de cada tarefa da Fase 3.
 
-### Aplicação Laravel (PostgreSQL)
-A aplicação usa **apenas PostgreSQL** (requisito PHP 8.4 ou superior).
+The application runs at `http://localhost:8080`.
+
+## Running locally without Docker
+
+Requires PostgreSQL 16 and PHP 8.4+.
+
 ```bash
-createdb barbearia            # e, para os testes: createdb barbearia_test
+createdb barbearia
+createdb barbearia_test   # used by the automated tests
 composer install
-cp .env.example .env          # ajustar DB_USERNAME / DB_PASSWORD se necessário
+cp .env.example .env      # adjust DB_USERNAME / DB_PASSWORD if needed
 php artisan key:generate
 php artisan migrate --seed
 npm install && npm run build
 php artisan serve
 ```
 
-## Publicar
+## Environment variables
 
-```bash
-php artisan migrate --force
-php artisan config:cache
-php artisan route:cache
-php artisan view:cache
-``` 
+Every environment-dependent and sensitive value is read from `.env` (never
+committed). See `.env.example` for the full list, including database,
+session, queue, mail, Google OAuth/Calendar and Stripe settings.
 
-### Subscrições (tarefas agendadas e Stripe)
-- Cron do servidor (uma linha): `* * * * * cd /caminho/da/app && php artisan schedule:run >> /dev/null 2>&1`.
-  Corre `subscriptions:expire` (00:10, expira subscrições e limpa compras pendentes) e
-  `subscriptions:notify-window` (09:00, avisa quando abre a janela de marcação).
-- Webhook da Stripe: `POST /api/stripe/webhook` com os eventos `checkout.session.completed`
-  e `checkout.session.expired`.
-- Planos de arranque: `php artisan db:seed --class=SubscriptionPlanSeeder` (mensal 25 € e anual 250 €).
+## Background tasks (subscriptions) and Stripe webhook
 
-### Testes automatizados da aplicação
-Correm na base `barbearia_test` (definida em `phpunit.xml`), nunca na base de desenvolvimento.
+- Server cron (one line): `* * * * * cd /path/to/app && php artisan schedule:run >> /dev/null 2>&1`.
+  Runs `subscriptions:expire` (00:10) and `subscriptions:notify-window` (09:00).
+- Stripe webhook endpoint: `POST /api/stripe/webhook`, listening to
+  `checkout.session.completed`, `checkout.session.async_payment_succeeded` and
+  `checkout.session.expired`.
+- Seed the starter plans: `php artisan db:seed --class=SubscriptionPlanSeeder`.
+
+## Testing
+
+Tests run against the `barbearia_test` database (configured in `phpunit.xml`),
+never the development database.
+
 ```bash
 composer test
 ```
-## Arrancar com Docker
 
-```bash
-cp .env.example .env      # DB_HOST=db, DB_USERNAME=postgres, DB_PASSWORD=<a tua palavra-passe local>
-php artisan key:generate --show   # colar a chave em APP_KEY no .env
-docker compose up -d --build
-docker compose exec db createdb -U postgres barbearia_test
-docker compose exec app php artisan migrate --seed
-```
+## Demo credentials
 
-A aplicação fica em http://localhost:8080
+Demo credentials for each role (admin, client, barber) are provided in the
+technical report submitted separately, not here — both the repository and the
+published application are public.
 
-## Credenciais de demonstração
+## Deployment
 
-| Perfil | Email | Palavra-passe |
-|---|---|---|
-| Administrador | admin@example.com | password |
-| Cliente | client@example.com | password |
-| Barbeiro | rui.martins@example.com | password |
+Published application: **https://92-5-13-12.sslip.io**
 
-## Aplicação publicada
-
-https://92-5-13-12.sslip.io
-
-### Instalação no servidor (Ubuntu na Oracle Cloud, com Docker)
-
-Requisitos: Docker, Docker Compose, Git e as portas 80 e 443 (TCP) abertas na Oracle Cloud.
+Production environment: a self-managed Ubuntu VM on Oracle Cloud, running
+Docker. Required: Docker, Docker Compose, Git, and ports 80/443 (TCP) open.
 
 ```bash
 git clone https://github.com/PedroRodriguesUFP/BarbeariaModel.git
@@ -109,7 +108,7 @@ cd BarbeariaModel
 cp .env.example .env
 ```
 
-Definir no `.env`:
+Set in `.env`:
 
 ```
 APP_ENV=production
@@ -120,22 +119,22 @@ APP_PORT=80
 HTTPS_PORT=443
 SESSION_SECURE_COOKIE=true
 DB_HOST=db
-DB_PASSWORD=<palavra-passe forte>
+DB_PASSWORD=<strong password>
 ```
 
 ```bash
 docker compose build
-docker compose run --rm --no-deps app php artisan key:generate --show   # colar em APP_KEY no .env
+docker compose run --rm --no-deps app php artisan key:generate --show   # paste into APP_KEY
 docker compose up -d
 docker compose exec app php artisan migrate --force --seed
 ```
 
-O certificado HTTPS é pedido e renovado automaticamente pelo Caddy.
+HTTPS certificates are requested and renewed automatically by Caddy.
 
-## Testes
+---
 
-```bash
-composer test
-```
+## Part 2 — Database project (Bases de Dados)
 
-[![Architecture diagram of pedrorodriguesufp/barbeariamodel](https://gitdiagram.com/pedrorodriguesufp/barbeariamodel/diagram.png)](https://gitdiagram.com/pedrorodriguesufp/barbeariamodel?utm_source=readme&utm_medium=picture)
+_To be added._ The database coursework (PostgreSQL schema, seed data, queries,
+views, roles, triggers and integrity tests) lives under [`BasedeDados/`](BasedeDados/)
+and has its own [`README.md`](BasedeDados/README.md).

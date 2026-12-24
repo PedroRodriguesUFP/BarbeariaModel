@@ -52,7 +52,10 @@ test('new google user without an account is created as a client', function () {
     $this->assertAuthenticated();
 });
 
-test('existing user is linked to google by matching email', function () {
+test('existing unlinked account is not auto-linked by matching email', function () {
+    // Antes isto ligava a conta automaticamente pelo email: quem registasse
+    // primeiro o email de outra pessoa ficava com acesso à conta dela assim
+    // que ela tentasse entrar com Google. Agora pede-se login normal.
     $user = User::factory()->client()->create([
         'email' => 'existe@example.com',
         'google_id' => null,
@@ -62,11 +65,12 @@ test('existing user is linked to google by matching email', function () {
         fakeGoogleUser('google-456', 'existe@example.com', $user->name)
     );
 
-    $this->get(route('auth.google.callback'))
-        ->assertRedirect(route($user->homeRoute()));
+    $response = $this->get(route('auth.google.callback'));
 
-    $this->assertAuthenticatedAs($user->fresh());
-    expect($user->fresh()->google_id)->toBe('google-456');
+    $response->assertRedirect(route('login'));
+    $response->assertSessionHasErrors('email');
+    $this->assertGuest();
+    expect($user->fresh()->google_id)->toBeNull();
 });
 
 test('user already linked by google id logs in directly', function () {
