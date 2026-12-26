@@ -70,8 +70,8 @@ ativa, transações, concorrência, desempenho)
 
 | Entrega | Ponto levantado pelo docente | Tratado? | Onde |
 |---|---|---|---|
-| v1.0 | *(preencher)* | *(sim/não/parcial)* | *(ficheiro/secção)* |
-| v2.0 | *(preencher)* | *(sim/não/parcial)* | *(ficheiro/secção)* |
+| v1.0 | Sem feedback qualitativo do docente registado no repositório. | Não aplicável | — |
+| v2.0 | Sem feedback qualitativo do docente registado no repositório. | Não aplicável | — |
 
 ### Decisões de escala (para que a avaliação as encontre explicadas)
 
