@@ -6,6 +6,11 @@ use App\Enums\UserRole;
 use App\Models\Payment;
 use App\Models\User;
 
+/**
+ * Pagamentos. Cada um só é visível por quem pagou; alterar ou apagar
+ * é reservado ao admin (Gate::before), para o histórico financeiro
+ * não poder ser mexido por quem pagou.
+ */
 class PaymentPolicy
 {
     public function viewAny(User $user): bool

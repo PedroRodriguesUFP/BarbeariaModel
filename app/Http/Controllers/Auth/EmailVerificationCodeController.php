@@ -17,14 +17,14 @@ class EmailVerificationCodeController extends Controller
     public function verify(Request $request): RedirectResponse
     {
         $request->validate([
-            'code' => ['required', 'string', 'size:6'], // codigo e obrigatorio, deve ser string e ter exatamente 6 digitos
+            'code' => ['required', 'string', 'size:6'],
         ], [
             'code.required' => 'Por favor, introduz o código de 6 dígitos que recebeste no teu email.',
             'code.size' => 'O código de verificação deve ter exatamente 6 dígitos.',
         ]);
 
         $user = $request->user();
-        // se o user tiver verificado o email redireciona o para a rota home
+
         if ($user->hasVerifiedEmail()) {
             return redirect()->intended(route($user->homeRoute()));
         }

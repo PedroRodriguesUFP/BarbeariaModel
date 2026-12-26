@@ -12,6 +12,16 @@ use Illuminate\Queue\Middleware\WithoutOverlapping;
 use Illuminate\Support\Facades\Log;
 use Throwable;
 
+/**
+ * Mantém o Google Calendar do barbeiro alinhado com uma marcação.
+ *
+ * Corre em fila (não no pedido do utilizador): cria/atualiza o evento
+ * quando a marcação fica confirmada ou concluída, apaga-o quando é
+ * cancelada, pendente ou removida, e move o evento se a marcação mudar
+ * de barbeiro. `wasDeleted`/`deletedCalendarUserId`/`deletedEventId`
+ * guardam o que era preciso para apagar o evento quando a própria
+ * marcação já não existe na base de dados.
+ */
 class SyncAppointmentToGoogleCalendar implements ShouldQueue
 {
     use Queueable;

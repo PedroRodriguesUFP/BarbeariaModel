@@ -14,10 +14,18 @@ use Laravel\Socialite\Facades\Socialite;
 use Laravel\Socialite\Two\GoogleProvider;
 use Throwable;
 
+/**
+ * Liga/desliga a conta Google Calendar do barbeiro (OAuth2 via Socialite)
+ * e relança a sincronização das marcações quando liga ou quando há
+ * sincronizações com erro.
+ */
 class GoogleCalendarController extends Controller
 {
     private const CALENDAR_SCOPE = 'https://www.googleapis.com/auth/calendar.events.owned';
 
+    // Início do fluxo OAuth: pede sempre consentimento offline, para
+    // garantirmos sempre um refresh token (necessário para falar com a
+    // API sem o barbeiro estar a navegar).
     public function connect(): RedirectResponse
     {
         return $this->provider()
@@ -28,6 +36,8 @@ class GoogleCalendarController extends Controller
             ->redirect();
     }
 
+    // Volta da Google com o utilizador autorizado: liga a conta a este
+    // barbeiro e relança a sincronização das marcações confirmadas futuras.
     public function callback(Request $request): RedirectResponse
     {
         $barber = $request->user();
@@ -84,6 +94,8 @@ class GoogleCalendarController extends Controller
         return $this->availabilityRedirect()->with('success', __('Google Calendar ligado. As marcacoes confirmadas serao sincronizadas.'));
     }
 
+    // Desliga a conta Google deste barbeiro. Os eventos já criados ficam
+    // no calendário do barbeiro; só paramos de os sincronizar.
     public function disconnect(Request $request, GoogleCalendarService $calendar): RedirectResponse
     {
         $barber = $request->user();
@@ -120,6 +132,7 @@ class GoogleCalendarController extends Controller
         return $response;
     }
 
+    // Volta a colocar na fila as marcações cuja última sincronização falhou.
     public function retryFailed(Request $request): RedirectResponse
     {
         $barber = $request->user();

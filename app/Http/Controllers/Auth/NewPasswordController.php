@@ -15,23 +15,21 @@ use Illuminate\Validation\Rules;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
+// Último passo do "esqueci-me da password": o link recebido por email traz
+// o token e o email; aqui só falta a nova password.
 class NewPasswordController extends Controller
 {
-    // mostra a vista de reset de password
     public function create(Request $request, string $token): View
     {
         return view('auth.reset-password', [
-            'token' => $token, // token identifica e valida o pedido de reset de password
-            'email' => $request->query('email'), // identifica a conta do user que pediu o reset de password
+            'token' => $token,
+            'email' => $request->query('email'),
         ]);
     }
 
     /**
-     * Handle an incoming new password request.
-     *
      * @throws ValidationException
      */
-    // valida o pedido de reset de password e altera a password do user
     public function store(Request $request): RedirectResponse
     {
         $request->validate([
@@ -39,19 +37,21 @@ class NewPasswordController extends Controller
             'email' => ['required', 'email'],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
         ]);
-        // reset verifica se  o pedido de reset de password é válido
+
+        // Password::reset confirma que o token é válido para este email antes
+        // de correr o closure. forceFill ignora o $fillable, por ser o único
+        // sítio onde a password muda sem ser pelo próprio dono da conta.
         $status = Password::reset(
-            $request->only('email', 'password', 'password_confirmation', 'token'),// so aceita os campos email, password, password_confirmation e token
+            $request->only('email', 'password', 'password_confirmation', 'token'),
             function (User $user) use ($request): void {
-                // forcefill ignora o fillable do model e força a alteração da password do user
                 $user->forceFill([
-                    'password' => Hash::make($request->password), // gera um hash da nova password do user
-                    'remember_token' => Str::random(60), // gera um token de sessão
-                ])->save(); //
-                // apaga todas as sessões do user para que ele tenha de fazer login com a nova password
-                DB::table('sessions')
-                    ->where('user_id', $user->id) // todas as sessoes de um user especifico
-                    ->delete();
+                    'password' => Hash::make($request->password),
+                    'remember_token' => Str::random(60),
+                ])->save();
+
+                // Todas as sessões antigas deixam de valer: quem souber a
+                // password antiga tem de voltar a entrar com a nova.
+                DB::table('sessions')->where('user_id', $user->id)->delete();
 
                 event(new PasswordReset($user));
             }

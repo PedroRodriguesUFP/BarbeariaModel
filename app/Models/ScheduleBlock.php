@@ -36,7 +36,7 @@ class ScheduleBlock extends Model
         return $this->belongsTo(User::class);
     }
 
-     //nao trabalha todo o dia
+    // Este bloqueio cobre o dia inteiro?
     public function isAllDay(): bool
     {
         return $this->all_day;

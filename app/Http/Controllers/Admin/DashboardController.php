@@ -26,6 +26,11 @@ class DashboardController extends Controller
         $thirtyDaysAgo = $today->copy()->subDays(29);
         $metricsStart = $monthStart->lessThan($thirtyDaysAgo) ? $monthStart : $thirtyDaysAgo;
 
+        // ------------------------------------------------------------------
+        // Marcações por dia (desde o mais antigo entre início do mês e há 30
+        // dias), usado para o KPI do mês/hoje, a taxa de cancelamento e o
+        // gráfico "marcações por dia".
+        // ------------------------------------------------------------------
         $dailyAppointments = DB::table('appointments')
             ->whereBetween('date', [$metricsStart->toDateString(), $today->toDateString()])
             ->selectRaw(
@@ -59,6 +64,9 @@ class DashboardController extends Controller
             }
         }
 
+        // ------------------------------------------------------------------
+        // Receita (total e do mês) e utilizadores ativos por papel.
+        // ------------------------------------------------------------------
         $paymentMetrics = DB::table('payments')
             ->where('status', 'paid')
             ->selectRaw('COALESCE(SUM(amount), 0) AS revenue_total')
@@ -94,6 +102,9 @@ class DashboardController extends Controller
             'cancelRate' => $totalLast30 > 0 ? round(($cancelledLast30 / $totalLast30) * 100) : 0,
         ];
 
+        // ------------------------------------------------------------------
+        // Gráfico "marcações por dia" (últimos 30 dias).
+        // ------------------------------------------------------------------
         $days = [];
         $perDay = [];
 
@@ -104,6 +115,9 @@ class DashboardController extends Controller
             $perDay[] = (int) ($dailyAppointments[$dateKey]->total ?? 0);
         }
 
+        // ------------------------------------------------------------------
+        // Gráfico "receita por mês" (últimos 6 meses).
+        // ------------------------------------------------------------------
         $sixMonthsAgo = $today->copy()->startOfMonth()->subMonths(5);
         $revenueByMonth = DB::table('payments')
             ->where('status', 'paid')
@@ -124,6 +138,10 @@ class DashboardController extends Controller
             $revenue[] = round($revenueByMonth[$currentMonth->format('Y-m')] ?? 0, 2);
         }
 
+        // ------------------------------------------------------------------
+        // Top barbeiros, top serviços e marcações por estado (os três
+        // gráficos restantes), e a lista "próximas marcações" do painel.
+        // ------------------------------------------------------------------
         $barbers = User::where('role', UserRole::Barber->value)
             ->withCount([
                 'appointmentsAsBarber as total' => fn ($query) => $query->where('status', '!=', Status::Cancelled->value),
