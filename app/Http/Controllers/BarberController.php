@@ -10,23 +10,28 @@ use App\Models\WorkingHour;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 
+/**
+ * Área do barbeiro: painel do dia, disponibilidade (horário semanal e
+ * bloqueios), serviços que realiza e avaliações recebidas.
+ */
 class BarberController extends Controller
 {
+    // Resumo do dia: marcações de hoje, próxima marcação por vir e contagens
+    // rápidas (hoje, por vir, concluídas, pendentes).
     public function dashboard(Request $request)
     {
         $barber = $request->user();
         $now = Carbon::now();
         $today = Carbon::today();
 
-        // Marcações de hoje, por ordem de hora
+        // with(['customer', 'service']) evita uma consulta por marcação.
         $todayAppointments = Appointment::with(['customer', 'service'])
             ->where('barber_id', $barber->id)
             ->whereDate('date', $today)
             ->orderBy('time')
             ->get();
 
-        // Marcações ativas de hoje em diante
-        $activeAppointments = Appointment::with(['customer', 'service'])// with serve para evitar N+1 queries, ou seja, para não ir buscar o cliente e o serviço de cada marcação separadamente
+        $activeAppointments = Appointment::with(['customer', 'service'])
             ->where('barber_id', $barber->id)
             ->whereDate('date', '>=', $today)
             ->whereIn('status', [Status::Pending, Status::Confirmed])
@@ -34,38 +39,27 @@ class BarberController extends Controller
             ->orderBy('time')
             ->get();
 
-        // Só ficam as que ainda não passaram
-        $upcomingAppointments = [];
-        // se a data ja apssou , ent a marcacao nao e mais proxima, se a data for hoje, ent a hora tem de ser maior que a hora atual
-        foreach ($activeAppointments as $appointment) {
-            $isToday = $appointment->date->isSameDay($today);
-            $alreadyPassed = $isToday
-                && $appointment->time !== null
-                && $appointment->time < $now->format('H:i:s');
+        // "Por vir": tudo o que não é hoje a uma hora já passada.
+        $upcomingAppointments = $activeAppointments
+            ->reject(fn (Appointment $a) => $a->date->isSameDay($today)
+                && $a->time !== null
+                && $a->time < $now->format('H:i:s'))
+            ->values();
 
-            if (! $alreadyPassed) {
-                $upcomingAppointments[] = $appointment;
-            }
-        }
-        //
-        $nextAppointment = $upcomingAppointments[0] ?? null;
+        $nextAppointment = $upcomingAppointments->first();
 
         $stats = [
             'today' => $todayAppointments->count(),
-            'upcoming' => count($upcomingAppointments),
+            'upcoming' => $upcomingAppointments->count(),
             'completed' => $todayAppointments->where('status', Status::Completed)->count(),
             'pending' => $todayAppointments->where('status', Status::Pending)->count(),
         ];
 
-        $hour = (int) $now->format('H');
-
-        if ($hour < 12) {
-            $greeting = 'Bom dia';
-        } elseif ($hour < 20) {
-            $greeting = 'Boa tarde';
-        } else {
-            $greeting = 'Boa noite';
-        }
+        $greeting = match (true) {
+            $now->hour < 12 => 'Bom dia',
+            $now->hour < 20 => 'Boa tarde',
+            default => 'Boa noite',
+        };
 
         return view('barber.dashboard', compact(
             'barber',
@@ -177,8 +171,8 @@ class BarberController extends Controller
         return redirect()->route('barber.availability')
             ->with('success', __('Bloqueio registado na agenda.'));
     }
-    // funcao ser
 
+    // Apaga um bloqueio, só se for do próprio barbeiro.
     public function destroyBlock(Request $request, ScheduleBlock $block)
     {
         $barber = $request->user();

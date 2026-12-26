@@ -448,6 +448,17 @@ class SubscriptionBookingService
     }
 
     /**
+     * Lança o erro de validação da marcação em bloco.
+     *
+     * As mensagens deste serviço são escritas em português diretamente no
+     * código (concatenadas com nomes de meses, números de linha, etc.), por
+     * isso não há uma chave de tradução fixa para passar a __(). Em inglês,
+     * em vez disso, troca-se cada frase conhecida do ficheiro lang/en/*.php
+     * que apareça dentro da mensagem pela sua tradução (da mais longa para a
+     * mais curta, para não trocar só um pedaço de uma frase maior). É uma
+     * solução prática para este caso, não a forma normal de traduzir no
+     * resto da aplicação (que usa sempre chaves fixas com __('chave')).
+     *
      * @return never
      *
      * @throws ValidationException

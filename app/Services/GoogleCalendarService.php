@@ -12,12 +12,24 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
 use Throwable;
 
+/**
+ * Fala com a API do Google Calendar em nome de um barbeiro (OAuth2 com
+ * refresh token guardado por utilizador). Cria/atualiza/apaga o evento de
+ * uma marcação e verifica conflitos com eventos que já existam no
+ * calendário do barbeiro (fora da aplicação).
+ *
+ * Qualquer falha de rede ou de resposta da API vira GoogleCalendarApiException
+ * (ou ValidationException nas duas verificações de disponibilidade), nunca
+ * um erro 500 não tratado.
+ */
 class GoogleCalendarService
 {
     private const API_URL = 'https://www.googleapis.com/calendar/v3';
 
     private const TIME_ZONE = 'Europe/Lisbon';
 
+    // O barbeiro tem algum evento no Google Calendar que ocupe este intervalo?
+    // Usado ao validar uma nova marcação (ver User::isAvailableFor).
     public function hasBusyConflict(User $barber, Carbon $start, Carbon $end): bool
     {
         if (! $barber->hasGoogleCalendarConnection()) {
@@ -48,6 +60,8 @@ class GoogleCalendarService
     }
 
     /** @return array<string, list<array{time: string, end_time: string, all_day: bool}>> */
+    // Mesma verificação que hasBusyConflict(), mas devolve os intervalos
+    // ocupados dia a dia, para mostrar na agenda em vez de só bloquear.
     public function busyEventsForCalendar(User $barber, Carbon $start, Carbon $end): array
     {
         if (! $barber->hasGoogleCalendarConnection()) {
@@ -98,6 +112,8 @@ class GoogleCalendarService
         }
     }
 
+    // Cria o evento da marcação no calendário do barbeiro, ou atualiza-o
+    // se já existir (o id do evento é sempre o mesmo, gerado por eventIdFor).
     public function upsertAppointmentEvent(Appointment $appointment, User $barber): string
     {
         $appointment->loadMissing(['customer', 'service']);
@@ -167,6 +183,7 @@ class GoogleCalendarService
         return $response->json('id') ?? $eventId;
     }
 
+    // Remove o evento da marcação do calendário do barbeiro, se existir.
     public function deleteAppointmentEvent(User $barber, string $eventId): void
     {
         if (! $barber->hasGoogleCalendarConnection()) {
@@ -181,6 +198,7 @@ class GoogleCalendarService
         );
     }
 
+    // Revoga o refresh token junto da Google (ao desligar a conta Google Calendar).
     public function revokeAccess(User $barber): void
     {
         $refreshToken = $barber->google_calendar_refresh_token;

@@ -166,14 +166,20 @@ ORDER BY mes;
 -- marcações no seed), exclui os ocupados por marcações não canceladas
 -- e os cobertos por bloqueios de agenda, ambos com NOT EXISTS (não há
 -- contagem a fazer, só "não existe conflito").
+-- generate_series não aceita "time" diretamente (só timestamp/numeric),
+-- por isso ancora-se start_time/end_time num dia fixo só para gerar os
+-- slots de 30 em 30 min; o ::time no fim descarta essa data e fica só
+-- a hora. O último slot é sempre "end_time - 30min", para nunca gerar um
+-- horário que passe do fim do turno.
 -- ---------------------------------------------------------------------
 WITH slots AS (
-    SELECT (wh.start_time + (passo.n * interval '30 minutes'))::time AS hora
+    SELECT gs::time AS hora
     FROM working_hours wh
     CROSS JOIN LATERAL generate_series(
-        0,
-        floor(extract(epoch FROM (wh.end_time - wh.start_time)) / 1800)::int - 1
-    ) AS passo(n)
+        ('2000-01-01 ' || wh.start_time)::timestamp,
+        ('2000-01-01 ' || wh.end_time)::timestamp - interval '30 minutes',
+        interval '30 minutes'
+    ) AS gs
     WHERE wh.user_id = :barbeiro_dia_id
       AND wh.day_of_week = extract(isodow FROM DATE :'barbeiro_dia')
 )

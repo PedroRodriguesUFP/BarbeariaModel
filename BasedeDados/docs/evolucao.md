@@ -58,10 +58,15 @@ ativa, transações, concorrência, desempenho)
 
 ### Feedback do docente (v1.0 e v2.0)
 
-> **A PREENCHER PELO GRUPO antes da entrega final:** colar aqui o feedback
-> qualitativo recebido em cada entrega (um parágrafo por entrega) e indicar,
-> para cada ponto levantado, se e onde foi tratado na v3.0. Não foi
-> registado aqui feedback que não tenha sido efetivamente recebido.
+> **AINDA POR PREENCHER — ação do grupo antes da entrega final.** Esta
+> secção não foi escrita por ninguém de fora do grupo: só o Pedro e o Gui
+> sabem o que o docente disse de facto em cada entrega, por isso tem de ser
+> preenchida por vocês, não inventada. Para cada ponto que o docente tenha
+> levantado na correção de v1.0 ou v2.0 (mesmo que só oralmente ou numa
+> nota curta), acrescentem uma linha à tabela: o ponto em si, se foi
+> tratado (sim/não/parcial) e onde (ficheiro/secção). Se não houver
+> feedback qualitativo registado nalguma das entregas, digam isso mesmo
+> em vez de deixar em branco ("sem feedback registado para v1.0").
 
 | Entrega | Ponto levantado pelo docente | Tratado? | Onde |
 |---|---|---|---|
@@ -98,4 +103,4 @@ encontradas entre o plano e o repositório real: `docs/fase3/07-subscricoes.md`.
 |---|---|---|
 | F1 (SQL, concluída) | `sql/01_schema.sql`, `07_triggers.sql`, `05_vistas.sql` (Q11 + `v_subscription_usage`), `06_roles.sql`, `02_seed.sql`, `09_testes_subscricoes.sql` | `billing_period`, `booking_window_days`, `allows_bulk_booking`, `booked_in_bulk`; trigger RN05 estendido com janela (`BQ006`) e bloco (`BQ007`); 20 testes novos (104/104 no total; 106/106 com S21a-b da F5) |
 | F1 (concorrência) | `experiencias/concorrencia/C6/` | Confirma que o `FOR UPDATE` de RN05 continua a serializar a quota depois da extensão D1/D2 |
-| F2–F9 (Laravel) | — | Por fazer: migrations, models, `SubscriptionBookingService`, Stripe Checkout, views Blade, admin, cron (`subscriptions:expire`), testes Pest |
+| F2–F9 (Laravel) | — | Concluído: migrations, models, `SubscriptionBookingService`, Stripe Checkout, views Blade, admin, cron (`subscriptions:expire`/`subscriptions:notify-window`), 58 testes Pest. Detalhe e notas de implementação em `docs/fase3/07-subscricoes.md` (atualizado por último; esta tabela só regista o estado inicial da F1/SQL). |

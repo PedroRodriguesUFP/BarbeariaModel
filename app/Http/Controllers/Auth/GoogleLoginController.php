@@ -21,10 +21,7 @@ class GoogleLoginController extends Controller
         $googleUser = Socialite::driver('google')->user();
 
         // Procura primeiro pelo Google ID.
-        $user = User::where(
-            'google_id',
-            $googleUser->getId()
-        )->first();
+        $user = User::where('google_id', $googleUser->getId())->first();
 
         // Já existe uma conta com este email, mas ainda não ligada ao Google?
         // Não ligamos automaticamente: quem se registou primeiro com o email
@@ -65,11 +62,8 @@ class GoogleLoginController extends Controller
         }
 
         Auth::login($user);
-
         request()->session()->regenerate();
 
-        return redirect()->intended(
-            route($user->homeRoute())
-        );
+        return redirect()->intended(route($user->homeRoute()));
     }
 }

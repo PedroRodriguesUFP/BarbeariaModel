@@ -42,7 +42,6 @@ class BarberController extends Controller
      */
     public function store(Request $request)
     {
-        // 1. Validar os dados recebidos do formulário
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
@@ -54,22 +53,21 @@ class BarberController extends Controller
             'default_hours' => ['nullable', 'boolean'],
         ]);
 
-        // 2. Criar o utilizador e, à parte, atribuir-lhe a permissão (role) de barbeiro
-        // ('role' não está no $fillable: nunca pode vir de mass assignment)
+        // 'role' não está no $fillable (nunca vem de mass assignment), por
+        // isso o papel de barbeiro é atribuído à parte, com changeRole().
         $barber = User::create([
             'name' => $data['name'],
             'email' => $data['email'],
             'phone' => $data['phone'] ?? null,
             'bio' => $data['bio'] ?? null,
-            'password' => $data['password'], // Assume-se que o model User faz o cast 'hashed'
+            'password' => $data['password'],
             'active' => true,
         ]);
         $barber->changeRole(UserRole::Barber);
 
-        // 3. Associar os serviços que este barbeiro sabe fazer
+        // Serviços que este barbeiro sabe fazer.
         $barber->services()->sync($data['services'] ?? []);
 
-        // 4. Configurar horário de trabalho padrão, se solicitado
         if ($request->boolean('default_hours')) {
             $this->createDefaultHours($barber);
         }
@@ -112,7 +110,6 @@ class BarberController extends Controller
             'active' => ['nullable', 'boolean'],
         ]);
 
-        // Atualizar dados base
         $barber->fill([
             'name' => $data['name'],
             'email' => $data['email'],
@@ -121,7 +118,7 @@ class BarberController extends Controller
             'active' => $request->boolean('active'),
         ]);
 
-        // Atualizar password apenas se o administrador preencheu esse campo
+        // Só muda a password se o admin preencheu o campo.
         if (! empty($data['password'])) {
             $barber->password = $data['password'];
         }
@@ -141,8 +138,8 @@ class BarberController extends Controller
     {
         $this->ensureBarber($barber);
 
-        // Proteção essencial: não podemos apagar quem já tem histórico.
-        // Apagar forçaria a exclusão em cascata de pagamentos/marcações, arruinando a faturação e o histórico.
+        // Apagar um barbeiro com histórico levaria as marcações e pagamentos
+        // dele em cascata; por isso desativa-se a conta em vez de apagar.
         if ($barber->appointmentsAsBarber()->exists()) {
             return back()->withErrors([
                 'barber' => __('Este barbeiro já possui histórico de marcações. Por favor, desativa a conta em vez de a eliminar.'),

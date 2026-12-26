@@ -77,6 +77,13 @@ O Laravel usa `cascadeOnDelete()` em `customer_id`, `barber_id`, `service_id`; o
 
 ## B. Subscrições (não existem no Laravel)
 
+> **Nota (v3.1):** esta secção B foi escrita na Fase 2, quando as
+> subscrições só existiam no SQL. Entretanto foram mesmo implementadas no
+> Laravel (migrations, models, `SubscriptionBookingService`, Stripe,
+> views, admin e cron) — ver `docs/fase3/07-subscricoes.md` para o estado
+> atual e as decisões tomadas. B1–B abaixo ficam só como registo histórico
+> do plano original, não como lista de pendências.
+
 ### B1. Migrations e models novos
 - `create_subscription_plans_table`: `name` (único), `description?`, `monthly_price` (decimal 8,2, `CHECK >= 0`), `cuts_per_month` (`CHECK > 0`), `active`, timestamps.
 - `create_subscriptions_table`: `user_id` (FK `users`), `subscription_plan_id` (FK, restrict), `start_date`, `end_date?`, `status` (`CHECK IN ('active','suspended','cancelled','expired')`), `CHECK (end_date IS NULL OR end_date >= start_date)`, `UNIQUE (id, user_id)`, e o índice parcial `UNIQUE (user_id) WHERE status = 'active'`.

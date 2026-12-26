@@ -2,6 +2,9 @@
 
 namespace App\Enums;
 
+/**
+ * Categoria de um serviço (filtro na listagem de serviços).
+ */
 enum Category: string
 {
     case Hair = 'hair';

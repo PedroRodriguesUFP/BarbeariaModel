@@ -12,21 +12,19 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
+/**
+ * Avaliações (1-5 estrelas): cada marcação concluída gera duas, uma ao
+ * barbeiro e outra ao serviço (ver store()).
+ */
 class ReviewController extends Controller
 {
     public function index()
     {
         $this->authorize('viewAny', Review::class);
 
-        $reviews = Review::with([
-            'reviewer',
-            'reviewable',
-        ])->get();
+        $reviews = Review::with(['reviewer', 'reviewable'])->get();
 
-        return view(
-            'reviews.index',
-            compact('reviews')
-        );
+        return view('reviews.index', compact('reviews'));
     }
 
     // Marcações concluídas do cliente que ainda não foram avaliadas.
@@ -99,10 +97,7 @@ class ReviewController extends Controller
 
         $review->load(['reviewer', 'reviewable']);
 
-        return view(
-            'reviews.show',
-            compact('review')
-        );
+        return view('reviews.show', compact('review'));
     }
 
     public function edit(Review $review)
@@ -111,10 +106,7 @@ class ReviewController extends Controller
 
         $review->load('reviewable');
 
-        return view(
-            'reviews.edit',
-            compact('review')
-        );
+        return view('reviews.edit', compact('review'));
     }
 
     // O alvo da avaliação (barbeiro/serviço) não muda: só nota e comentário.
@@ -137,9 +129,6 @@ class ReviewController extends Controller
 
         return redirect()
             ->route('reviews.index')
-            ->with(
-                'success',
-                __('Avaliação eliminada com sucesso.')
-            );
+            ->with('success', __('Avaliação eliminada com sucesso.'));
     }
 }

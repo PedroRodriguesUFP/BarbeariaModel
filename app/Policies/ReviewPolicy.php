@@ -6,6 +6,10 @@ use App\Enums\UserRole;
 use App\Models\Review;
 use App\Models\User;
 
+/**
+ * Avaliações são públicas para leitura; só quem a escreveu a pode
+ * editar ou apagar.
+ */
 class ReviewPolicy
 {
     public function viewAny(User $user): bool

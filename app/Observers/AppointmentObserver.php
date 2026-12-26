@@ -7,6 +7,13 @@ use App\Jobs\SyncAppointmentToGoogleCalendar;
 use App\Models\Appointment;
 use App\Services\GoogleCalendarService;
 
+/**
+ * Dispara a sincronização com o Google Calendar (SyncAppointmentToGoogleCalendar)
+ * sempre que uma marcação muda de um jeito que afeta o calendário do
+ * barbeiro: criada já confirmada, confirmada/cancelada, apagada ou
+ * restaurada. O trabalho pesado fica todo no Job; o observer só decide
+ * quando vale a pena acioná-lo.
+ */
 class AppointmentObserver
 {
     /**

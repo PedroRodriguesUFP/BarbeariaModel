@@ -6,6 +6,10 @@ use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
+/**
+ * Só deixa passar quem tiver um dos papéis indicados na rota
+ * (ex.: ->middleware('role:admin')). Sem sessão, manda para o login.
+ */
 class RoleMiddleware
 {
     public function handle(

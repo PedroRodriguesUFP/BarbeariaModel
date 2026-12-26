@@ -23,17 +23,11 @@ class UserController extends Controller
             'role.enum' => 'O perfil selecionado não é válido.',
         ]);
         $role = $filters['role'] ?? null;
-
-        // Uso do helper 'string()' do Laravel para um trim mais elegante e seguro
         $searchQuery = $request->string('q')->trim();
 
         $users = User::query()
-            // Valida se a 'role' pedida no URL existe mesmo no nosso Enum antes de filtrar
-            ->when(
-                $role !== null,
-                fn ($query) => $query->where('role', $role)
-            )
-            // Filtro de pesquisa livre em nome ou email
+            ->when($role !== null, fn ($query) => $query->where('role', $role))
+            // Pesquisa livre em nome ou email.
             ->when($searchQuery->isNotEmpty(), fn ($query) => $query->where(
                 fn ($q) => $q->whereLike('name', "%{$searchQuery}%")
                     ->orWhereLike('email', "%{$searchQuery}%")
@@ -75,7 +69,7 @@ class UserController extends Controller
         $role = $data['role'];
         unset($data['role']);
 
-        // Por defeito, novas contas criadas pelo Admin entram logo ativas
+        // Contas criadas pelo admin entram logo ativas.
         $data['active'] = true;
 
         $user = User::create($data);
@@ -95,15 +89,14 @@ class UserController extends Controller
      */
     public function update(Request $request, User $user)
     {
-        // Proteção contra "tiros no próprio pé"
+        // Um admin nunca altera a própria conta por aqui (evita remover o
+        // próprio acesso de admin por acidente).
         if ($user->id === $request->user()->id) {
             return back()->withErrors([
                 'user' => __('Para tua segurança, não podes alterar as permissões da tua própria conta.'),
             ]);
         }
 
-        // Confirmação explícita de autorização para mudar o papel (role),
-        // mesmo que a rota já esteja protegida pelo middleware 'role:admin'.
         $this->authorize('updateRole', $user);
 
         $data = $request->validate([
@@ -131,18 +124,16 @@ class UserController extends Controller
      */
     public function destroy(Request $request, User $user)
     {
-        // Bloqueio de auto-exclusão
         if ($user->id === $request->user()->id) {
             return back()->withErrors([
                 'user' => __('Não podes eliminar a tua própria conta.'),
             ]);
         }
 
-        // Proteção de integridade (Alinhado com a Fase 3 de BDAD):
-        // Apagar um utilizador com histórico provocaria um apagar em cascata (cascade delete)
-        // de marcações e faturas. Exigimos a desativação (soft-ban) da conta nestes casos.
+        // Apagar um utilizador com histórico arrastaria marcações e pagamentos
+        // em cascata; por isso exigimos desativar a conta nesses casos.
         $hasAppointments = $user->appointmentsAsCustomer()->exists()
-                        || $user->appointmentsAsBarber()->exists();
+            || $user->appointmentsAsBarber()->exists();
 
         if ($hasAppointments) {
             return back()->withErrors([

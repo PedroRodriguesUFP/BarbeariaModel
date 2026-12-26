@@ -6,6 +6,10 @@ use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
+/**
+ * Define o idioma do pedido a partir do que está guardado na sessão
+ * (ver rota de troca de idioma), com fallback para o idioma por omissão.
+ */
 class SetLocale
 {
     public function handle(Request $request, Closure $next): Response

@@ -26,7 +26,6 @@ class Appointment extends Model
 {
     use HasFactory;
 
-    // 
     protected $fillable = [
         'date',
         'time',
@@ -48,22 +47,16 @@ class Appointment extends Model
         ];
     }
 
-    // Retorna o dono da marcação.
+    // Cliente dono da marcação (null se for um walk-in, ver isWalkIn()).
     public function customer(): BelongsTo
     {
-    return $this->belongsTo(
-        User::class, 
-        'customer_id' // foreign key na tabela users
-    );
+        return $this->belongsTo(User::class, 'customer_id');
     }
 
     // Barbeiro da marcação.
     public function barber(): BelongsTo
     {
-    return $this->belongsTo(
-        User::class,
-        'barber_id' // foreign key´do barbeiro na tabela users
-    );
+        return $this->belongsTo(User::class, 'barber_id');
     }
 
     // Subscrição que cobre a marcação (null = marcação avulsa).
@@ -77,10 +70,7 @@ class Appointment extends Model
     // Serviço marcado.
     public function service(): BelongsTo
     {
-        return $this->belongsTo(
-            Service::class, 
-            'service_id' // foreign key do serviço na tabela services
-        );
+        return $this->belongsTo(Service::class, 'service_id');
     }
 
     // Pagamentos feitos para esta marcação.
@@ -142,11 +132,11 @@ class Appointment extends Model
 
     // Cria uma marcação nova, sempre como pendente.
     public function makeAppointment(
-    DateTime $date,
-    string $customerId,
-    string $serviceId,
-    string $barberId,
-    ?string $time = null // hora opcional
+        DateTime $date,
+        string $customerId,
+        string $serviceId,
+        string $barberId,
+        ?string $time = null
     ): void {
         $this->date        = $date;
         $this->status      = Status::Pending;
@@ -293,12 +283,11 @@ class Appointment extends Model
         return $this->subscription_id !== null;
     }
 
-    // verifica se o cliente é um walk-in (sem conta)
-
     // ------------------------------------------------------------------
     // Cliente sem conta (walk-in)
     // ------------------------------------------------------------------
 
+    // O cliente é um walk-in (sem conta), registado só com nome/telefone?
     public function isWalkIn(): bool
     {
         return $this->customer_id === null;
@@ -311,7 +300,6 @@ class Appointment extends Model
             return $this->customer->name;
         }
 
-// Se não houver cliente associado, retorna o nome do walk-in.
         return $this->walk_in_name ?? 'Walk-in';
     }
 }
